@@ -24,11 +24,20 @@ public class StoresController {
 	
 	@Autowired
 	private StoresService storesService;
-
+	
+	@GetMapping("/store/list")
+	public List<Stores> searchStores(@RequestParam String keyword,Model model) {
+        List<Stores> stores = storesService.searchStoresByKeyword(keyword);
+        model.addAttribute("storesList", stores);
+        
+        return null;//這裡晚點要改，做一個HTML
+    }
+	
 	
 	@GetMapping("/store/add")
 	public String addStore() {
 	    return "stores/addStoreView";
+	    
 	}
 	
 	@PostMapping("/store/addPost")

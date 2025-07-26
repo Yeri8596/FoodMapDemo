@@ -64,5 +64,9 @@ public class StoresService {
 	public void deleteStoresById(Integer id)  {//不用回傳值，執行刪除動作後，不需要回傳任何物件
 		storesRepo.deleteById(id);
 	}
+	
+	public List<Stores> searchStoresByKeyword(String keyword) { //關鍵字查詢
+		return storesRepo.searchStoresByKeyword(keyword);
+	}
 
 }
