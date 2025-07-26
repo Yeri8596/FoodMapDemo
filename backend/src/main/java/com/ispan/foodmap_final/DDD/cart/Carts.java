@@ -2,6 +2,7 @@ package com.ispan.foodmap_final.DDD.cart;
 
 
 import com.ispan.foodmap_final.DDD.member.Members;
+import com.ispan.foodmap_final.DDD.product.Products;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,9 +36,9 @@ public class Carts {
 //	@ManyToOne(fetch = FetchType.LAZY)
 //	private Stores stores;
 //	
-//	@JoinColumn(name="product_id", nullable = false)
-//	@ManyToOne(fetch = FetchType.LAZY)
-//	private Products products;
+	@JoinColumn(name="product_id", nullable = false)
+	@ManyToOne(fetch = FetchType.LAZY)
+	private Products products;
 	
 	@Column(nullable = false)
 	private Integer cartQuantity;

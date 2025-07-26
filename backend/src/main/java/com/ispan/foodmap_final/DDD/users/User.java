@@ -1,5 +1,4 @@
-package eeit.com.tw.users;
-
+package com.ispan.foodmap_final.DDD.users;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,26 +14,26 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table
+@Table(name = "users")
 public class User {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name="user_id")
+	@Column(name = "user_id")
 	private Integer userId;
 
-	@Column( name="user_email" ,unique = true, nullable = false)
+	@Column(name = "user_email", unique = true, nullable = false)
 	private String email;
 
-	@Column(name="user_password_hash" , nullable = false)
+	@Column(name = "user_password_hash", nullable = false)
 	private String password;
-	
-	@Column(name="user_type" , nullable = false)
-	private String userType ;
 
-	public String getPassword() {
-		return null;
-	}
-	
-	
+	@Column(name = "user_type", nullable = false)
+	private String userType;
+
+//	public String getPassword() {
+//		return null;
+//	}
+//	
+
 }

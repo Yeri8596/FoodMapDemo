@@ -1,4 +1,4 @@
-package eeit.com.tw.users;
+package com.ispan.foodmap_final.DDD.users;
 
 
 import org.springframework.data.jpa.repository.JpaRepository;
