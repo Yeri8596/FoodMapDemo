@@ -24,7 +24,8 @@ import lombok.Setter;
 public class OrderDetails {
 	
 	@Id
-	private Integer orderDetailId;
+	@Column(name="order_detail_id")
+	private Integer id;
 	
 	@MapsId
 	@JoinColumn(name="order_id")
@@ -35,9 +36,9 @@ public class OrderDetails {
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Products products;
 	
-	@Column(nullable = false)
-	private Integer orderDetailQuantity;
+	@Column(nullable = false, name="order_quantity")
+	private Integer quantity;
 	
-	@Column(nullable = false)
-	private Integer orderPrice;
+	@Column(nullable = false, name="order_price")
+	private Integer price;
 }

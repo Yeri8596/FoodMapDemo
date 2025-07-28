@@ -3,6 +3,7 @@ package com.ispan.foodmap_final.DDD.cart;
 
 import com.ispan.foodmap_final.DDD.member.Members;
 import com.ispan.foodmap_final.DDD.product.Products;
+import com.ispan.foodmap_final.DDD.stores.Stores;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -26,25 +27,26 @@ public class Carts {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer cartId;
+	@Column(name="cart_id")
+	private Integer id;
 	
 	@JoinColumn(name="member_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Members members;
 	
-//	@JoinColumn(name="store_id", nullable = false)
-//	@ManyToOne(fetch = FetchType.LAZY)
-//	private Stores stores;
-//	
+	@JoinColumn(name="store_id", nullable = false)
+	@ManyToOne(fetch = FetchType.LAZY)
+	private Stores stores;
+	
 	@JoinColumn(name="product_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Products products;
 	
-	@Column(nullable = false)
-	private Integer cartQuantity;
+	@Column(nullable = false, name="cart_quantity")
+	private Integer quantity;
 	
-	@Column(nullable = false)
-	private Integer cartPrice;
+	@Column(nullable = false, name="cart_price")
+	private Integer price;
 	
 	
 	
