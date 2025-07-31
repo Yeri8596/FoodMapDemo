@@ -12,4 +12,6 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
 	@Query("SELECT s FROM Stores s WHERE s.name LIKE %:keyword% OR s.description LIKE %:keyword% OR s.address LIKE %:keyword%")
 	List <Stores> searchStoresByKeyword(@Param("keyword") String keyword);
 	
+	@Query("SELECT s.photo FROM Stores s WHERE s.id = :storeId")
+	byte[] findPPhotoBytesByStoreId(@Param("storeId") Long storeId);
 }

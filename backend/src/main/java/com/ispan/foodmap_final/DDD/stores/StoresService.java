@@ -38,13 +38,18 @@ public class StoresService {
 		return storesRepo.findById(id);
 	}
 	
+	 public List<Stores> findAllStores() {
+	        // 直接調用 StoresRepository 的 findAll() 方法
+	        return storesRepo.findAll();
+	    }
+	
 	@Transactional //此方式不透過spring JPA操作，所以要Transactional
 	public Optional<Stores> updateStoreById(Integer id, String name, String description, String address, String phone,
 			byte[] photo,LocalTime openingTime, LocalTime closingTime, List<String> dayOff) {
 
 		Optional<Stores> op = storesRepo.findById(id);
 		
-		if(op.isPresent()) {
+		if(op.isPresent()) {//假如有就get出來
 			Stores stores = op.get();
 			stores.setName(name);
 			stores.setDescription(description);
@@ -55,6 +60,10 @@ public class StoresService {
 			stores.setClosingTime(closingTime);
 			String joinedDayOff = String.join(",", dayOff);
 			stores.setDayOff(joinedDayOff);
+			
+			if(photo!=null && photo.length>0) {
+				stores.setPhoto(photo);
+			}
 			
 			return op;
 		}
@@ -69,4 +78,7 @@ public class StoresService {
 		return storesRepo.searchStoresByKeyword(keyword);
 	}
 
+	public Stores saveStore(Stores storeToSave) { // 將參數名稱改為 storeToSave 更清晰
+        return storesRepo.save(storeToSave); // 直接呼叫 JpaRepository 的 save 方法
+    }
 }

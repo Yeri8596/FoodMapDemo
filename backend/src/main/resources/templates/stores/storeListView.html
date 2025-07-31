@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>店家列表</title>
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .container {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #343a40;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .search-form {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            background-color: #f1f3f5;
+            display: flex; /* 使用 Flexbox 讓元素排版更靈活 */
+            align-items: center; /* 垂直居中對齊 */
+            gap: 10px; /* 元素間距 */
+            flex-wrap: wrap; /* 換行顯示在小螢幕上 */
+        }
+        .search-form label {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 0; /* 移除預設 margin */
+        }
+        .search-form input[type="text"] {
+            flex-grow: 1; /* 讓輸入框佔據更多空間 */
+            min-width: 200px; /* 最小寬度 */
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+        }
+        .search-form button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .search-form button[type="submit"] {
+            background-color: #007bff;
+            color: white;
+        }
+        .search-form button[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+        .search-form button[type="button"] { /* 顯示所有按鈕 */
+            background-color: #6c757d;
+            color: white;
+        }
+        .search-form button[type="button"]:hover {
+            background-color: #5a6268;
+        }
+        .no-results {
+            color: #6c757d;
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e2e3e5;
+            border-radius: 5px;
+            font-size: 1.1em;
+        }
+        /* 表格樣式優化，利用 Bootstrap table class */
+        table {
+            margin-top: 25px;
+        }
+        .add-link {
+            display: inline-block; /* 讓連結像按鈕 */
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none; /* 移除下劃線 */
+            font-weight: bold;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .add-link:hover {
+            background-color: #218838;
+            color: white; /* 確保懸停時顏色不變 */
+        }
+    </style>
+</head>
+<body>
+
+    	<div th:replace="~{layout/navbar}"></div>
+		<div class="container">
+        <h1>所有店家</h1>
+
+        <div class="search-form">
+            <form th:action="@{/store/list}" method="get" class="w-100 d-flex flex-wrap align-items-center gap-3">
+                <label for="keyword" class="col-form-label">關鍵字查詢:</label>
+                <input type="text" id="keyword" name="keyword" th:value="${currentKeyword}" class="form-control" placeholder="輸入店名、描述或地址">
+                <button type="submit" class="btn btn-primary">搜尋</button>
+                <button type="button" onclick="window.location.href='/store/list'" class="btn btn-secondary">顯示所有</button>
+            </form>
+        </div>
+
+        <div th:if="${storesList.isEmpty()}" class="no-results">
+            <p>沒有找到符合條件的店家。</p>
+        </div>
+
+        <table th:unless="${storesList.isEmpty()}" class="table table-striped table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>店名</th>
+                    <th>描述</th>
+                    <th>圖片</th>
+                    <th>地址</th>
+                    <th>電話</th>
+                    <th>營業時間</th>
+                    <th>休息日</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="store : ${storesList}">
+                    <td th:text="${store.id}"></td>
+                    <td th:text="${store.name}"></td>
+                    <td th:text="${store.description}"></td>
+                    <td >
+                    <img th:src="@{/store/photo/{storeId}(storeId=${store.id})}"  style="width:200px; height:200px;" >
+                    </td>
+                    <td th:text="${store.address}"></td>
+                    <td th:text="${store.phone}"></td>
+                    <td th:text="${store.openingTime} + ' - ' + ${store.closingTime}"></td>
+                    <td th:text="${store.dayOff}"></td>
+                    <td>
+                    <button class="btn btn-primary rounded-pill px-3" type="button"
+                    th:onclick="'window.location.href=\'' + @{/store/edit/{storeId}(storeId=${store.id})} + '\''">
+                    修改</button>
+                    <button class="btn btn-danger rounded-pill px-3" type="button">
+                    刪除</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <a th:href="@{/store/add}" class="add-link">前往新增店家</a>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

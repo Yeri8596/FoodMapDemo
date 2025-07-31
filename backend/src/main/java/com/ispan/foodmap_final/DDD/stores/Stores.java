@@ -39,6 +39,7 @@ public class Stores {
 	@Column(name="store_address")
 	private String address;
 	
+	
 	@Column(name="store_phone")
 	private String phone;
 	
