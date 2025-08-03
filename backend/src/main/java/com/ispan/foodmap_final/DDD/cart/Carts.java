@@ -2,7 +2,7 @@ package com.ispan.foodmap_final.DDD.cart;
 
 
 import com.ispan.foodmap_final.DDD.member.Members;
-import com.ispan.foodmap_final.DDD.product.Products;
+import com.ispan.foodmap_final.model.Products;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

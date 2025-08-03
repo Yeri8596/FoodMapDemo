@@ -1,0 +1,5 @@
+{"properties": [{
+  "name": "server.tomcat.max-http-form-post-parameters",
+  "type": "java.lang.String",
+  "description": "A description for 'server.tomcat.max-http-form-post-parameters'"
+}]}

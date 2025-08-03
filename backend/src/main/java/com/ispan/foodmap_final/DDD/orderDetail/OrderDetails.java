@@ -1,7 +1,7 @@
 package com.ispan.foodmap_final.DDD.orderDetail;
 
 import com.ispan.foodmap_final.DDD.order.Orders;
-import com.ispan.foodmap_final.DDD.product.Products;
+import com.ispan.foodmap_final.model.Products;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

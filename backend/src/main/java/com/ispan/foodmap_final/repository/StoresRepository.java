@@ -1,10 +1,12 @@
-package com.ispan.foodmap_final.DDD.stores;
+package com.ispan.foodmap_final.repository;
 
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import com.ispan.foodmap_final.model.Stores;
 
 public interface StoresRepository extends JpaRepository<Stores,Integer>{
 	
@@ -13,5 +15,5 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
 	List <Stores> searchStoresByKeyword(@Param("keyword") String keyword);
 	
 	@Query("SELECT s.photo FROM Stores s WHERE s.id = :storeId")
-	byte[] findPPhotoBytesByStoreId(@Param("storeId") Long storeId);
+	byte[] findPhotoBytesByStoreId(@Param("storeId") Long storeId);
 }

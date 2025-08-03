@@ -1,8 +1,6 @@
-package com.ispan.foodmap_final.DDD.storecategory;
+package com.ispan.foodmap_final.model;
 
 import java.util.List;
-
-import com.ispan.foodmap_final.DDD.stores.Stores;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -15,22 +13,21 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "store_category")
-
-public class StoreCategory {
+@Table(name = "product_category")
+public class ProductCategory {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "store_category_id")
+	@Column(name = "product_category_id")
 	private Integer id;
 
-	@Column(name = "store_category_name") // 加上分類名稱
+	@Column(name = "product_category_name") // 加上分類名稱
 	private String name;
 
-	@OneToMany(mappedBy = "storecategory",cascade = { CascadeType.PERSIST, CascadeType.MERGE },fetch = FetchType.LAZY)
-	private List<Stores> stores;
+	@OneToMany(mappedBy = "category", cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+	private List<Products> products;
 
-	public StoreCategory() {// 反射建立物件，把物件建立的主導權給hibernate
+	public ProductCategory() {
 	}
 
 	public Integer getId() {
@@ -49,15 +46,12 @@ public class StoreCategory {
 		this.name = name;
 	}
 
-	public List<Stores> getStores() {
-		return stores;
+	public List<Products> getProducts() {
+		return products;
 	}
 
-	public void setStores(List<Stores> stores) {
-		this.stores = stores;
+	public void setProducts(List<Products> products) {
+		this.products = products;
 	}
 
 }
-
-
-

@@ -20,32 +20,23 @@
 //}
 package config;
 
+import org.apache.catalina.Context;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import org.apache.catalina.Context;
-
 @Configuration
 public class TomcatConfig {
 
     @Bean
-    TomcatServletWebServerFactory tomcatFactory() {
+     TomcatServletWebServerFactory tomcatFactory() {
         return new TomcatServletWebServerFactory() {
             @Override
             protected void postProcessContext(Context context) {
-                // nothing extra
+                context.setAllowCasualMultipartParsing(true);
             }
         };
-    }
-
-    @Bean
-    WebServerFactoryCustomizer<TomcatServletWebServerFactory> customizer() {
-        return factory -> factory.addConnectorCustomizers(connector -> {
-            connector.setProperty("maxPostSize", String.valueOf(10 * 1024 * 1024)); // 10MB
-            connector.setProperty("fileCountMax", "5"); // 解決你遇到的 FileCountLimitExceededException
-        });
     }
 }
 

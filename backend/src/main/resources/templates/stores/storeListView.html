@@ -109,11 +109,11 @@
         <h1>所有店家</h1>
 
         <div class="search-form">
-            <form th:action="@{/store/list}" method="get" class="w-100 d-flex flex-wrap align-items-center gap-3">
+            <form th:action="@{/stores/list}" method="get" class="w-100 d-flex flex-wrap align-items-center gap-3">
                 <label for="keyword" class="col-form-label">關鍵字查詢:</label>
                 <input type="text" id="keyword" name="keyword" th:value="${currentKeyword}" class="form-control" placeholder="輸入店名、描述或地址">
                 <button type="submit" class="btn btn-primary">搜尋</button>
-                <button type="button" onclick="window.location.href='/store/list'" class="btn btn-secondary">顯示所有</button>
+                <button type="button" onclick="window.location.href='/stores/list'" class="btn btn-secondary">顯示所有</button>
             </form>
         </div>
 
@@ -141,7 +141,7 @@
                     <td th:text="${store.name}"></td>
                     <td th:text="${store.description}"></td>
                     <td >
-                    <img th:src="@{/store/photo/{storeId}(storeId=${store.id})}"  style="width:200px; height:200px;" >
+                    <img th:src="@{/stores/photo/{storeId}(storeId=${store.id})}"  style="width:200px; height:200px;" >
                     </td>
                     <td th:text="${store.address}"></td>
                     <td th:text="${store.phone}"></td>
@@ -149,16 +149,22 @@
                     <td th:text="${store.dayOff}"></td>
                     <td>
                     <button class="btn btn-primary rounded-pill px-3" type="button"
-                    th:onclick="'window.location.href=\'' + @{/store/edit/{storeId}(storeId=${store.id})} + '\''">
+                    th:onclick="'window.location.href=\'' + @{/stores/edit/{storeId}(storeId=${store.id})} + '\''">
                     修改</button>
-                    <button class="btn btn-danger rounded-pill px-3" type="button">
-                    刪除</button>
+                    <br>
+                    <br>
+                    <form th:action="@{/stores/delete}" method="post" onsubmit="return confirm('確定要刪除這家店嗎？');">
+					    <input type="hidden" name="id" th:value="${store.id}" />
+					    <button class="btn btn-danger rounded-pill px-3" type="submit">刪除</button>
+					</form>
+                    
+                    
                     </td>
                 </tr>
             </tbody>
         </table>
 
-        <a th:href="@{/store/add}" class="add-link">前往新增店家</a>
+        <a th:href="@{/stores/add}" class="add-link">前往新增店家</a>
 
     </div>
 

@@ -1,8 +1,7 @@
-package com.ispan.foodmap_final.DDD.stores;
+package com.ispan.foodmap_final.model;
 import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.List;
-
-import com.ispan.foodmap_final.DDD.storecategory.StoreCategory;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -183,6 +182,14 @@ public class Stores {
 		this.storecategory = storecategory;
 	}
 
+	@Override
+	public String toString() {
+		return "Stores [id=" + id + ", name=" + name + ", description=" + description + ", address=" + address
+				+ ", phone=" + phone + ", openingTime=" + openingTime + ", closingTime=" + closingTime + ", dayOff="
+				+ dayOff + ", latitude=" + latitude + ", longitude=" + longitude + ", photo=" + Arrays.toString(photo)
+				+ ", storecategory=" + storecategory + "]";
+	}
+
 //	public List<Orders> getOrders() {
 //		return orders;
 //	}
@@ -207,4 +214,7 @@ public class Stores {
 //		this.cart = cart;
 //	}
 
+	
+	
+	
 }

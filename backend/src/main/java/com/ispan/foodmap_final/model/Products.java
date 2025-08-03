@@ -1,11 +1,10 @@
-package com.ispan.foodmap_final.DDD.product;
+package com.ispan.foodmap_final.model;
 
+import java.util.Arrays;
 import java.util.List;
 
 import com.ispan.foodmap_final.DDD.cart.Carts;
 import com.ispan.foodmap_final.DDD.orderDetail.OrderDetails;
-import com.ispan.foodmap_final.DDD.productCategory.ProductCategory;
-import com.ispan.foodmap_final.DDD.stores.Stores;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -139,5 +138,13 @@ public class Products {
 	public void setCart(List<Carts> carts) {
 		this.carts = carts;
 	}
+
+	@Override
+	public String toString() {
+		return "Products [id=" + id + ", name=" + name + ", stores=" + stores + ", description=" + description
+				+ ", price=" + price + ", image=" + Arrays.toString(image) + ", available=" + available + ", category="
+				+ category + ", orderdetails=" + orderdetails + ", carts=" + carts + "]";
+	}
+	
 
 }

@@ -19,7 +19,7 @@
 			<div class="card-header">請輸入基本資料</div>
 			<div class="card-body">
 
-				<form th:action="@{/store/addPost}" method="post"
+				<form th:action="@{/stores/addPost}" method="post"
 					enctype="multipart/form-data">
 					商家名稱:<input class="form-control" name="name" required /><br>
 					商家介紹:<input class="form-control" name="description" required /><br>
@@ -27,7 +27,7 @@
 					商家電話:<input class="form-control" name="phone" required /><br>
 					商家照片:<input class="form-control" type="file" name="photo"
 						accept="image/*" required onchange="previewPhoto(this)" /> <img
-						id="photoPreview" src="#" alt="預覽圖片"
+						id="photoPreview" alt="預覽圖片"
 						style="display: none; max-width: 250px;max-height: 250px;margin-top:20px;margin-bottom:20px"/>
 						<br> 
 					開店時間:<input
@@ -73,12 +73,12 @@
 					</div>
 					
 					<div class="form-check">
-					  	<input class="form-check-input" type="checkbox" name="dayOff" value="無" id="sunday">
+					  	<input class="form-check-input" type="checkbox" name="dayOff" value="無" id="notclose">
 					  	<label class="form-check-label" for="sunday">全年無休</label>
 					</div>
 					
 					<div class="form-check">
-					  	<input class="form-check-input" type="checkbox" name="dayOff" value="國定假日" id="sunday">
+					  	<input class="form-check-input" type="checkbox" name="dayOff" value="國定假日" id="public_holiday">
 					  	<label class="form-check-label" for="sunday">國定假日</label>
 					</div>
 					<br>
