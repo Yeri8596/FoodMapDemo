@@ -10,7 +10,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "members")
 public class Members {
@@ -19,50 +25,15 @@ public class Members {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer memberId;
 
-//	@MapsId
-//	@JoinColumn(name = "users_id")
-//	@OneToOne(fetch = FetchType.LAZY)
-//	private Users users;
+	@MapsId
+	@JoinColumn(name = "users_id")
+	@OneToOne(fetch = FetchType.LAZY)
+	private User users;
 
 	@Column(nullable = false)
 	private String memberName;
 
 	@Column(nullable = false)
 	private String memberPhone;
-
-	public Members() {
-	}
-
-	public Integer getMemberId() {
-		return memberId;
-	}
-
-	public void setMemberId(Integer memberId) {
-		this.memberId = memberId;
-	}
-
-//	public Users getUsers() {
-//		return users;
-//	}
-//
-//	public void setUsers(Users users) {
-//		this.users = users;
-//	}
-
-	public String getMemberName() {
-		return memberName;
-	}
-
-	public void setMemberName(String memberName) {
-		this.memberName = memberName;
-	}
-
-	public String getMemberPhone() {
-		return memberPhone;
-	}
-
-	public void setMemberPhone(String memberPhone) {
-		this.memberPhone = memberPhone;
-	}
 
 }

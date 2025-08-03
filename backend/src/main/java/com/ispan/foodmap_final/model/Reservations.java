@@ -16,7 +16,13 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "reservations")
 public class Reservations {
@@ -29,9 +35,9 @@ public class Reservations {
 	@JoinColumn(name = "members_id")
 	private Members members;
 
-//	@ManyToOne(fetch = FetchType.LAZY)
-//	@JoinColumn(name = "stores_id")
-//	private Stores stores;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "stores_id")
+	private Stores stores;
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Temporal(TemporalType.TIMESTAMP)
@@ -54,73 +60,6 @@ public class Reservations {
 		if (createdTime == null) {
 			createdTime = new Date();
 		}
-	}
-
-	public Reservations() {
-	}
-
-	public Integer getReservationId() {
-		return reservationId;
-	}
-
-	public void setReservationId(Integer reservationId) {
-		this.reservationId = reservationId;
-	}
-
-	public Members getMembers() {
-		return members;
-	}
-
-	public void setMembers(Members members) {
-		this.members = members;
-	}
-
-//	public Stores getStores() {
-//		return stores;
-//	}
-//
-//	public void setStores(Stores stores) {
-//		this.stores = stores;
-//	}
-
-	public Date getReservationTime() {
-		return reservationTime;
-	}
-
-	public void setReservationTime(Date reservationTime) {
-		this.reservationTime = reservationTime;
-	}
-
-	public Integer getReservationPeople() {
-		return reservationPeople;
-	}
-
-	public void setReservationPeople(Integer reservationPeople) {
-		this.reservationPeople = reservationPeople;
-	}
-
-	public String getReservationNote() {
-		return reservationNote;
-	}
-
-	public void setReservationNote(String reservationNote) {
-		this.reservationNote = reservationNote;
-	}
-
-	public String getReservationStatus() {
-		return reservationStatus;
-	}
-
-	public void setReservationStatus(String reservationStatus) {
-		this.reservationStatus = reservationStatus;
-	}
-
-	public Date getCreatedTime() {
-		return createdTime;
-	}
-
-	public void setCreatedTime(Date createdTime) {
-		this.createdTime = createdTime;
 	}
 
 }
