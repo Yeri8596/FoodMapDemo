@@ -3,8 +3,8 @@ package com.ispan.foodmap_final.model;
 import java.util.Arrays;
 import java.util.List;
 
-import com.ispan.foodmap_final.DDD.cart.Carts;
-import com.ispan.foodmap_final.DDD.orderDetail.OrderDetails;
+//import com.ispan.foodmap_final.cart.Carts;
+//import com.ispan.foodmap_final.orderDetail.OrderDetails;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -14,6 +14,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -40,6 +41,7 @@ public class Products {
 	@Column(name = "product_price")
 	private Integer price;
 
+	@Lob
 	@Column(name = "product_image")
 	private byte[] image;// service或controller中記得做轉換 store_category_id
 
@@ -145,6 +147,5 @@ public class Products {
 				+ ", price=" + price + ", image=" + Arrays.toString(image) + ", available=" + available + ", category="
 				+ category + ", orderdetails=" + orderdetails + ", carts=" + carts + "]";
 	}
-	
 
 }

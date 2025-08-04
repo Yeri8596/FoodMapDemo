@@ -29,41 +29,41 @@ import lombok.Setter;
 @Entity
 @Table
 public class Orders {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name="order_id")
+	@Column(name = "order_id")
 	private Integer id;
-	
+
 	@JoinColumn(name = "member_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Members members;
-	
+
 	@JoinColumn(name = "store_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Stores stores;
-	
+
 	@Column(name = "order_time", nullable = false)
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date time;
-	
-	@Column(name="order_remark")
+
+	@Column(name = "order_remark")
 	private String remark;
-	
+
 	@Column(nullable = false)
 	private Date pickupDate;
-	
+
 	@Column(nullable = false)
 	private LocalTime pickupTime;
-	
+
 	@PrimaryKeyJoinColumn
-	@OneToOne(fetch = FetchType.LAZY)
+	@OneToOne(mappedBy = "orders", fetch = FetchType.LAZY)
 	private OrderDetails orderDetails;
-	
+
 	@PrePersist
 	public void onCreate() {
-		if(time == null) {
+		if (time == null) {
 			time = new Date();
 		}
 	}

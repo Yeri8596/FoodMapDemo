@@ -8,16 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.ispan.foodmap_final.model.Carts;
-import com.ispan.foodmap_final.model.Members;
 
 public interface CartRepository extends JpaRepository<Carts, Integer> {
 
-//	@Query("from Carts c where c.member.id = :mId and c.product.id = :pId")
 	@Query("from Carts c where c.members.id = :mId and c.products.id = :pId")
-	Optional<Carts> findMembersAndProducts(@Param("mId") Integer memberId, @Param("pId") Integer prodcutId);
-	
+	Optional<Carts> findByMembersAndProducts(@Param("mId") Integer memberId, @Param("pId") Integer prodcutId);
+
+	List<Carts> findByMembers_MemberId(Integer memberId);
 //	List<Carts> findByMemberId(Integer memberId);
-	List<Carts> findByMembers(Members members);
-	
+
 	Optional<Carts> findById(Integer Id);
 }

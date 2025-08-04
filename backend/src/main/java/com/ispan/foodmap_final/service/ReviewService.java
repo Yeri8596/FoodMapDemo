@@ -76,12 +76,12 @@ public class ReviewService {
 
 	// 查詢某會員的所有留言
 	public List<Reviews> findByMemberId(Integer memberId) {
-		return reviewsRepo.findByMember_MemberId(memberId);
+		return reviewsRepo.findByMembers_MemberId(memberId);
 	}
 
 	// 查詢某店家的所有留言
 	public List<Reviews> findByStoreId(Integer storeId) {
-		return reviewsRepo.findByStore_StoreId(storeId);
+		return reviewsRepo.findByStores_Id(storeId);
 	}
 
 	// 查詢最新一筆留言

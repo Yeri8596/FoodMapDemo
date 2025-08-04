@@ -18,7 +18,7 @@
 //	
 //	
 //}
-package config;
+package com.ispan.foodmap_final.config;
 
 import org.apache.catalina.Context;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;

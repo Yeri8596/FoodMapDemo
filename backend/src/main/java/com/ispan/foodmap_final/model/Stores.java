@@ -1,4 +1,5 @@
 package com.ispan.foodmap_final.model;
+
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
@@ -17,54 +18,53 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="stores")
+@Table(name = "stores")
 public class Stores {
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	@Column(name="store_id")
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "store_id")
 	private Integer id;
-	
+
 //	@ManyToOne
 //	@JoinColumn(name = "user_id")
 //	private Users user;
-	
-	@Column(name="store_name")
+
+	@Column(name = "store_name")
 	private String name;
-	
-	@Column(name="store_description")
+
+	@Column(name = "store_description")
 	private String description;
-	
-	@Column(name="store_address")
+
+	@Column(name = "store_address")
 	private String address;
-	
-	
-	@Column(name="store_phone")
+
+	@Column(name = "store_phone")
 	private String phone;
-	
-	@Column(name="store_opening_time")
+
+	@Column(name = "store_opening_time")
 	private LocalTime openingTime;
-	
-	@Column(name="store_closing_time")
+
+	@Column(name = "store_closing_time")
 	private LocalTime closingTime;
-	
-	@Column(name="store_day_off")
+
+	@Column(name = "store_day_off")
 	private String dayOff;
-	
-	@Column(name="latitude")
+
+	@Column(name = "latitude")
 	private double latitude;
-	
-	@Column(name="longitude")
+
+	@Column(name = "longitude")
 	private double longitude;
-	
+
 	@Lob
-	@Column(name="store_photo")
-	private byte[] photo;//service或controller中記得做轉換 store_category_id 
-	
+	@Column(name = "store_photo")
+	private byte[] photo;// service或controller中記得做轉換 store_category_id
+
 	@ManyToOne
-	@JoinColumn(name="store_category_id")
+	@JoinColumn(name = "store_category_id")
 	private StoreCategory storecategory;
-	
+
 //	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 //    private List<Orders> orders;
 //	
@@ -73,7 +73,7 @@ public class Stores {
 //	
 //	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 //    private List<Cart> cart;
-	
+
 	public Stores() {
 	}
 
@@ -173,7 +173,6 @@ public class Stores {
 		this.photo = photo;
 	}
 
-
 	public StoreCategory getStorecategory() {
 		return storecategory;
 	}
@@ -182,8 +181,6 @@ public class Stores {
 		this.storecategory = storecategory;
 	}
 
-<<<<<<< HEAD
-=======
 	@Override
 	public String toString() {
 		return "Stores [id=" + id + ", name=" + name + ", description=" + description + ", address=" + address
@@ -192,7 +189,6 @@ public class Stores {
 				+ ", storecategory=" + storecategory + "]";
 	}
 
->>>>>>> origin/feature0726/store
 //	public List<Orders> getOrders() {
 //		return orders;
 //	}
@@ -217,10 +213,4 @@ public class Stores {
 //		this.cart = cart;
 //	}
 
-<<<<<<< HEAD
-=======
-	
-	
-	
->>>>>>> origin/feature0726/store
 }
