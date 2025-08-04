@@ -43,6 +43,7 @@ public class Reviews {
 	@Column(nullable = false)
 	private Integer rating;
 
+	@Column(length = 1000)
 	private String content;
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -51,7 +52,7 @@ public class Reviews {
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date updateAt;
+	private Date updatedAt;
 
 	@PrePersist
 	public void onCreate() {
@@ -62,7 +63,7 @@ public class Reviews {
 
 	@PreUpdate
 	public void onUpdate() {
-		updateAt = new Date(); // 每次更新都刷新
+		updatedAt = new Date(); // 每次更新都刷新
 	}
 
 }
