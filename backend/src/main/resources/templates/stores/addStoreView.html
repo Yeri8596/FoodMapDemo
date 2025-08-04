@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org/">
 <head>
 <meta charset="UTF-8">
-<title>店家新增</title>
+<title>新增店家</title>
 <link
 	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
 	rel="stylesheet">
@@ -14,12 +14,12 @@
 <body>
 	<div th:replace="~{layout/navbar}"></div>
 	<div class="container">
-		<h1>店家申請</h1>
+		<h1>店家新增</h1>
 		<div class="card">
 			<div class="card-header">請輸入基本資料</div>
 			<div class="card-body">
 
-				<form th:action="@{/store/addPost}" method="post"
+				<form th:action="@{/stores/addPost}" method="post"
 					enctype="multipart/form-data">
 					商家名稱:<input class="form-control" name="name" required /><br>
 					商家介紹:<input class="form-control" name="description" required /><br>
@@ -27,14 +27,14 @@
 					商家電話:<input class="form-control" name="phone" required /><br>
 					商家照片:<input class="form-control" type="file" name="photo"
 						accept="image/*" required onchange="previewPhoto(this)" /> <img
-						id="photoPreview" src="#" alt="預覽圖片"
+						id="photoPreview" alt="預覽圖片"
 						style="display: none; max-width: 250px;max-height: 250px;margin-top:20px;margin-bottom:20px"/>
 						<br> 
 					開店時間:<input
 						class="form-control" type="time" name="openingTime" required onclick="this.showPicker();" />
 						<br>
 					閉店時間:<input
-						class="form-control" type="time" name="openingTime" required onclick="this.showPicker();" />
+						class="form-control" type="time" name="closingTime" required onclick="this.showPicker();" />
 						<br>
 					<label >公休日(可複選):</label>
 					<div class="form-check">
@@ -73,12 +73,12 @@
 					</div>
 					
 					<div class="form-check">
-					  	<input class="form-check-input" type="checkbox" name="dayOff" value="無" id="sunday">
+					  	<input class="form-check-input" type="checkbox" name="dayOff" value="無" id="notclose">
 					  	<label class="form-check-label" for="sunday">全年無休</label>
 					</div>
 					
 					<div class="form-check">
-					  	<input class="form-check-input" type="checkbox" name="dayOff" value="國定假日" id="sunday">
+					  	<input class="form-check-input" type="checkbox" name="dayOff" value="國定假日" id="public_holiday">
 					  	<label class="form-check-label" for="sunday">國定假日</label>
 					</div>
 					<br>

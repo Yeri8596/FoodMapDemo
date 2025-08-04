@@ -17,49 +17,58 @@ public class StoresService {
 
 	@Autowired
 	private StoresRepository storesRepo;
+	
+	public Stores saveStore(Stores storesToSave) { // 將參數名稱改為 storeToSave 更清晰
+		return storesRepo.save(storesToSave); // 直接呼叫 JpaRepository 的 save 方法
+	}
 
-	public Stores addStore(String name, String description, String address, String phone,
-			LocalTime openingTime, LocalTime closingTime, List<String> dayOff, byte[] photoBytes) {
+	public Stores addStore(Stores storeFromUsers) {
 
 		Stores stores = new Stores();
-		stores.setName(name);
-		stores.setDescription(description);
-		stores.setAddress(address);
-		stores.setPhone(phone);
-		stores.setOpeningTime(openingTime);
-		stores.setClosingTime(closingTime);
-		stores.setPhoto(photoBytes);
-		
-		String joinedDayOff = String.join(",", dayOff);
+
+		stores.setName(storeFromUsers.getName());
+		stores.setDescription(storeFromUsers.getDescription());
+		stores.setAddress(storeFromUsers.getAddress());
+		stores.setPhone(storeFromUsers.getPhone());
+		stores.setPhoto(storeFromUsers.getPhoto());
+		stores.setOpeningTime(storeFromUsers.getOpeningTime());
+		stores.setClosingTime(storeFromUsers.getClosingTime());
+		String joinedDayOff = String.join(",", storeFromUsers.getDayOff());
 		stores.setDayOff(joinedDayOff);
-	
+		
 		return storesRepo.save(stores);
 
 	}
 
 	public Optional<Stores> findStoresById(Integer id) {
+		
 		return storesRepo.findById(id);
 	}
 	
+	 public List<Stores> findAllStores() {
+	        // 直接調用 StoresRepository 的 findAll() 方法
+	        return storesRepo.findAll();
+	    }
+	
 	@Transactional //此方式不透過spring JPA操作，所以要Transactional
-	public Optional<Stores> updateStoreById(Integer id, String name, String description, String address, String phone,
-			byte[] photo,LocalTime openingTime, LocalTime closingTime, List<String> dayOff) {
-
-		Optional<Stores> op = storesRepo.findById(id);
+	public Optional<Stores> editStoreById(Stores storeFromUser,Integer id) {
 		
-		if(op.isPresent()) {
-			Stores stores = op.get();
-			stores.setName(name);
-			stores.setDescription(description);
-			stores.setAddress(address);
-			stores.setPhone(phone);
-			stores.setPhoto(photo);
-			stores.setOpeningTime(openingTime);
-			stores.setClosingTime(closingTime);
-			String joinedDayOff = String.join(",", dayOff);
-			stores.setDayOff(joinedDayOff);
+		Optional<Stores> storesOp = storesRepo.findById(id);
+		
+		if(storesOp.isPresent()) {//假如有就get出來
+			Stores storesToDb = storesOp.get();
+			storesToDb.setName(storeFromUser.getName());
+			storesToDb.setDescription(storeFromUser.getDescription());
+			storesToDb.setAddress(storeFromUser.getAddress());
+			storesToDb.setPhone(storeFromUser.getPhone());
+			storesToDb.setPhoto(storeFromUser.getPhoto());
+			storesToDb.setOpeningTime(storeFromUser.getOpeningTime());
+			storesToDb.setClosingTime(storeFromUser.getClosingTime());
+			String joinedDayOff = String.join(",", storeFromUser.getDayOff());
+			storesToDb.setDayOff(joinedDayOff);
 			
-			return op;
+			
+			return storesOp;
 		}
 		return null;
 	}

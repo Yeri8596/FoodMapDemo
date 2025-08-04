@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.model;
 import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -36,6 +37,7 @@ public class Stores {
 	
 	@Column(name="store_address")
 	private String address;
+	
 	
 	@Column(name="store_phone")
 	private String phone;
@@ -180,6 +182,17 @@ public class Stores {
 		this.storecategory = storecategory;
 	}
 
+<<<<<<< HEAD
+=======
+	@Override
+	public String toString() {
+		return "Stores [id=" + id + ", name=" + name + ", description=" + description + ", address=" + address
+				+ ", phone=" + phone + ", openingTime=" + openingTime + ", closingTime=" + closingTime + ", dayOff="
+				+ dayOff + ", latitude=" + latitude + ", longitude=" + longitude + ", photo=" + Arrays.toString(photo)
+				+ ", storecategory=" + storecategory + "]";
+	}
+
+>>>>>>> origin/feature0726/store
 //	public List<Orders> getOrders() {
 //		return orders;
 //	}
@@ -204,4 +217,10 @@ public class Stores {
 //		this.cart = cart;
 //	}
 
+<<<<<<< HEAD
+=======
+	
+	
+	
+>>>>>>> origin/feature0726/store
 }
