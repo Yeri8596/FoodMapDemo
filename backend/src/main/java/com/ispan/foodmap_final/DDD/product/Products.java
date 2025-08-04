@@ -2,8 +2,8 @@ package com.ispan.foodmap_final.DDD.product;
 
 import java.util.List;
 
-import com.ispan.foodmap_final.DDD.cart.Carts;
-import com.ispan.foodmap_final.DDD.orderDetail.OrderDetails;
+import com.ispan.foodmap_final.DDD.javabean.Carts;
+import com.ispan.foodmap_final.DDD.javabean.OrderDetails;
 import com.ispan.foodmap_final.DDD.productCategory.ProductCategory;
 import com.ispan.foodmap_final.DDD.stores.Stores;
 
