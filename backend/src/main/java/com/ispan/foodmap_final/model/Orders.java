@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.model;
 
+import java.time.LocalTime;
 import java.util.Date;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -31,20 +32,30 @@ public class Orders {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer orderId;
+	@Column(name="order_id")
+	private Integer id;
 	
 	@JoinColumn(name = "member_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Members members;
 	
-//	@JoinColumn(name = "store_id", nullable = false)
-//	@ManyToOne(fetch = FetchType.LAZY)
-//	private Stores stores;
+	@JoinColumn(name = "store_id", nullable = false)
+	@ManyToOne(fetch = FetchType.LAZY)
+	private Stores stores;
 	
-	@Column(nullable = false)
+	@Column(name = "order_time", nullable = false)
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date orderTime;
+	private Date time;
+	
+	@Column(name="order_remark")
+	private String remark;
+	
+	@Column(nullable = false)
+	private Date pickupDate;
+	
+	@Column(nullable = false)
+	private LocalTime pickupTime;
 	
 	@PrimaryKeyJoinColumn
 	@OneToOne(fetch = FetchType.LAZY)
@@ -52,8 +63,8 @@ public class Orders {
 	
 	@PrePersist
 	public void onCreate() {
-		if(orderTime == null) {
-			orderTime = new Date();
+		if(time == null) {
+			time = new Date();
 		}
 	}
 }
