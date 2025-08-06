@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.repository.ProductsRespository;
@@ -69,5 +71,7 @@ public class ProductsService {
 	public List<Products> searchProductsByKeyword(String keyword){
 		return productsRepo.searchProductByKeyword(keyword);
 	}
+	
+	
 	
 }

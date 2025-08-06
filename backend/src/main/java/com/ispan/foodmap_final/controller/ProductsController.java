@@ -13,30 +13,32 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ispan.foodmap_final.FoodmapFinalApplication;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.service.ProductsService;
 
 @Controller
 public class ProductsController {
 	
-	@Autowired 
-	private ProductsService productsService;
 	
-	private List<String> contentTypes;
+	private final List<String> contentTypes;
 
-	private Object foodmapFinalApplication;
+    
+    @Autowired 
+    private ProductsService productsService;
 	
 	public ProductsController(ProductsService productsService) {
 		this.productsService=productsService;
 		this.contentTypes = Arrays.asList("image/png", "image/jpeg", "image/gif");
-		this.foodmapFinalApplication = foodmapFinalApplication;
 	
 	}
 	
@@ -92,25 +94,35 @@ public class ProductsController {
 
 	@PostMapping("/products/addPost")
 	public String addProductPost(@ModelAttribute("product") Products product,
-								@RequestParam MultipartFile image,
+								@RequestParam  MultipartFile image,
 								Model model)throws IOException
 			 {
+
+		
 		String imageContentType = image.getContentType();
 		
-		byte[] imageByte = null;
+		byte[] imageByte = null;	
 		
-		if(imageContentType.contains(imageContentType)) {
+		if(contentTypes.contains(imageContentType)) {
+			
 			imageByte=image.getBytes();
 			product.setImage(imageByte);
-		}else {
+			
+		} else {
+			
 			model.addAttribute("contentTypeError", "檔案形式不正確，請使用 png, jpeg, gif");
 			return "products/addProductView";
 		}
 		productsService.addProduct(product);
+		System.out.println("Image size: " + product.getImage().length);
 		model.addAttribute("uploadOK", "菜單新增成功!");
 		return "products/addProductView";
+		
 	}
-	
+	@InitBinder
+	public void initBinder(WebDataBinder binder) {
+	    binder.setDisallowedFields("image");
+	}
 	
 	
 }
