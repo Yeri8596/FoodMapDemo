@@ -54,3 +54,5 @@ target/
 
 # === VSCode ===
 .vscode/
+launch.json
+settings.json
