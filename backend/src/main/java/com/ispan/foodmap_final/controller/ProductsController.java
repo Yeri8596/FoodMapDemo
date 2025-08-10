@@ -24,6 +24,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ispan.foodmap_final.FoodmapFinalApplication;
 import com.ispan.foodmap_final.model.Products;
+import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.service.ProductsService;
 
 @Controller
@@ -35,7 +37,9 @@ public class ProductsController {
     
     @Autowired 
     private ProductsService productsService;
-	
+    
+    private StoresRepository storesRepo;
+    
 	public ProductsController(ProductsService productsService) {
 		this.productsService=productsService;
 		this.contentTypes = Arrays.asList("image/png", "image/jpeg", "image/gif");
@@ -85,19 +89,26 @@ public class ProductsController {
 		return ResponseEntity.notFound().build();
 	}
 
-	@GetMapping("/products/add")
-	public String addProduct() {
-		return "products/addProductView";
-
+//	@GetMapping("/products/add")
+//	public String addProduct() {
+//		return "products/addProductView";
+//
+//	}
+	
+	@GetMapping("/products/addPost/{storeId}")
+	public String showAddProductForm(@PathVariable Integer storeId, Model model) {
+	    model.addAttribute("storeId", storeId);
+	    model.addAttribute("product", new Products());
+	    return "products/addProductView";
 	}
 
 
-	@PostMapping("/products/addPost")
+	@PostMapping("/products/addPost/{storeId}")
 	public String addProductPost(@ModelAttribute("product") Products product,
+								@PathVariable Integer storeId,
 								@RequestParam  MultipartFile image,
 								Model model)throws IOException
 			 {
-
 		
 		String imageContentType = image.getContentType();
 		
@@ -113,10 +124,12 @@ public class ProductsController {
 			model.addAttribute("contentTypeError", "檔案形式不正確，請使用 png, jpeg, gif");
 			return "products/addProductView";
 		}
-		productsService.addProduct(product);
+		
+		
+		productsService.addProduct(storeId, product);
 		System.out.println("Image size: " + product.getImage().length);
 		model.addAttribute("uploadOK", "菜單新增成功!");
-		return "products/addProductView";
+		return "";
 		
 	}
 	@InitBinder

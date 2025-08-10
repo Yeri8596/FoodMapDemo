@@ -60,16 +60,16 @@ public class DataInitializationService implements ApplicationRunner {
         }
     }
     
-    private boolean shouldInitializeData() {
+    private boolean shouldInitializeData() { //檢查模式
         String mode = config.getMode();
         
         switch (mode.toLowerCase()) {
             case "always":
                 return true;
             case "if-empty":
-                // 檢查 stores 表是否為空
+                // 檢查 stores 表是否為空，空的就會寫資料進去
                 long storeCount = storesRepository.count();
-                return storeCount == 0;
+                return storeCount == 0; //如果storeCount為空，就會寫進去
             case "never":
             default:
                 return false;
@@ -99,7 +99,7 @@ public class DataInitializationService implements ApplicationRunner {
     private void createStoreTestData() {
         // 清理現有資料（如果是 always 模式）
         if ("always".equals(config.getMode())) {
-            productsRepository.deleteAll();
+            productsRepository.deleteAll();//如果是 always就清掉
             storesRepository.deleteAll();
         }
         

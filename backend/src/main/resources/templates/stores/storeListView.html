@@ -157,7 +157,10 @@
 					    <input type="hidden" name="id" th:value="${store.id}" />
 					    <button class="btn btn-danger rounded-pill px-3" type="submit">刪除</button>
 					</form>
-                    
+					
+                    <button class="btn btn-primary rounded-pill px-3" type="button"
+                    th:onclick="'window.location.href=\'' + @{/products/addPost/{storeId}(storeId=${store.id})} + '\''">
+                    新增產品</button>
                     
                     </td>
                 </tr>

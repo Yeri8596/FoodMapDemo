@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class DataInitializationConfig {
     
     private boolean enabled = false;
-    private String mode = "never"; // never, always, if-empty
+    private String mode = "never"; // never從不寫入, always每次寫入, if-empty資料庫空的時候才寫
     
     public boolean isEnabled() {
         return enabled;

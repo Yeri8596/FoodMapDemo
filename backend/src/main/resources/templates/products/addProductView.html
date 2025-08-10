@@ -19,7 +19,9 @@
 			<div class="card-header">請輸入欲新增菜單</div>
 			<div class="card-body">
 
-				<form th:action="@{/products/addPost}" method="post"
+				<form th:action="@{/products/addPost/{storeId}(storeId=${product.stores})}" 
+					th:object="${product}"
+					method="post"
 					enctype="multipart/form-data">
 					商品名稱:<input class="form-control" name="name" required /><br>
 					商品介紹:<input class="form-control" name="description" required /><br>

@@ -9,7 +9,9 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.InitBinder;
 
 import com.ispan.foodmap_final.model.Products;
+import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.ProductsRespository;
+import com.ispan.foodmap_final.repository.StoresRepository;
 
 @Service
 public class ProductsService {
@@ -17,11 +19,22 @@ public class ProductsService {
 	@Autowired 
 	private ProductsRespository productsRepo;
 	
+	private StoresRepository storesRepo;
+	
+	private Products products;
+	
 	public Products saveProducts(Products productsToSave) {
 		return productsRepo.save(productsToSave);
 	}
 	
-	public Products addProduct(Products productsFromUsers) {
+	public Products addProduct(Integer storeId,Products productsFromUsers) {
+		
+		Optional<Stores> optionalStore = storesRepo.findById(storeId);
+        if (optionalStore.isPresent()) {
+            products.setStores(optionalStore.get());
+        } else {
+            throw new IllegalArgumentException("找不到此店家");
+        }
 		
 		Products products = new Products();
 		products.setStores(productsFromUsers.getStores());
