@@ -12,4 +12,9 @@ public interface ProductsRespository extends JpaRepository<Products,Integer>{
 
 	@Query("SELECT p FROM Products p WHERE p.name LIKE %:keyword% OR p.description LIKE %:keyword%")
 	List <Products> searchProductByKeyword(@Param("keyword") String keyword);
+	
+	
+	@Query(" SELECT p FROM Products p WHERE p.stores.id = :storeId ")
+	List <Products> searchProductByStore(@Param("storeId") Integer storeId);
+	
 }

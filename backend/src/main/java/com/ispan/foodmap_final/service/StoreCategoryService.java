@@ -1,5 +1,59 @@
 package com.ispan.foodmap_final.service;
 
-public class StoreCategoryService {
+import java.util.List;
+import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.ispan.foodmap_final.model.Products;
+import com.ispan.foodmap_final.model.StoreCategory;
+import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.repository.StoreCategoryRepository;
+
+@Service
+public class StoreCategoryService {
+	
+	@Autowired
+	private StoreCategoryRepository storeCategoryRepo;
+	
+	@Autowired
+	private StoresService storesService;
+	
+	public List<StoreCategory> findStoreCategory(){
+		return storeCategoryRepo.findAll();
+	}
+	
+	
+	public StoreCategory addStoreCategory(StoreCategory storeCategoryFromManager) 
+	{
+		StoreCategory storeCategory = new StoreCategory();
+		
+		storeCategory.setName(storeCategoryFromManager.getName());
+		storeCategory.setStores(storeCategoryFromManager.getStores());
+		
+		return storeCategoryRepo.save(storeCategory);
+	}
+	
+	public Optional<StoreCategory> findStoreCategoryById(Integer id) {
+		
+		return storeCategoryRepo.findById(id);
+	}
+	
+	public Optional<StoreCategory> editStoreCategoryById(StoreCategory categoryFromUser, Integer id){
+		Optional<StoreCategory> categoryOp = storeCategoryRepo.findById(id);
+		
+		if(categoryOp.isPresent()) {
+			StoreCategory categoryToDb = categoryOp.get();
+			categoryToDb.setName(categoryFromUser.getName());
+			categoryToDb.setStores(categoryFromUser.getStores());
+			
+			return categoryOp;
+		}
+		return null;
+	}
+	
+	public void deleteCategoryById(Integer id) {
+		storeCategoryRepo.deleteById(id);
+	}
 }

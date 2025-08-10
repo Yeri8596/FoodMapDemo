@@ -34,6 +34,7 @@ public class StoresService {
 		stores.setClosingTime(storeFromUsers.getClosingTime());
 		String joinedDayOff = String.join(",", storeFromUsers.getDayOff());
 		stores.setDayOff(joinedDayOff);
+		stores.setStorecategory(storeFromUsers.getStorecategory());
 		
 		return storesRepo.save(stores);
 
@@ -43,6 +44,8 @@ public class StoresService {
 		
 		return storesRepo.findById(id);
 	}
+	
+	
 	
 	 public List<Stores> findAllStores() {
 	        // 直接調用 StoresRepository 的 findAll() 方法

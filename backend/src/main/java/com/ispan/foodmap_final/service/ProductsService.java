@@ -5,8 +5,6 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.InitBinder;
 
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.Stores;
@@ -19,9 +17,13 @@ public class ProductsService {
 	@Autowired 
 	private ProductsRespository productsRepo;
 	
+	@Autowired
 	private StoresRepository storesRepo;
 	
-	private Products products;
+
+	
+	@Autowired
+	private StoresService storesService;
 	
 	public Products saveProducts(Products productsToSave) {
 		return productsRepo.save(productsToSave);
@@ -31,6 +33,7 @@ public class ProductsService {
 		
 		Optional<Stores> optionalStore = storesRepo.findById(storeId);
         if (optionalStore.isPresent()) {
+        	Products products = new Products();
             products.setStores(optionalStore.get());
         } else {
             throw new IllegalArgumentException("找不到此店家");
@@ -48,6 +51,17 @@ public class ProductsService {
 		return productsRepo.save(products); 
 		
 	}
+	
+	public List<Products> findByStoreId(Integer storeId){
+		
+		Optional <Stores> stores = storesService.findStoresById(storeId);
+		
+		if(stores.isPresent()) {
+			return productsRepo.searchProductByStore(storeId);
+		}
+		return null;
+	}
+	
 	
 	public Optional<Products> findProductsById(Integer id){
 		
