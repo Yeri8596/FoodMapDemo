@@ -1,6 +1,5 @@
 package com.ispan.foodmap_final.model;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -29,11 +28,5 @@ public class Members {
 	@JoinColumn(name = "users_id")
 	@OneToOne(fetch = FetchType.LAZY)
 	private User users;
-
-	@Column(nullable = false)
-	private String memberName;
-
-	@Column(nullable = false)
-	private String memberPhone;
 
 }
