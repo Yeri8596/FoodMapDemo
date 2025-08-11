@@ -27,7 +27,7 @@ public class FavoritesService {
 
 	@Transactional(readOnly = true)
 	public List<Favorites> listByStore(Integer storeId) {
-		return favoritesRepository.findByStores_StoreId(storeId);
+		return favoritesRepository.findByStores_Id(storeId);
 	}
 
 	@Transactional

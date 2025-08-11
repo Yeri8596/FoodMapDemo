@@ -12,7 +12,7 @@ import com.ispan.foodmap_final.model.Stores;
 public interface FavoritesRepository extends JpaRepository<Favorites, Integer> {
 	List<Favorites> findByMembers_MemberId(Integer memberId);
 
-	List<Favorites> findByStores_StoreId(Integer storeId);
+	List<Favorites> findByStores_Id(Integer id);
 
 	boolean existsByMembersAndStores(Members members, Stores stores);
 
