@@ -18,11 +18,17 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.service.StoresService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 
 
 
 @RestController
 @RequestMapping("/api/stores")
+@Tag(name="店家管理", description="用來管理店家資料")
+
 public class StoresRestController {
 
 
@@ -31,7 +37,9 @@ public class StoresRestController {
 
 	
 	//TODO 分頁查詢尚未實作
-	@GetMapping // 顯示所有店家&關鍵字查詢
+	@GetMapping 
+	@Operation(summary = "顯示所有店家&關鍵字查詢" ,description = "顯示所有店家&關鍵字查詢")
+	@ApiResponse(responseCode = "200", description = "顯示所有店家&關鍵字查詢成功")
 	public List <Stores> getStores (@RequestParam(required = false) String keyword) {
 		List<Stores> stores;
 		if (keyword != null && !keyword.trim().isEmpty()) {
@@ -76,7 +84,9 @@ public class StoresRestController {
 //	}
 	
 	
-	@GetMapping("/{id}") //根據ID尋找店家
+	@GetMapping("/{id}") 
+	@Operation(summary = "根據ID尋找店家" ,description = "根據ID尋找店家")
+	@ApiResponse(responseCode = "200", description = "根據ID尋找店家成功")
 	public  ResponseEntity<Stores> findById(@PathVariable Integer id) {
 		
 			Optional<Stores> store = storesService.findStoresById(id);
@@ -92,7 +102,9 @@ public class StoresRestController {
 	}
 	
 	
-	@PostMapping // 新增店家
+	@PostMapping 
+	@Operation(summary = "新增店家" ,description = "新增店家")
+	@ApiResponse(responseCode = "200", description = "新增店家成功")
 	public ResponseEntity<Stores> addStorePost(@RequestBody Stores stores)
 			throws IOException {
 			
@@ -103,7 +115,9 @@ public class StoresRestController {
 	}
 
 
-	@PutMapping("/edit/{storeId}") //修改店家資料
+	@PutMapping("/edit/{storeId}") 
+	@Operation(summary = "根據ID修改店家資料" ,description = "根據ID修改店家資料")
+	@ApiResponse(responseCode = "200", description = "根據ID修改店家資料成功")
 	public ResponseEntity<Stores> editStorePost(@PathVariable Integer storeId,//以實際ID為準，前端傳進來的ID不一定是實際ID
 												@RequestBody Stores stores // 接收表單資料的目標物件，自動填充到store物件
 			) {
@@ -122,7 +136,9 @@ public class StoresRestController {
 			return ResponseEntity.notFound().build();
 
 	}
-	@DeleteMapping("/delete/{storeId}") //刪除店家 左邊網址上的storeId，不是javabean
+	@DeleteMapping("/delete/{storeId}") // 左邊網址上的storeId，不是javabean
+	@Operation(summary = "根據ID刪除店家資料" ,description = "根據ID刪除店家資料")
+	@ApiResponse(responseCode = "204", description = "根據ID刪除店家資料成功")
 	public ResponseEntity<Void>  deleteStore(@PathVariable Integer storeId) {
 		
 		

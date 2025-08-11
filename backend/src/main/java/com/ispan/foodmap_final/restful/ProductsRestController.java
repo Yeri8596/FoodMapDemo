@@ -18,8 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.service.ProductsService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/products")
+@Tag(name="菜單管理", description="用來管理菜單資料")
 public class ProductsRestController {
 
     
@@ -28,7 +33,9 @@ public class ProductsRestController {
     
     
 	
-	@GetMapping // 顯示所有菜單&關鍵字查詢
+	@GetMapping 
+	@Operation(summary = "顯示所有菜單&關鍵字查詢" ,description = "顯示所有菜單&關鍵字查詢")
+	@ApiResponse(responseCode = "200", description = "顯示所有菜單&關鍵字查詢成功")
 	public List<Products> getProducts(@RequestParam(required = false) String keyword) {
 		List<Products> products;
 		if(keyword != null) {
@@ -43,7 +50,9 @@ public class ProductsRestController {
 	}
 	
 
-	@GetMapping("/{storeId}") //根據店家ID查詢菜單
+	@GetMapping("/{storeId}") 
+	@Operation(summary = "根據店家ID查詢菜單" ,description = "根據店家ID查詢菜單")
+	@ApiResponse(responseCode = "200", description = "根據店家ID查詢菜單成功")
 	public ResponseEntity<List<Products>> findByStoreId(@PathVariable Integer storeId) {
 		
 				System.out.println(storeId);
@@ -52,7 +61,9 @@ public class ProductsRestController {
 				
 			}
 	
-	@GetMapping("/findby/{id}") //根據商品ID查找商品
+	@GetMapping("/findby/{id}") 
+	@Operation(summary = "根據商品ID查找商品" ,description = "根據商品ID查找商品")
+	@ApiResponse(responseCode = "200", description = "根據商品ID查找商品成功")
 	public ResponseEntity<Optional<Products>> findByProductId(@PathVariable Integer id) {
 		
 		Optional<Products> products= productsService.findProductsById(id);
@@ -60,7 +71,9 @@ public class ProductsRestController {
 			}
 	
 
-	@PostMapping("/add/{storeId}") //根據店家ID新增商品
+	@PostMapping("/add/{storeId}") 
+	@Operation(summary = "根據店家ID新增商品" ,description = "根據店家ID新增商品")
+	@ApiResponse(responseCode = "200", description = "根據店家ID新增商品成功")
 	public ResponseEntity<Products> addProductPost(@RequestBody Products product,
 								@PathVariable Integer storeId)throws IOException
 			 {
@@ -69,7 +82,9 @@ public class ProductsRestController {
 		return ResponseEntity.ok(product);
 	}
 	
-	@PutMapping("/edit/{id}") //修改產品資料
+	@PutMapping("/edit/{id}") 
+	@Operation(summary = "根據商品ID修改資料" ,description = "根據商品ID修改資料")
+	@ApiResponse(responseCode = "200", description = "修改產品資料成功")
 	public ResponseEntity<Products> editProdcutsPost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
 												@RequestBody Products products // 接收表單資料的目標物件，自動填充到store物件
 			) {
@@ -89,7 +104,9 @@ public class ProductsRestController {
 
 	}
 	
-	@DeleteMapping("/delete/{id}") //刪除產品 左邊網址上的storeId，不是javabean
+	@DeleteMapping("/delete/{id}") // 左邊網址上的storeId，不是javabean
+	@Operation(summary = "刪除產品資料" ,description = "刪除產品資料")
+	@ApiResponse(responseCode = "204", description = "刪除產品資料成功")
 	public ResponseEntity<Void>  deleteProdcuts(@PathVariable Integer id) {
 		
 		
