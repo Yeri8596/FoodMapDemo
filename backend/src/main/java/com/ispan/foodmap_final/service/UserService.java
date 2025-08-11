@@ -53,8 +53,10 @@ public class UserService {
 	}
 
 	public User DeleteUserByEmail(String email) {
-
-		return null;
-	}
-
+        User user = userRepo.findByEmail(email);
+        if (user != null) {
+        	userRepo.delete(user);
+        } 
+        return null;
+	}	
 }

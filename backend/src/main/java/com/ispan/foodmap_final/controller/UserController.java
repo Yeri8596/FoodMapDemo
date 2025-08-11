@@ -21,8 +21,12 @@ public class UserController {
 	@GetMapping("/user/login")
 	public String userLogin(@RequestParam(value = "redirect", required = false) String redirect,
             Model model) {
-		  if (redirect != null) model.addAttribute("redirect", redirect);
+		  
+		if (redirect != null) model.addAttribute("redirect", redirect);
 	
+		  
+		  
+		  
 		  	return "user/userLoginView";
 		
 	}
