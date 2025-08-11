@@ -46,10 +46,16 @@ public class Orders {
 	@Column(name = "order_time", nullable = false)
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date time;
+	private Date orderTime;
+	
+	@Column
+	private Integer orderTotalAmount;
 
-	@Column(name = "order_remark")
-	private String remark;
+	@Column(name = "order_notes")
+	private String orderNotes;
+	
+	@Column
+	private String orderStatus;
 
 	@Column(nullable = false)
 	private Date pickupDate;
@@ -63,8 +69,8 @@ public class Orders {
 
 	@PrePersist
 	public void onCreate() {
-		if (time == null) {
-			time = new Date();
+		if (orderTime == null) {
+			orderTime = new Date();
 		}
 	}
 }
