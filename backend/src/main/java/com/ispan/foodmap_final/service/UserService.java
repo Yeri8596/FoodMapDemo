@@ -1,5 +1,7 @@
 package com.ispan.foodmap_final.service;
 
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,11 @@ public class UserService {
 	@Autowired
 	private PasswordEncoder pwdEncoder;
 
+	public User findUserByID(User userId) {
+		
+		return userId;
+	}
+	
 	public User findUserByEmail(User userId, String email) {
 
 		return userId;
@@ -30,26 +37,27 @@ public class UserService {
 		return userRepo.save(user);
 	}
 
-	public User LoginUser(String email, String inputPwd) {
+	public Optional<User> LoginUser(String email, String inputPwd) {
 		User user = userRepo.findByEmail(email);
 
-		if (user == null) {
-			return null;
-		} else {
-			boolean result = pwdEncoder.matches(inputPwd, user.getPassword());
-
-			if (result) {
-				return user;
-			} // 待補分類功能 usertype 跳轉不同頁面
-		}
-		return null;
+		//Email + 密碼驗證
+        if (user != null && pwdEncoder.matches(inputPwd, user.getPassword())) {
+            return Optional.of(user);
+        }
+        System.out.println("登入不成功");
+        return Optional.empty();
+        //
 	}
-
-	public User updatePassword(String password) {
-
-		// 先驗證密碼 再重新提供更改欄 需兩次相同才可送出
-
-		return null;
+	
+	
+	public User updatePassword(User userId , String oldPwd , String newPwd) {
+		  User user = userRepo.findById(userId);
+		  //登入才能用 先透過ID找到用戶 比對舊密碼
+	        if (!pwdEncoder.matches(oldPwd, user.getPassword())) {
+	            throw new IllegalArgumentException("舊密碼不正確");
+	        }
+	        user.setPassword(pwdEncoder.encode(newPwd));
+	        return userRepo.save(user);
 	}
 
 	public User DeleteUserByEmail(String email) {
