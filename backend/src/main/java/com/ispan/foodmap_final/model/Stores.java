@@ -26,7 +26,7 @@ public class Stores {
 	@Column(name = "store_id")
 	private Integer id;
 
-//	@ManyToOne
+//	@OneToOne
 //	@JoinColumn(name = "user_id")
 //	private Users user;
 

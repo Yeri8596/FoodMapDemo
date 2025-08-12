@@ -50,7 +50,7 @@ public class ProductsRestController {
 	}
 	
 
-	@GetMapping("/{storeId}") 
+	@GetMapping("/GET/products/byStore/{storeId}") 
 	@Operation(summary = "根據店家ID查詢菜單" ,description = "根據店家ID查詢菜單")
 	@ApiResponse(responseCode = "200", description = "根據店家ID查詢菜單成功")
 	public ResponseEntity<List<Products>> findByStoreId(@PathVariable Integer storeId) {
@@ -61,7 +61,7 @@ public class ProductsRestController {
 				
 			}
 	
-	@GetMapping("/findby/{id}") 
+	@GetMapping("/GET/products/byProduct/{id}") 
 	@Operation(summary = "根據商品ID查找商品" ,description = "根據商品ID查找商品")
 	@ApiResponse(responseCode = "200", description = "根據商品ID查找商品成功")
 	public ResponseEntity<Optional<Products>> findByProductId(@PathVariable Integer id) {
@@ -71,7 +71,7 @@ public class ProductsRestController {
 			}
 	
 
-	@PostMapping("/add/{storeId}") 
+	@PostMapping("/POST/products/{storeId}") 
 	@Operation(summary = "根據店家ID新增商品" ,description = "根據店家ID新增商品")
 	@ApiResponse(responseCode = "200", description = "根據店家ID新增商品成功")
 	public ResponseEntity<Products> addProductPost(@RequestBody Products product,
@@ -82,7 +82,7 @@ public class ProductsRestController {
 		return ResponseEntity.ok(product);
 	}
 	
-	@PutMapping("/edit/{id}") 
+	@PutMapping("/PUT/products/{id}") 
 	@Operation(summary = "根據商品ID修改資料" ,description = "根據商品ID修改資料")
 	@ApiResponse(responseCode = "200", description = "修改產品資料成功")
 	public ResponseEntity<Products> editProdcutsPost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
@@ -99,15 +99,13 @@ public class ProductsRestController {
 			
 			return ResponseEntity.ok(products);
 		}
-
 			return ResponseEntity.notFound().build();
-
 	}
 	
-	@DeleteMapping("/delete/{id}") // 左邊網址上的storeId，不是javabean
+	@DeleteMapping("/DELETE/products/{id}") // 左邊網址上的storeId，不是javabean
 	@Operation(summary = "刪除產品資料" ,description = "刪除產品資料")
 	@ApiResponse(responseCode = "204", description = "刪除產品資料成功")
-	public ResponseEntity<Void>  deleteProdcuts(@PathVariable Integer id) {
+	public ResponseEntity<Void> deleteProdcuts(@PathVariable Integer id) {
 		
 		
 		Optional<Products> productsOp = productsService.findProductsById(id);
@@ -118,7 +116,6 @@ public class ProductsRestController {
 		return ResponseEntity.noContent().build();
 	
 	}
-	
 		return  ResponseEntity.notFound().build();
 	}
 	

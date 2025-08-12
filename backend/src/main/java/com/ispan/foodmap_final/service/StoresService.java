@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.StoresRepository;
 
@@ -16,6 +17,9 @@ public class StoresService {
 
 	@Autowired
 	private StoresRepository storesRepo;
+	
+	@Autowired
+	private StoreCategoryService storeCategoryService;
 	
 	public Stores saveStore(Stores storesToSave) { // 將參數名稱改為 storeToSave 更清晰
 		return storesRepo.save(storesToSave); // 直接呼叫 JpaRepository 的 save 方法
@@ -44,8 +48,6 @@ public class StoresService {
 		
 		return storesRepo.findById(id);
 	}
-	
-	
 	
 	 public List<Stores> findAllStores() {
 	        // 直接調用 StoresRepository 的 findAll() 方法
@@ -81,6 +83,18 @@ public class StoresService {
 	
 	public List<Stores> searchStoresByKeyword(String keyword) { //關鍵字查詢
 		return storesRepo.searchStoresByKeyword(keyword);
+	}
+	
+	public List<Stores> searchStoreByCategory(Integer categoryId) { 
+		
+		Optional <StoreCategory> storeCategory = storeCategoryService.findStoreCategoryById(categoryId);
+		
+		if(storeCategory.isPresent()) {
+			
+			return storesRepo.searchStoreByCategory(categoryId);
+		}
+		
+		return null;
 	}
 
 }
