@@ -15,6 +15,6 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
 	List <Stores> searchStoresByKeyword(@Param("keyword") String keyword);
 	
 	//查看類別底下有哪些店家
-	@Query(" SELECT s FROM Stores s WHERE s.storecategory.id = :categoryId ")
+	@Query(" SELECT s FROM Stores s WHERE s.storeCategory.id = :categoryId ")
 	List<Stores> searchStoreByCategory(@Param("categoryId") Integer categoryId);
 }

@@ -63,7 +63,7 @@ public class Stores {
 
 	@ManyToOne
 	@JoinColumn(name = "store_category_id")
-	private StoreCategory storecategory;
+	private StoreCategory storeCategory;
 
 //	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 //    private List<Orders> orders;
@@ -73,6 +73,14 @@ public class Stores {
 //	
 //	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 //    private List<Cart> cart;
+
+	public StoreCategory getStoreCategory() {
+		return storeCategory;
+	}
+
+	public void setStoreCategory(StoreCategory storeCategory) {
+		this.storeCategory = storeCategory;
+	}
 
 	public Stores() {
 	}
@@ -173,20 +181,13 @@ public class Stores {
 		this.photo = photo;
 	}
 
-	public StoreCategory getStorecategory() {
-		return storecategory;
-	}
-
-	public void setStorecategory(StoreCategory storecategory) {
-		this.storecategory = storecategory;
-	}
 
 	@Override
 	public String toString() {
 		return "Stores [id=" + id + ", name=" + name + ", description=" + description + ", address=" + address
 				+ ", phone=" + phone + ", openingTime=" + openingTime + ", closingTime=" + closingTime + ", dayOff="
 				+ dayOff + ", latitude=" + latitude + ", longitude=" + longitude + ", photo=" + Arrays.toString(photo)
-				+ ", storecategory=" + storecategory + "]";
+				+ ", storeCategory=" + storeCategory + "]";
 	}
 
 //	public List<Orders> getOrders() {

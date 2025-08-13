@@ -15,6 +15,9 @@ public class StoreCategoryService {
 	@Autowired
 	private StoreCategoryRepository storeCategoryRepo;
 	
+	public StoreCategory saveStoreCategory(StoreCategory storeCategoryToSave) {
+		return storeCategoryRepo.save(storeCategoryToSave);
+	}
 	
 	
 	public List<StoreCategory> findStoreCategory(){
@@ -56,7 +59,4 @@ public class StoreCategoryService {
 		storeCategoryRepo.deleteById(id);
 	}
 	
-	public StoreCategory saveStoreCategory(StoreCategory storeCategoryToSave) {
-		return storeCategoryRepo.save(storeCategoryToSave);
-	}
 }

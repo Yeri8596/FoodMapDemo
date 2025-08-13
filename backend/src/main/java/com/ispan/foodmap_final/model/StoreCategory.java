@@ -28,7 +28,7 @@ public class StoreCategory {
 	private String name;
 	
 	@JsonIgnore //有需要建DTO嗎?
-	@OneToMany(mappedBy = "storecategory",cascade = { CascadeType.PERSIST, CascadeType.MERGE },fetch = FetchType.LAZY)
+	@OneToMany(mappedBy = "storeCategory",cascade = { CascadeType.PERSIST, CascadeType.MERGE },fetch = FetchType.LAZY)
 	private List<Stores> stores;
 
 	public StoreCategory() {// 反射建立物件，把物件建立的主導權給hibernate

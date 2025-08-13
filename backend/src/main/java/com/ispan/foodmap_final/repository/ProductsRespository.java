@@ -18,4 +18,8 @@ public interface ProductsRespository extends JpaRepository<Products,Integer>{
 	@Query(" SELECT p FROM Products p WHERE p.stores.id = :storeId ")
 	List <Products> searchProductByStore(@Param("storeId") Integer storeId);
 	
+	//查看類別底下有哪些商品
+	@Query(" SELECT p FROM Products p WHERE p.productCategory.id = :categoryId ")
+	List<Products> searchProductsByCategory(@Param("categoryId") Integer categoryId);
+	
 }

@@ -50,7 +50,7 @@ public class Products {
 
 	@ManyToOne
 	@JoinColumn(name = "product_category_id")
-	private ProductCategory category;
+	private ProductCategory productCategory;
 
 	@OneToMany(mappedBy = "products", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<OrderDetails> orderdetails;
@@ -117,12 +117,21 @@ public class Products {
 		this.available = available;
 	}
 
-	public ProductCategory getCategory() {
-		return category;
+	
+	public ProductCategory getProductCategory() {
+		return productCategory;
 	}
 
-	public void setCategory(ProductCategory category) {
-		this.category = category;
+	public void setProductCategory(ProductCategory productCategory) {
+		this.productCategory = productCategory;
+	}
+
+	public List<Carts> getCarts() {
+		return carts;
+	}
+
+	public void setCarts(List<Carts> carts) {
+		this.carts = carts;
 	}
 
 	public List<OrderDetails> getOrderdetails() {
@@ -144,8 +153,8 @@ public class Products {
 	@Override
 	public String toString() {
 		return "Products [id=" + id + ", name=" + name + ", stores=" + stores + ", description=" + description
-				+ ", price=" + price + ", image=" + Arrays.toString(image) + ", available=" + available + ", category="
-				+ category + ", orderdetails=" + orderdetails + ", carts=" + carts + "]";
+				+ ", price=" + price + ", image=" + Arrays.toString(image) + ", available=" + available + ", productCategory="
+				+ productCategory + ", orderdetails=" + orderdetails + ", carts=" + carts + "]";
 	}
 
 }

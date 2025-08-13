@@ -29,7 +29,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class StoreCategoryRestController {
 	
 	@Autowired
-	private StoreCategoryService storecategoryService;
+	private StoreCategoryService storeCategoryService;
 	
 	@Autowired
 	private StoresService storesService;
@@ -39,7 +39,7 @@ public class StoreCategoryRestController {
 	@ApiResponse(responseCode = "200", description = "搜尋全部商家類別成功")
 	public List<StoreCategory> getStoreCategory(){
 		List<StoreCategory> storeCategory
-		= storecategoryService.findStoreCategory();
+		= storeCategoryService.findStoreCategory();
 		
 		return storeCategory;
 	}
@@ -47,9 +47,9 @@ public class StoreCategoryRestController {
 	@PostMapping("/POST/store-categories") 
 	@Operation(summary = "新增商家類別" ,description = "新增商家類別")
 	@ApiResponse(responseCode = "200", description = "新增商家類別成功")
-	public ResponseEntity<StoreCategory> addCategory(@RequestBody StoreCategory category){
+	public ResponseEntity<StoreCategory> addCategory(@RequestBody StoreCategory storeCategory){
 		
-		StoreCategory insert = storecategoryService.addStoreCategory(category);
+		StoreCategory insert = storeCategoryService.addStoreCategory(storeCategory);
 		return ResponseEntity.ok(insert);
 		
 	}
@@ -59,9 +59,9 @@ public class StoreCategoryRestController {
 	@ApiResponse(responseCode = "200", description = "搜尋類別底下商家成功")
 	public ResponseEntity<List<Stores>> findStoreByStoreCategory(@PathVariable Integer categoryId){
 		
-		List<Stores> Stores= storesService.searchStoreByCategory(categoryId);
+		List<Stores> stores= storesService.searchStoreByCategory(categoryId);
 		
-		return ResponseEntity.ok(Stores);
+		return ResponseEntity.ok(stores);
 
 	}
 	
@@ -72,14 +72,14 @@ public class StoreCategoryRestController {
 														@RequestBody StoreCategory storeCategory // 接收表單資料的目標物件，自動填充到store物件
 			) {
 		
-		Optional<StoreCategory> storeCategoryOp = storecategoryService.findStoreCategoryById(id);
+		Optional<StoreCategory> storeCategoryOp = storeCategoryService.findStoreCategoryById(id);
 				
 		if(storeCategoryOp.isPresent()) {
 			
 			//編輯前端更新的資料
-			StoreCategory editCategory = storecategoryService.editStoreCategoryById(storeCategory, id).get();
+			StoreCategory editCategory = storeCategoryService.editStoreCategoryById(storeCategory, id).get();
 			
-			storecategoryService.saveStoreCategory(editCategory);
+			storeCategoryService.saveStoreCategory(editCategory);
 			
 			return ResponseEntity.ok(editCategory);
 		}
@@ -92,10 +92,10 @@ public class StoreCategoryRestController {
 	public ResponseEntity<Void> deleteStoreCategory(@PathVariable Integer id)
 	
 	{
-		Optional<StoreCategory> storeCategoryOp = storecategoryService.findStoreCategoryById(id);
+		Optional<StoreCategory> storeCategoryOp = storeCategoryService.findStoreCategoryById(id);
 			if(storeCategoryOp.isPresent()) {
 			
-			storecategoryService.deleteCategoryById(id);
+			storeCategoryService.deleteCategoryById(id);
 			
 			return ResponseEntity.noContent().build();
 		}

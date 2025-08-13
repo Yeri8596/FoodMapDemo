@@ -38,7 +38,7 @@ public class StoresService {
 		stores.setClosingTime(storeFromUsers.getClosingTime());
 		String joinedDayOff = String.join(",", storeFromUsers.getDayOff());
 		stores.setDayOff(joinedDayOff);
-		stores.setStorecategory(storeFromUsers.getStorecategory());
+		stores.setStoreCategory(storeFromUsers.getStoreCategory());
 		
 		return storesRepo.save(stores);
 
