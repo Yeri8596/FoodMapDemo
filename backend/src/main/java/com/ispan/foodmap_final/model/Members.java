@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -21,6 +22,7 @@ import lombok.Setter;
 public class Members {
 
 	@Id
+	@Column(name = "users_id")
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer memberId;
 

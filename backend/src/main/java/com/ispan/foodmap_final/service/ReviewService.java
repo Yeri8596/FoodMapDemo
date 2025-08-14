@@ -82,14 +82,25 @@ public class ReviewService {
 	public Optional<Reviews> updateReview(Integer reviewId, Integer rating, String content) {
 		// 先查詢留言是否存在
 		Optional<Reviews> op = reviewsRepo.findById(reviewId);
+
 		if (op.isPresent()) {
 			Reviews review = op.get();
-			review.setRating(rating);
-			review.setContent(content);
+
+			// 只更新有傳值的欄位，避免覆蓋成 null
+			if (rating != null) {
+				review.setRating(rating);
+			}
+
+			if (content != null) {
+				review.setContent(content);
+			}
 			review.setUpdatedAt(new Date());
-			return op;
+
+			// 立刻存回資料庫，並回傳最新的資料
+			return Optional.of(reviewsRepo.save(review));
 		}
-		return op;
+		// 沒找到資料 → 回傳空的 Optional
+		return Optional.empty();
 	}
 
 	/**
@@ -131,9 +142,11 @@ public class ReviewService {
 	@Transactional(readOnly = true)
 	public Reviews findLatestReview() {
 		Pageable pageable = PageRequest.of(0, 1, Sort.Direction.DESC, "createdAt");
+
 		// 使用分頁查詢（只取 1 筆最新的）
 		Page<Reviews> page = reviewsRepo.findAll(pageable);
 		List<Reviews> list = page.getContent();
+
 		return list.isEmpty() ? null : list.get(0);
 	}
 
@@ -146,6 +159,7 @@ public class ReviewService {
 	@Transactional(readOnly = true)
 	public Page<Reviews> findByPage(Integer pageNumber) {
 		Pageable pageable = PageRequest.of(pageNumber - 1, 5, Sort.Direction.DESC, "createdAt");
+
 		return reviewsRepo.findAll(pageable);
 	}
 

@@ -1,8 +1,10 @@
 package com.ispan.foodmap_final.dto;
 
 import java.util.Date;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ispan.foodmap_final.model.Reviews;
 
 import lombok.AllArgsConstructor;
@@ -29,16 +31,15 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor // 無參數建構子，方便 Controller 先 new 再 set
 @AllArgsConstructor // 全參數建構子，方便一次建立完整物件
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ReviewResponse {
 
 	// 狀態欄位
 	private Boolean success;
-	
+
 	private String message;
-	
-	private Reviews review; // 存整個 Review 物件
-	
-	// 評論資料欄位
+
+	// 單筆留言的欄位
 	private Integer reviewId;
 
 	private Integer memberId;
@@ -54,4 +55,7 @@ public class ReviewResponse {
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Taipei")
 	private Date updatedAt;
+
+	// 多筆留言用的欄位
+	private List<Reviews> reviewList;
 }
