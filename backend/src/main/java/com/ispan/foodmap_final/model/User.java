@@ -6,6 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,11 +24,13 @@ public class User {
 	@Column(name = "user_id")
 	private Integer userId;
 
+    @Email(message = "Email 格式不正確")
+    @NotBlank(message = "Email 不能為空")
 	@Column(name = "user_email", unique = true, nullable = false)
 	private String email;
 
 	@Column(name = "user_password_hash", nullable = false)
-	private String password;
+	private byte[] password;
 
 	@Column(name = "user_type", nullable = false)
 	private String userType;
@@ -47,11 +51,11 @@ public class User {
 		this.email = email;
 	}
 
-	public String getPassword() {
+	public byte[] getPassword() {
 		return password;
 	}
 
-	public void setPassword(String password) {
+	public void setPassword(byte[] password) {
 		this.password = password;
 	}
 
