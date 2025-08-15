@@ -4,6 +4,8 @@ import java.util.Date;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -34,10 +36,12 @@ public class Reviews {
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "members_id")
+	@JsonIgnore
 	private Members members;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "stores_id")
+	@JsonIgnore
 	private Stores stores;
 
 	@Column(nullable = false)
