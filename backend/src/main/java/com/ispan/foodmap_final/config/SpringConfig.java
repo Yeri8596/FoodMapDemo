@@ -1,0 +1,44 @@
+package com.ispan.foodmap_final.config;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import com.ispan.foodmap_final.jwt.JwtInterCeptor;
+
+
+
+@Configuration
+@EnableTransactionManagement
+public class SpringConfig implements WebMvcConfigurer {
+
+	@Autowired
+	private JwtInterCeptor jwtInterCeptor;
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/ajax/secure/login");
+        registry.addMapping("/ajax/pages/products/**") //改免登入可看範圍
+                .allowedMethods("GET", "POST", "PUT", "DELETE");
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(jwtInterCeptor)
+                .addPathPatterns("ajax/pages/products/**"); 
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+    
+    
+}
+

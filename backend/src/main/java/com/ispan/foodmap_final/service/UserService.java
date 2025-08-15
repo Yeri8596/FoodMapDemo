@@ -1,5 +1,9 @@
 package com.ispan.foodmap_final.service;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -7,7 +11,10 @@ import org.springframework.stereotype.Service;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.UserRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
+@Transactional
 public class UserService {
 
 	@Autowired
@@ -16,47 +23,70 @@ public class UserService {
 	@Autowired
 	private PasswordEncoder pwdEncoder;
 
+	public User findUserByID(User userId) {
+
+		return userId;
+	}
+
 	public User findUserByEmail(User userId, String email) {
 
 		return userId;
 	}
 
-	public User registerUser(String email, String password) {
-		String encodedPwd = pwdEncoder.encode(password);
-		User user = new User();
-		user.setEmail(email);
-		user.setPassword(encodedPwd);
+	// 註冊
+	public User registerUser(String email, String pwd) {
+		if (userRepo.existsByEmail(email)) {
+			return null; // 已存在
+		} else {
+			if (email != null && pwd != null && pwd.length() != 0) {
 
-		return userRepo.save(user);
+				User bean = new User();
+				String hash = pwdEncoder.encode(pwd); // BCrypt 雜湊
+				bean.setPassword(hash.getBytes(StandardCharsets.UTF_8)); // 保持欄位 byte[]，不動資料表
+				bean.setEmail(email);
+				return userRepo.save(bean);
+			}
+			return null;
+		}
+
 	}
 
+	// 登入
 	public User LoginUser(String email, String inputPwd) {
-		User user = userRepo.findByEmail(email);
+		if (email != null && inputPwd != null && inputPwd.length() != 0) {
+			Optional<User> optional = userRepo.findByEmail(email);
+			if (optional != null && optional.isPresent()) {
+				User bean = optional.get();
+				byte[] stored = bean.getPassword();
+				String storedHash = stored == null ? "" : new String(stored, StandardCharsets.UTF_8);
+				if (pwdEncoder.matches(inputPwd, storedHash)) {
+					return bean;
+				}
 
-		if (user == null) {
-			return null;
-		} else {
-			boolean result = pwdEncoder.matches(inputPwd, user.getPassword());
-
-			if (result) {
-				return user;
-			} // 待補分類功能 usertype 跳轉不同頁面
+			}
 		}
 		return null;
 	}
 
-	public User updatePassword(String password) {
-
-		// 先驗證密碼 再重新提供更改欄 需兩次相同才可送出
-
-		return null;
+	// 密碼更新 
+	public boolean updatePassword(String email, String oldPwd, String newPwd) {
+		User bean = this.LoginUser(email, oldPwd);
+		if (bean != null && newPwd != null && newPwd.length() != 0) {
+			String newHash = pwdEncoder.encode(newPwd);
+			bean.setPassword(newHash.getBytes(StandardCharsets.UTF_8));
+			userRepo.save(bean);
+			return true;
+		}
+		return false;
 	}
 
-	public User DeleteUserByEmail(String email) {
-        User user = userRepo.findByEmail(email);
-        if (user != null) {
-        	userRepo.delete(user);
-        } 
-        return null;
-	}	
+	// ID刪除
+	public User DeleteUserById(Integer userId) {
+		Optional<User> user = userRepo.findById(userId);
+		if (user != null) {
+			userRepo.deleteById(userId);
+		}
+		return null;
+	}
+	
 }
