@@ -1,5 +1,7 @@
 package com.ispan.foodmap_final.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,15 +26,18 @@ public class Carts {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "cart_id")
 	private Integer id;
-
+	
+	@JsonIgnore
 	@JoinColumn(name = "member_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Members members;
-
+	
+	@JsonIgnore
 	@JoinColumn(name = "store_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Stores stores;
-
+	
+	@JsonIgnore
 	@JoinColumn(name = "product_id", nullable = false)
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Products products;

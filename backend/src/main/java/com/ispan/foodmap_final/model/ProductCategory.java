@@ -28,6 +28,7 @@ public class ProductCategory {
 	
 	@JsonIgnore
 	@OneToMany(mappedBy = "productCategory", cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+	// @OneToMany(mappedBy = "category", cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
 	private List<Products> products;
 
 	public ProductCategory() {

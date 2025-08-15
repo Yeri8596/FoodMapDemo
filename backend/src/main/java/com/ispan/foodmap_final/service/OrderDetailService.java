@@ -1,0 +1,64 @@
+package com.ispan.foodmap_final.service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.ispan.foodmap_final.dto.OrderDetailResponseDto;
+import com.ispan.foodmap_final.model.OrderDetails;
+import com.ispan.foodmap_final.repository.OrderDetailsRepository;
+import com.ispan.foodmap_final.repository.OrdersRepositoy;
+import com.ispan.foodmap_final.repository.ProductsRespository;
+
+@Service
+public class OrderDetailService {
+
+	@Autowired
+	private OrderDetailsRepository odRepo;
+
+	// od 通常沒有新稱、更新、刪除功能，通常寫在order中
+	
+	// 新增
+	public OrderDetails createOrderDetail(OrderDetails od) {
+		return odRepo.save(od);
+	}
+
+	// 查詢訂單內的明細
+	public List<OrderDetailResponseDto> findODByOrderId(Integer orderId) {
+		// 用orderid找od
+		List<OrderDetails> detailList = odRepo.findODByOrderId(orderId);
+		
+		List<OrderDetailResponseDto> dtoList = new ArrayList<>();
+		
+		for(OrderDetails detail: detailList) {
+			OrderDetailResponseDto dto = new OrderDetailResponseDto();
+			dto.setOrderId(detail.getId());
+			dto.setOrderId(detail.getOrders().getId());
+			dto.setProductId(detail.getProducts().getId());
+			dto.setProductImg(detail.getProducts().getImage());
+			dto.setQuantity(detail.getQuantity());
+			dtoList.add(dto);
+		}
+		
+		return dtoList;
+	
+	}
+
+	// 查詢特定產品存在在哪些訂單 for 銷售(後台)
+	public List<OrderDetails> findOdByProductId(Integer productId) {
+		return odRepo.findODByProductId(productId);
+	}
+	
+	// 查詢所有訂單中某項商品的銷售數量(也可用sql寫)
+	public Integer getProductTotalSales(Integer productId) {
+		Integer totalSales = 0;
+		List<OrderDetails> od = odRepo.findODByProductId(productId);
+		for (OrderDetails item : od) {
+			totalSales += item.getQuantity();
+		}
+		return totalSales;
+	}
+
+}

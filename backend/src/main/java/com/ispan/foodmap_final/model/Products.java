@@ -3,6 +3,8 @@ package com.ispan.foodmap_final.model;
 import java.util.Arrays;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 //import com.ispan.foodmap_final.cart.Carts;
 //import com.ispan.foodmap_final.orderDetail.OrderDetails;
 
@@ -30,7 +32,8 @@ public class Products {
 
 	@Column(name = "product_name")
 	private String name;
-
+	
+	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "store_id")
 	private Stores stores;
@@ -47,14 +50,19 @@ public class Products {
 
 	@Column(name = " product_is_available")
 	private Boolean available;
-
+	
+	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "product_category_id")
 	private ProductCategory productCategory;
 
+	// private ProductCategory category;
+	
+	@JsonIgnore
 	@OneToMany(mappedBy = "products", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<OrderDetails> orderdetails;
-
+	
+	@JsonIgnore
 	@OneToMany(mappedBy = "products", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<Carts> carts;
 

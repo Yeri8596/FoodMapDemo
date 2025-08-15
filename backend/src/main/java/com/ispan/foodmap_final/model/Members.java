@@ -29,6 +29,7 @@ public class Members {
 	@MapsId
 	@JoinColumn(name = "users_id")
 	@OneToOne(fetch = FetchType.LAZY)
+	@JsonIgnore 
 	private User users;
 
 }

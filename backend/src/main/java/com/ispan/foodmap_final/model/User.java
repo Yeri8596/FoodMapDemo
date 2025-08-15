@@ -1,5 +1,7 @@
 package com.ispan.foodmap_final.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -22,6 +24,7 @@ public class User {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "user_id")
+	@JsonIgnore
 	private Integer userId;
 
     @Email(message = "Email 格式不正確")
@@ -29,8 +32,13 @@ public class User {
 	@Column(name = "user_email", unique = true, nullable = false)
 	private String email;
 
+<<<<<<< HEAD
 	@Column(name = "user_password_hash", nullable = false)
 	private byte[] password;
+=======
+	@Column(name = "user_password_hash", nullable = false) 
+	private String password;
+>>>>>>> origin/feature0811/cart
 
 	@Column(name = "user_type", nullable = false)
 	private String userType;

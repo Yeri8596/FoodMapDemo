@@ -4,6 +4,8 @@ import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -60,7 +62,8 @@ public class Stores {
 	@Lob
 	@Column(name = "store_photo")
 	private byte[] photo;// service或controller中記得做轉換 store_category_id
-
+	
+	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "store_category_id")
 	private StoreCategory storeCategory;
