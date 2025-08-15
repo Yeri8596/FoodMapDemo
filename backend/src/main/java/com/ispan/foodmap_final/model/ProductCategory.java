@@ -2,6 +2,8 @@ package com.ispan.foodmap_final.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,7 +25,8 @@ public class ProductCategory {
 
 	@Column(name = "product_category_name") // 加上分類名稱
 	private String name;
-
+	
+	@JsonIgnore
 	@OneToMany(mappedBy = "category", cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
 	private List<Products> products;
 

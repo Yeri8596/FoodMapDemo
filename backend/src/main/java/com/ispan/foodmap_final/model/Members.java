@@ -1,5 +1,8 @@
 package com.ispan.foodmap_final.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -27,6 +30,7 @@ public class Members {
 	@MapsId
 	@JoinColumn(name = "users_id")
 	@OneToOne(fetch = FetchType.LAZY)
+	@JsonIgnore 
 	private User users;
 
 }

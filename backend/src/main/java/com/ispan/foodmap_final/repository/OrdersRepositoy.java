@@ -18,11 +18,11 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	List<Orders> findOrdersByStoreName(String storeName);
 
 	// 根據店id找訂單(sa、store)
-	@Query("select id from Orders o where o.stores.id = ?1")
+	@Query("from Orders o where o.stores.id = ?1")
 	List<Orders> findOrdersByStoreId(Integer storeId);
 
 	// 根據會員id找訂單(sa、member)
-	@Query("select id from Orders o where o.members.memberId = ?1")
+	@Query("from Orders o where o.members.memberId = ?1")
 	List<Orders> findOrdersByMemberId(Integer memberId);
 
 
