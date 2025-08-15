@@ -84,7 +84,7 @@ public class StoresRestController {
 //	}
 	
 	
-	@GetMapping("/{id}") 
+	@GetMapping("/GET/stores/{id}") 
 	@Operation(summary = "根據ID尋找店家" ,description = "根據ID尋找店家")
 	@ApiResponse(responseCode = "200", description = "根據ID尋找店家成功")
 	public  ResponseEntity<Stores> findById(@PathVariable Integer id) {
@@ -102,7 +102,7 @@ public class StoresRestController {
 	}
 	
 	
-	@PostMapping 
+	@PostMapping("/POST/stores")
 	@Operation(summary = "新增店家" ,description = "新增店家")
 	@ApiResponse(responseCode = "200", description = "新增店家成功")
 	public ResponseEntity<Stores> addStorePost(@RequestBody Stores stores)
@@ -115,18 +115,18 @@ public class StoresRestController {
 	}
 
 
-	@PutMapping("/edit/{storeId}") 
+	@PutMapping("/PUT/stores/{id}") 
 	@Operation(summary = "根據ID修改店家資料" ,description = "根據ID修改店家資料")
 	@ApiResponse(responseCode = "200", description = "根據ID修改店家資料成功")
-	public ResponseEntity<Stores> editStorePost(@PathVariable Integer storeId,//以實際ID為準，前端傳進來的ID不一定是實際ID
+	public ResponseEntity<Stores> editStorePost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
 												@RequestBody Stores stores // 接收表單資料的目標物件，自動填充到store物件
 			) {
 		
-		Optional<Stores> storesOp = storesService.findStoresById(storeId);
+		Optional<Stores> storesOp = storesService.findStoresById(id);
 				
 		if(storesOp.isPresent()) {
 			//編輯前端更新的資料
-			Stores editStore = storesService.editStoreById(stores,storeId).get();
+			Stores editStore = storesService.editStoreById(stores,id).get();
 			// 儲存從前端更新後的店家
 			storesService.saveStore(editStore);
 			
@@ -136,16 +136,16 @@ public class StoresRestController {
 			return ResponseEntity.notFound().build();
 
 	}
-	@DeleteMapping("/delete/{storeId}") // 左邊網址上的storeId，不是javabean
+	@DeleteMapping("/DELETE/stores/{id}") // 左邊網址上的storeId，不是javabean
 	@Operation(summary = "根據ID刪除店家資料" ,description = "根據ID刪除店家資料")
 	@ApiResponse(responseCode = "204", description = "根據ID刪除店家資料成功")
-	public ResponseEntity<Void>  deleteStore(@PathVariable Integer storeId) {
+	public ResponseEntity<Void>  deleteStore(@PathVariable Integer id) {
 		
 		
-		Optional<Stores> storesOp = storesService.findStoresById(storeId);
+		Optional<Stores> storesOp = storesService.findStoresById(id);
 		
 		if(storesOp.isPresent()) {
-		storesService.deleteStoresById(storeId);
+		storesService.deleteStoresById(id);
 		
 		return ResponseEntity.noContent().build();
 	

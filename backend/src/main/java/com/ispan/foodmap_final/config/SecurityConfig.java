@@ -10,9 +10,8 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .authorizeHttpRequests(authorize -> authorize
-                .anyRequest().permitAll() // 所有請求都允許，不需要登入
+        http.authorizeHttpRequests(authorize -> authorize
+            .anyRequest().permitAll() // 所有請求都允許，不需要登入
             )
             .csrf().disable()           // 如果你是測試前端或 Postman 用，關掉 CSRF
             .formLogin().disable();     // 關掉登入頁面

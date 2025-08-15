@@ -6,8 +6,10 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.ispan.foodmap_final.model.ProductCategory;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.repository.ProductCategoryRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 
@@ -20,7 +22,11 @@ public class ProductsService {
 	@Autowired
 	private StoresRepository storesRepo;
 	
-
+	@Autowired
+	private ProductCategoryRepository productCategoryRepo;
+	
+	@Autowired
+	private ProductCategoryService productCategoryService;
 	
 	@Autowired
 	private StoresService storesService;
@@ -85,6 +91,7 @@ public class ProductsService {
 			productsToDb.setPrice(productsFromUsers.getPrice());
 			productsToDb.setImage(productsFromUsers.getImage());
 			productsToDb.setAvailable(productsFromUsers.getAvailable());
+			productsToDb.setProductCategory(productsFromUsers.getProductCategory());
 			
 			return productsOp;
 		}
@@ -99,6 +106,17 @@ public class ProductsService {
 		return productsRepo.searchProductByKeyword(keyword);
 	}
 	
+	public List<Products> searchProductsByCategory(Integer categoryId){
+		
+		Optional <ProductCategory> productCategory = productCategoryService.findCategoryById(categoryId);
+		
+		if(productCategory.isPresent()) {
+			
+			return productsRepo.searchProductsByCategory(categoryId);
+
+		}
+		return null;
+	}
 	
 	
 }

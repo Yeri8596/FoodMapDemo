@@ -6,9 +6,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.StoreCategory;
-import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
 
 @Service
@@ -17,8 +15,10 @@ public class StoreCategoryService {
 	@Autowired
 	private StoreCategoryRepository storeCategoryRepo;
 	
-	@Autowired
-	private StoresService storesService;
+	public StoreCategory saveStoreCategory(StoreCategory storeCategoryToSave) {
+		return storeCategoryRepo.save(storeCategoryToSave);
+	}
+	
 	
 	public List<StoreCategory> findStoreCategory(){
 		return storeCategoryRepo.findAll();
@@ -40,6 +40,8 @@ public class StoreCategoryService {
 		return storeCategoryRepo.findById(id);
 	}
 	
+	
+	
 	public Optional<StoreCategory> editStoreCategoryById(StoreCategory categoryFromUser, Integer id){
 		Optional<StoreCategory> categoryOp = storeCategoryRepo.findById(id);
 		
@@ -56,4 +58,5 @@ public class StoreCategoryService {
 	public void deleteCategoryById(Integer id) {
 		storeCategoryRepo.deleteById(id);
 	}
+	
 }

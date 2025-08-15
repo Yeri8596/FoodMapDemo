@@ -2,6 +2,8 @@ package com.ispan.foodmap_final.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,8 +26,9 @@ public class StoreCategory {
 
 	@Column(name = "store_category_name") // 加上分類名稱
 	private String name;
-
-	@OneToMany(mappedBy = "storecategory",cascade = { CascadeType.PERSIST, CascadeType.MERGE },fetch = FetchType.LAZY)
+	
+	@JsonIgnore //有需要建DTO嗎?
+	@OneToMany(mappedBy = "storeCategory",cascade = { CascadeType.PERSIST, CascadeType.MERGE },fetch = FetchType.LAZY)
 	private List<Stores> stores;
 
 	public StoreCategory() {// 反射建立物件，把物件建立的主導權給hibernate
