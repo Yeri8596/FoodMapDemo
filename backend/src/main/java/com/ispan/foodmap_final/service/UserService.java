@@ -1,18 +1,17 @@
 package com.ispan.foodmap_final.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.UserRepository;
 
 import jakarta.transaction.Transactional;
-
 
 @Service
 @Transactional
@@ -21,63 +20,73 @@ public class UserService {
 	@Autowired
 	private UserRepository userRepo;
 
-//	@Autowired
-//	private PasswordEncoder pwdEncoder;
+	@Autowired
+	private PasswordEncoder pwdEncoder;
 
 	public User findUserByID(User userId) {
-		
+
 		return userId;
 	}
-	
+
 	public User findUserByEmail(User userId, String email) {
 
 		return userId;
 	}
 
-	//註冊待補
-//	public User registerUser(String email, String password) {
-//		byte[] encodedPwd = pwdEncoder.encode(password);
-//		User user = new User();
-//		user.setEmail(email);
-//		user.setPassword(encodedPwd);
-//
-//		return userRepo.save(user);
-//	}
+	// 註冊
+	public User registerUser(String email, String pwd) {
+		if (userRepo.existsByEmail(email)) {
+			return null; // 已存在
+		} else {
+			if (email != null && pwd != null && pwd.length() != 0) {
 
-	public User LoginUser(String email, String inputPwd ) {
-		if(email!=null  && inputPwd!=null && inputPwd.length()!=0) {
+				User bean = new User();
+				String hash = pwdEncoder.encode(pwd); // BCrypt 雜湊
+				bean.setPassword(hash.getBytes(StandardCharsets.UTF_8)); // 保持欄位 byte[]，不動資料表
+				bean.setEmail(email);
+				return userRepo.save(bean);
+			}
+			return null;
+		}
+
+	}
+
+	// 登入
+	public User LoginUser(String email, String inputPwd) {
+		if (email != null && inputPwd != null && inputPwd.length() != 0) {
 			Optional<User> optional = userRepo.findByEmail(email);
-			if(optional!=null && optional.isPresent()) {
-				if(inputPwd!=null && inputPwd.length()!=0) {
-					User user = optional.get();
-					byte[] pass = user.getPassword();
-					byte[] temp = inputPwd.getBytes();
-					if(Arrays.equals(pass, temp)) {
-						return user;
-					}
+			if (optional != null && optional.isPresent()) {
+				User bean = optional.get();
+				byte[] stored = bean.getPassword();
+				String storedHash = stored == null ? "" : new String(stored, StandardCharsets.UTF_8);
+				if (pwdEncoder.matches(inputPwd, storedHash)) {
+					return bean;
 				}
+
 			}
 		}
 		return null;
 	}
-	
-	public boolean updatePassword(String email , String oldPwd , String newPwd) {
+
+	// 密碼更新 
+	public boolean updatePassword(String email, String oldPwd, String newPwd) {
 		User bean = this.LoginUser(email, oldPwd);
-		if(bean!=null && newPwd!=null && newPwd.length()!=0) {
-			byte[] temp = newPwd.getBytes();
-			bean.setPassword(temp);
+		if (bean != null && newPwd != null && newPwd.length() != 0) {
+			String newHash = pwdEncoder.encode(newPwd);
+			bean.setPassword(newHash.getBytes(StandardCharsets.UTF_8));
 			userRepo.save(bean);
 			return true;
 		}
 		return false;
 	}
 
-	//先做ID刪除
-	public User DeleteUserById(Integer userId) { 
-        Optional<User> user = userRepo.findById(userId);
-        if (user != null) {
-        	userRepo.deleteById(userId);
-        } 
-        return null;
-	}	
-} 
+	// ID刪除
+	public User DeleteUserById(Integer userId) {
+		Optional<User> user = userRepo.findById(userId);
+		if (user != null) {
+			userRepo.deleteById(userId);
+		}
+		return null;
+	}
+	
+}

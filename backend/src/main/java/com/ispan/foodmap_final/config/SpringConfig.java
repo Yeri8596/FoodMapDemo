@@ -1,7 +1,10 @@
 package com.ispan.foodmap_final.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -15,6 +18,9 @@ import com.ispan.foodmap_final.jwt.JwtInterCeptor;
 @EnableTransactionManagement
 public class SpringConfig implements WebMvcConfigurer {
 
+	@Autowired
+	private JwtInterCeptor jwtInterCeptor;
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/ajax/secure/login");
@@ -22,14 +28,17 @@ public class SpringConfig implements WebMvcConfigurer {
                 .allowedMethods("GET", "POST", "PUT", "DELETE");
     }
 
-    @Autowired
-    private JwtInterCeptor jwtInterCeptor;
-
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(jwtInterCeptor)
                 .addPathPatterns("ajax/pages/products/**"); 
     }
 
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+    
+    
 }
 
