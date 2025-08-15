@@ -27,18 +27,13 @@ public class User {
 	@JsonIgnore
 	private Integer userId;
 
-    @Email(message = "Email 格式不正確")
-    @NotBlank(message = "Email 不能為空")
+	@Email(message = "Email 格式不正確")
+	@NotBlank(message = "Email 不能為空")
 	@Column(name = "user_email", unique = true, nullable = false)
 	private String email;
 
-<<<<<<< HEAD
 	@Column(name = "user_password_hash", nullable = false)
 	private byte[] password;
-=======
-	@Column(name = "user_password_hash", nullable = false) 
-	private String password;
->>>>>>> origin/feature0811/cart
 
 	@Column(name = "user_type", nullable = false)
 	private String userType;
@@ -74,7 +69,5 @@ public class User {
 	public void setUserType(String userType) {
 		this.userType = userType;
 	}
-
-
 
 }
