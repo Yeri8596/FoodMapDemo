@@ -26,7 +26,7 @@ public class LoginController {
 	@Autowired
 	private JwtUtil jwtUtil;
 	
-	@PostMapping("/login")
+	@PostMapping("/loginpost")
 	public String login(HttpSession session, @RequestBody String json) {
 		JSONObject responseJson = new JSONObject();
 		// 接收資料

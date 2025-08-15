@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
+//import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
@@ -21,8 +21,8 @@ public class UserService {
 	@Autowired
 	private UserRepository userRepo;
 
-	@Autowired
-	private PasswordEncoder pwdEncoder;
+//	@Autowired
+//	private PasswordEncoder pwdEncoder;
 
 	public User findUserByID(User userId) {
 		
@@ -72,7 +72,7 @@ public class UserService {
 		return false;
 	}
 
-	//刪除待補
+	//先做ID刪除
 	public User DeleteUserById(Integer userId) { 
         Optional<User> user = userRepo.findById(userId);
         if (user != null) {

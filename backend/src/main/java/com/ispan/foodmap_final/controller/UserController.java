@@ -31,17 +31,17 @@ public class UserController {
 		
 	}
 	
-	@PostMapping("/user/loginPost") //送出登入
-	public String loginPost(@RequestParam String email,
-            @RequestParam String password,
-            HttpSession session,
-            Model model) {
-			
-		
-		
-		
-	return "user/info" ;
-	}
+//	@PostMapping("/user/loginPost") //送出登入
+//	public String loginPost(@RequestParam String email,
+//            @RequestParam String password,
+//            HttpSession session,
+//            Model model) {
+//			
+//		
+//		
+//		
+//	return "user/info" ;
+//	}
 	
 	
 		
