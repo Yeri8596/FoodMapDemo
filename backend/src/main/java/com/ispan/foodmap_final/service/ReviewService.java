@@ -46,7 +46,7 @@ public class ReviewService {
 		Stores store = storesRepo.findById(storeId).orElse(null);
 
 		if (member == null || store == null) {
-			return null; // 或拋例外
+			return null;
 		}
 
 		Reviews review = new Reviews();

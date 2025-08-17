@@ -8,8 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ispan.foodmap_final.dto.ReviewRequest;
-import com.ispan.foodmap_final.dto.ReviewResponse;
+import com.ispan.foodmap_final.dto.review.ReviewRequestDto;
+import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
 import com.ispan.foodmap_final.model.Reviews;
 import com.ispan.foodmap_final.service.ReviewService;
 
@@ -34,20 +34,20 @@ public class ReviewController {
 	 * 新增留言
 	 */
 	@PostMapping
-	public ResponseEntity<ReviewResponse> createReview(@RequestBody ReviewRequest request) {
+	public ResponseEntity<ReviewResponseDto> createReview(@RequestBody ReviewRequestDto request) {
 		// 1. 呼叫 Service 新增評論
 		Reviews review = reviewService.addReview(request.getMemberId(), request.getStoreId(), request.getRating(),
 				request.getContent());
 
 		// 2. 建立回傳物件
-		ReviewResponse response = new ReviewResponse();
+		ReviewResponseDto response = new ReviewResponseDto();
 
 		// 3. 判斷是否新增成功
 		if (review != null) {
 			response.setSuccess(true);
 			response.setMessage("新增成功");
 			response.setReviewId(review.getReviewId());
-			response.setMemberId(review.getMembers().getMemberId()); // 依你的 Members 欄位命名填
+			response.setMemberId(review.getMembers().getMemberId());
 			response.setStoreId(review.getStores().getId());
 			response.setRating(review.getRating());
 			response.setContent(review.getContent());
@@ -70,12 +70,12 @@ public class ReviewController {
 	 * 查詢單筆留言
 	 */
 	@GetMapping("/{id}")
-	public ResponseEntity<ReviewResponse> getReviewById(@PathVariable Integer id) {
+	public ResponseEntity<ReviewResponseDto> getReviewById(@PathVariable Integer id) {
 		// 1. 呼叫 Service 查詢評論
 		Optional<Reviews> reviewOpt = reviewService.findById(id);
 
 		// 2. 建立回傳物件
-		ReviewResponse response = new ReviewResponse();
+		ReviewResponseDto response = new ReviewResponseDto();
 
 		// 3. 判斷是否查詢成功
 		if (reviewOpt.isPresent()) {
@@ -100,7 +100,7 @@ public class ReviewController {
 			response.setMessage("查無此留言");
 
 			// 5. 回傳 HTTP 404 Not Found
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(404).body(response);
 		}
 	}
 
@@ -108,12 +108,13 @@ public class ReviewController {
 	 * 更新留言
 	 */
 	@PutMapping("/{id}")
-	public ResponseEntity<ReviewResponse> updateReview(@PathVariable Integer id, @RequestBody ReviewRequest request) {
+	public ResponseEntity<ReviewResponseDto> updateReview(@PathVariable Integer id,
+			@RequestBody ReviewRequestDto request) {
 		// 1. 呼叫 Service 更新評論
 		Optional<Reviews> updateReview = reviewService.updateReview(id, request.getRating(), request.getContent());
 
 		// 2. 建立回傳物件
-		ReviewResponse response = new ReviewResponse();
+		ReviewResponseDto response = new ReviewResponseDto();
 
 		// 3. 判斷是否更新成功
 		if (updateReview.isPresent()) {
@@ -139,19 +140,19 @@ public class ReviewController {
 		}
 
 		// 5. 回傳 HTTP 404 Not Found
-		return ResponseEntity.notFound().build();
+		return ResponseEntity.status(404).body(response);
 	}
 
 	/**
 	 * 刪除留言
 	 */
 	@DeleteMapping("/{id}")
-	public ResponseEntity<ReviewResponse> deleteReview(@PathVariable Integer id) {
+	public ResponseEntity<ReviewResponseDto> deleteReview(@PathVariable Integer id) {
 		// 1. 呼叫 Service 查詢評論
 		Optional<Reviews> reviewOpt = reviewService.findById(id);
 
 		// 2. 建立回傳物件
-		ReviewResponse response = new ReviewResponse();
+		ReviewResponseDto response = new ReviewResponseDto();
 
 		// 3. 判斷評論是否存在
 		if (reviewOpt.isPresent()) {
@@ -170,19 +171,19 @@ public class ReviewController {
 			response.setMessage("刪除失敗，留言不存在");
 		}
 		// 6. 回傳 HTTP 404 Not Found
-		return ResponseEntity.notFound().build();
+		return ResponseEntity.status(404).body(response);
 	}
 
 	/**
 	 * 查詢某會員的所有留言
 	 */
 	@GetMapping("member/{memberId}")
-	public ResponseEntity<ReviewResponse> getReviewsByMember(@PathVariable Integer memberId) {
+	public ResponseEntity<ReviewResponseDto> getReviewsByMember(@PathVariable Integer memberId) {
 		// 1. 呼叫 Service 查詢會員所有評論
 		List<Reviews> reviews = reviewService.findByMemberId(memberId);
 
 		// 2. 建立回傳物件
-		ReviewResponse response = new ReviewResponse();
+		ReviewResponseDto response = new ReviewResponseDto();
 
 		// 3. 判斷是否有留言
 		if (!reviews.isEmpty()) {
@@ -202,12 +203,12 @@ public class ReviewController {
 	 * 查詢某店家的所有留言
 	 */
 	@GetMapping("store/{storeId}")
-	public ResponseEntity<ReviewResponse> getReviewsByStore(@PathVariable Integer storeId) {
+	public ResponseEntity<ReviewResponseDto> getReviewsByStore(@PathVariable Integer storeId) {
 		// 1. 呼叫 Service 查詢店家所有評論
 		List<Reviews> reviews = reviewService.findByStoreId(storeId);
 
 		// 2. 建立回傳物件
-		ReviewResponse response = new ReviewResponse();
+		ReviewResponseDto response = new ReviewResponseDto();
 		// 3. 判斷是否有留言
 		if (!reviews.isEmpty()) {
 			response.setSuccess(true);
