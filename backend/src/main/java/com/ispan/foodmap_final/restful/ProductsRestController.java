@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ispan.foodmap_final.dto.ProductsDto;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.service.ProductsService;
 
@@ -22,22 +24,21 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+@CrossOrigin(origins = "http://localhost:5173") 
 @RestController
 @RequestMapping("/api/products")
 @Tag(name="菜單管理", description="用來管理菜單資料")
 public class ProductsRestController {
-
     
     @Autowired 
     private ProductsService productsService;
-    
     
 	
 	@GetMapping 
 	@Operation(summary = "顯示所有菜單&關鍵字查詢" ,description = "顯示所有菜單&關鍵字查詢")
 	@ApiResponse(responseCode = "200", description = "顯示所有菜單&關鍵字查詢成功")
-	public List<Products> getProducts(@RequestParam(required = false) String keyword) {
-		List<Products> products;
+	public List<ProductsDto> getProducts(@RequestParam(required = false) String keyword) {
+		List<ProductsDto> products;
 		if(keyword != null) {
 			products = productsService.searchProductsByKeyword(keyword);
 			System.out.println(keyword);
@@ -53,10 +54,10 @@ public class ProductsRestController {
 	@GetMapping("/GET/products/byStore/{storeId}") 
 	@Operation(summary = "根據店家ID查詢菜單" ,description = "根據店家ID查詢菜單")
 	@ApiResponse(responseCode = "200", description = "根據店家ID查詢菜單成功")
-	public ResponseEntity<List<Products>> findByStoreId(@PathVariable Integer storeId) {
+	public ResponseEntity<List<ProductsDto>> findByStoreId(@PathVariable Integer storeId) {
 		
 				System.out.println(storeId);
-				List<Products> products= productsService.findByStoreId(storeId);
+				List<ProductsDto> products= productsService.findByStoreId(storeId);
 				return ResponseEntity.ok(products);
 				
 			}

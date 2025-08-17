@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.ispan.foodmap_final.dto.StoresDto;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.service.StoresService;
 
@@ -40,8 +42,8 @@ public class StoresRestController {
 	@GetMapping 
 	@Operation(summary = "顯示所有店家&關鍵字查詢" ,description = "顯示所有店家&關鍵字查詢")
 	@ApiResponse(responseCode = "200", description = "顯示所有店家&關鍵字查詢成功")
-	public List <Stores> getStores (@RequestParam(required = false) String keyword) {
-		List<Stores> stores;
+	public List<StoresDto> getStores (@RequestParam(required = false) String keyword) {
+		List<StoresDto> stores;
 		if (keyword != null && !keyword.trim().isEmpty()) {
 			stores = storesService.searchStoresByKeyword(keyword);
 			System.out.println(keyword);
@@ -105,12 +107,12 @@ public class StoresRestController {
 	@PostMapping("/POST/stores")
 	@Operation(summary = "新增店家" ,description = "新增店家")
 	@ApiResponse(responseCode = "200", description = "新增店家成功")
-	public ResponseEntity<Stores> addStorePost(@RequestBody Stores stores)
+	public ResponseEntity<StoresDto> addStorePost(@RequestBody StoresDto storesDto)
 			throws IOException {
 			
-		Stores insert = storesService.addStore(stores);
+		Stores insert = storesService.addStore(storesDto);
 		
-		 return ResponseEntity.ok(stores);
+		 return ResponseEntity.ok(storesDto);
 
 	}
 

@@ -4,11 +4,14 @@ import Home from "@/views/Home.vue";
 import MyOrders from "@/views/member/MyOrders.vue";
 import StoreOrders from "@/views/store/StoreOrders.vue";
 import { createRouter,createWebHistory } from "vue-router";
-
+import Products from "@/views/products/Products.vue";
+import Stores from "@/views/store/Stores.vue";
+import DashboardHome from "@/views/admin/DashboardHome.vue";    
+import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
 
 
 const routes=[
-    {
+    {//前台路由
         path: "/",
         component: Home,
         name: "Home"
@@ -17,14 +20,12 @@ const routes=[
         path: "/Footer",
         component: Footer,
         name: "Footer"
-    }
-    ,
+    },
     {
         path: "/member/orders",
         component: MyOrders,
         name: "MyOrders"
-    }
-    ,
+    },
     {
         path: "/store/orders",
         component: StoreOrders,
@@ -34,7 +35,32 @@ const routes=[
         path: "/admin/orders",
         component: AdminOrders,
         name: "AdminOrders"
-    }
+    },
+
+
+{//後台路由
+
+    path: '/admin',
+    component: DashboardLayout,
+    children: [ // 巢狀路由，這些元件會被渲染到 DashboardLayout 的 <RouterView /> 中
+        {
+            path: '', // 對應 /admin，顯示後台首頁
+            name: 'DashboardHome',
+            component: DashboardHome,
+        },
+        {
+        path: "stores",
+        component: Stores,
+        name: "Stores"
+        },
+        {
+        path: "products",
+        component: Products,
+        name: "Products"
+        },
+    ]
+},
+    
 ]
 
 const route = createRouter({

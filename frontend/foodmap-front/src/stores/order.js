@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import axiosapi from "@/pulgins/axios";
+import axiosapi from "@/plugins/axios";
 import Swal from "sweetalert2";
 
 export const useOrderStore = defineStore('order', () => {

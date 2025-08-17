@@ -17,8 +17,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "product_category")
 public class ProductCategory {
-
-	@Id
+ 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "product_category_id")
 	private Integer id;

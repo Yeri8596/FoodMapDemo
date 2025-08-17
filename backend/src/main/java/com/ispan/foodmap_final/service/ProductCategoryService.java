@@ -29,7 +29,6 @@ public class ProductCategoryService {
 		return productCategoryRepo.findById(id);
 	}
 	
-	
 	public ProductCategory addProductCategory(ProductCategory productCategoryFromUser) {
 		
 		ProductCategory productCategory=new ProductCategory();

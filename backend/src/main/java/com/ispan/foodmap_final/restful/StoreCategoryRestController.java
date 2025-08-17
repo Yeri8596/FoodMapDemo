@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ispan.foodmap_final.dto.StoresDto;
 import com.ispan.foodmap_final.model.StoreCategory;
-import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.service.StoreCategoryService;
 import com.ispan.foodmap_final.service.StoresService;
 
@@ -57,11 +57,11 @@ public class StoreCategoryRestController {
 	@GetMapping("/GET/store-categories/{categoryId}")
 	@Operation(summary = "搜尋類別底下商家" ,description = "搜尋類別底下商家")
 	@ApiResponse(responseCode = "200", description = "搜尋類別底下商家成功")
-	public ResponseEntity<List<Stores>> findStoreByStoreCategory(@PathVariable Integer categoryId){
+	public List<StoresDto> findStoreByStoreCategory(@PathVariable Integer categoryId){
 		
-		List<Stores> stores= storesService.searchStoreByCategory(categoryId);
+		List<StoresDto> stores= storesService.searchStoreByCategory(categoryId);
 		
-		return ResponseEntity.ok(stores);
+		return stores;
 
 	}
 	

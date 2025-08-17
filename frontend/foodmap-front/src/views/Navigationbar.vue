@@ -43,10 +43,10 @@
                         </a>
                         <ul class="dropdown-menu">
                             <li>
-                                <RouterLink class="dropdown-item" :to="{ name: 'Home' }">商家管理</RouterLink>
+                                <RouterLink class="dropdown-item" to="#">商家管理</RouterLink>
                             </li>
                             <li>
-                                <RouterLink class="dropdown-item" to="/">商品管理</RouterLink>
+                                <RouterLink class="dropdown-item" to="#">商品管理</RouterLink>
                             </li>
                             <li>
                                 <RouterLink class="dropdown-item" :to="{ name: 'StoreOrders' }">訂單管理</RouterLink>
