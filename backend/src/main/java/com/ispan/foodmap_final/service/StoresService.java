@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.service;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -7,6 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ispan.foodmap_final.dto.StoresDto;
 import com.ispan.foodmap_final.model.StoreCategory;
@@ -29,7 +31,7 @@ public class StoresService {
 		return storesRepo.save(storesToSave); // 直接呼叫 JpaRepository 的 save 方法
 	}
 
-	public Stores addStore(StoresDto storeDto) {
+	public Stores addStore(StoresDto storeDto,MultipartFile photo) {
 
 		StoreCategory category = storeCategoryRepo.findById(storeDto.getStoreCategoryId())
         .orElseThrow(() -> new RuntimeException("找不到指定的店家類別 ID"+ storeDto.getStoreCategoryId()));
@@ -45,6 +47,16 @@ public class StoresService {
 		String joinedDayOff = String.join(",", storeDto.getDayOff());
 		stores.setDayOff(joinedDayOff);
 		stores.setStoreCategory(category);
+		
+		 if (photo != null && !photo.isEmpty()) {
+		        try {
+					stores.setPhoto(photo.getBytes());
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+		    }
+		
 		
 		return storesRepo.save(stores);
 
@@ -63,7 +75,7 @@ public class StoresService {
 	    }
 	    
 	
-	 private StoresDto convertToDto(Stores store) {
+	 public StoresDto convertToDto(Stores store) {
 		 StoresDto dto = new StoresDto();
 		 dto.setId(store.getId());
 		 dto.setName(store.getName());
@@ -74,6 +86,13 @@ public class StoresService {
 		 dto.setOpeningTime(store.getOpeningTime());
 		 dto.setDayOff(store.getDayOff());
 		 dto.setStoreCategoryId(store.getStoreCategory().getId());
+		 
+		// 如果圖片是存 DB (byte[])，就提供一個下載 API
+		 if (store.getPhoto() != null) {
+		        dto.setPhotoUrl("http://localhost:8080/api/stores/" + store.getId() + "/photo");
+		 } else {
+		        dto.setPhotoUrl(null);
+		}
 		 return dto;
 	 }
 	 

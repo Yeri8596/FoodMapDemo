@@ -70,7 +70,11 @@
                     </tr>
                     <tr v-for="(store, index) in stores" :key="store.id">
                         <th scope="row">{{ index + 1 }}</th>
-                        <td><strong>{{ store.name }}</strong></td>
+                        <td>
+                            <img v-if="store.photoUrl" :src="store.photoUrl" alt="店家照片" style="max-width:80px; border-radius:8px;" />
+                            <span v-else class="text-muted"><img :src="NoImage" style="width:60px" alt="沒有圖片"></span>
+                            <strong>{{ store.name }}</strong>
+                        </td>
                         <td class="text-muted">{{ store.description }}</td>
                         <td class="text-muted">{{ store.address}}</td>
                         <td class="text-muted">{{ store.phone }}</td>
@@ -96,6 +100,7 @@ import axios from '@/plugins/axios';
 import StoresCategory from '@/components/stores/StoresCategory.vue'
 import Modal from '@/components/Modal.vue';
 import AddStoreForm from '@/components/stores/AddStoreForm.vue';
+import NoImage from '@/assets/images/no_image_logo.png';
 
 export default {
     components: {
@@ -111,6 +116,7 @@ export default {
         errorMessage: "",
         isLoading: false, // 新增一個載入狀態，提升使用者體驗
         isModalVisible: false, // [新增] 控制 Modal 顯示狀態的變數
+        NoImage: NoImage,
         };
     },
     watch: {// 4. 監聽 selectedCategory 的變化
@@ -163,12 +169,14 @@ closeAddStoreModal() {
     this.isModalVisible = false;
         },
 
-async handleStoreAdd(storeData) {
+async handleStoreAdd(formData) {
     this.isLoading = true;
     this.errorMessage = "";
         try {
             const apiUrl = "/api/stores/POST/stores";
-        await axios.post(apiUrl, storeData);
+        await axios.post(apiUrl, formData,{
+        headers: { "Content-Type": "multipart/form-data" },
+        });
             this.closeAddStoreModal();// 新增成功後，關閉 Modal
             await this.getStores(); // 並且刷新店家列表
         } catch (error) {

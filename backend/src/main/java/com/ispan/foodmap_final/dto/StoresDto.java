@@ -25,6 +25,7 @@ public class StoresDto {
 	
 	private Integer storeCategoryId;
 
+	private String photoUrl;
 
 
 }

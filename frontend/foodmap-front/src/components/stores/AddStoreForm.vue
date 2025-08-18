@@ -47,6 +47,17 @@
                     </option>
                 </select>
             </div>
+
+            <div class="col-12">
+                <label for="storePhoto" class="form-label">店家照片</label>
+                <input id="storePhoto" type="file" class="form-control" @change="onFileChange" accept="image/*" />
+            </div>
+
+            <div class="col-12" v-if="previewUrl">
+                <label class="form-label">預覽：</label>
+                <img :src="previewUrl" alt="預覽圖片" style="max-width:200px; border:1px solid #ddd; border-radius:8px;" />
+            </div>
+
             </div>
     </form>
 </template>
@@ -69,6 +80,8 @@ export default {
             dayOff: '',
             storeCategoryId: null,
         },
+            photoFile: null, //存放選中的圖片
+            previewUrl: null,//預覽圖片URL
             timeOptions: [],// 用來存放時間選項的陣列
     };
 },
@@ -101,7 +114,15 @@ submitForm() {
         alert('請完整填寫以上資訊，每格不得為空！');
         return;
     }
-        this.$emit('store-added', { ...this.newStore });
+
+    const formData = new FormData();
+        formData.append("store", new Blob([JSON.stringify(this.newStore)], { type: "application/json" }));
+        if (this.photoFile) {
+            formData.append("photo", this.photoFile);
+        }
+
+        // 把 FormData emit 出去
+        this.$emit("store-added", formData);
         },
     },
 };

@@ -8,7 +8,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
   
   <div>
     <main>
-      <div class="container py-4"> <RouterView /> </div>
+      <RouterView />
     </main>
   </div>
 

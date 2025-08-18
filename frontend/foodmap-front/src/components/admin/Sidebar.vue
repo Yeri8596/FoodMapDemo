@@ -8,7 +8,7 @@
 
         <ul class="nav flex-column">
         <li class="nav-item">
-            <RouterLink to="/DashboardHome" class="nav-link">
+            <RouterLink to="/admin" class="nav-link">
             首頁
             </RouterLink>
         </li>
@@ -81,13 +81,25 @@ export default {
 </script>
 
 <style scoped>
+
+:root {
+  --sidebar-bg-color: #FDFBF5; /* 主要暖色背景 */
+  --sidebar-border-color: #EFEBE5; /* 邊框顏色 */
+  --text-color-primary: #3D3D3D; /* 主要文字顏色 */
+  --text-color-secondary: #757575; /* 次要文字顏色 */
+  --hover-bg-color: #F5F1E9; /* 滑鼠懸停背景色 */
+  --active-bg-color: #FFF0F5; /* 活躍連結背景 (維持粉色系) */
+  --active-text-color: #D63384; /* 活躍連結文字 (維持粉色系) */
+}
+
 .sidebar {
     width: 250px; /* 側邊欄寬度 */
     height: 100vh; /* 佔滿整個螢幕高度 */
     position: fixed; /* 固定在畫面上 */
     top: 0;
     left: 0;
-    background-color: #ffffff; /* 背景色 */
+    background-color: var(--sidebar-bg-color); /* [修改] 使用新的背景色 */
+     border-right: 1px solid var(--sidebar-border-color); /* [修改] 使用新的邊框色 */
     border-right: 1px solid #e0e0e0;
     padding: 1rem;
     overflow-y: auto; /* 當內容過多時顯示滾動條 */
