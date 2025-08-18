@@ -7,7 +7,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -22,11 +21,10 @@ import lombok.Setter;
 public class Members {
 
 	@Id
-	@Column(name = "users_id")
+	@Column(name = "member_id")
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer memberId;
 
-	@MapsId
 	@JoinColumn(name = "users_id")
 	@OneToOne(fetch = FetchType.LAZY)
 	private User users;

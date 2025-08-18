@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.dto;
+package com.ispan.foodmap_final.dto.review;
 
 import java.util.Date;
 import java.util.List;
@@ -32,7 +32,7 @@ import lombok.Setter;
 @NoArgsConstructor // 無參數建構子，方便 Controller 先 new 再 set
 @AllArgsConstructor // 全參數建構子，方便一次建立完整物件
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ReviewResponse {
+public class ReviewResponseDto {
 
 	// 狀態欄位
 	private Boolean success;
