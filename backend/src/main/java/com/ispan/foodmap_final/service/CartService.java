@@ -1,17 +1,24 @@
 package com.ispan.foodmap_final.service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ispan.foodmap_final.dto.OrderRequestDto;
+import com.ispan.foodmap_final.dto.order.CartItemDto;
+import com.ispan.foodmap_final.dto.order.CartMemberDto;
+import com.ispan.foodmap_final.dto.order.CartStoreDto;
+import com.ispan.foodmap_final.dto.order.OrderRequestDto;
 import com.ispan.foodmap_final.model.Carts;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Products;
+import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.CartRepository;
 import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
@@ -31,6 +38,10 @@ public class CartService {
 	// 查詢該會員的購物車
 	public List<Carts> showLoginUserCart(Integer memberId) {
 		return cartRepo.findByMemberId(memberId);
+	};
+
+	public Carts findCartByCartId(Integer cartId) {
+		return cartRepo.findById(cartId).get();
 	};
 
 	// 將商品新增至購物車
@@ -72,15 +83,15 @@ public class CartService {
 		}
 		return null;
 	}
-	
+
 	// 移除購物車的單一品項
 	public void removeCartItem(Integer memberId, Integer productId) {
-		 Optional<Carts> cartOptional = cartRepo.findByMembersAndProducts(memberId, productId);
-		if(cartOptional.isPresent()) {
+		Optional<Carts> cartOptional = cartRepo.findByMembersAndProducts(memberId, productId);
+		if (cartOptional.isPresent()) {
 			Carts carts = cartOptional.get();
 			cartRepo.delete(carts);
 		}
-		
+
 	}
 
 	// 計算 購物車總金額
@@ -91,7 +102,7 @@ public class CartService {
 
 		for (Carts item : cartItems) {
 			Integer productId = item.getProducts().getId();
-			
+
 			Optional<Products> opProduct = productRepo.findById(productId);
 
 			if (opProduct.isPresent()) {
@@ -104,14 +115,97 @@ public class CartService {
 		return totalAmount;
 
 	}
+
 	// 清空購物車
 	// 結帳成功的時候發生 for orderService
 	@Transactional
 	public void clearCart(Integer memberId) {
 		List<Carts> carts = cartRepo.findByMemberId(memberId);
-		if(!carts.isEmpty()) {
+		if (!carts.isEmpty()) {
 			cartRepo.deleteAll(carts);
 		}
-		
+
+	}
+
+	public CartMemberDto convertToCartDto(Integer memberId) {
+
+		List<Carts> carts = cartRepo.findByMemberId(memberId);
+
+		if (carts == null || carts.isEmpty()) {
+			return null;
+		}
+
+		// 2. 將購物車資料根據商店分組
+		CartMemberDto cartMemberDto = new CartMemberDto();
+		cartMemberDto.setMemberId(memberId);
+
+		// 新增空的store
+		List<CartStoreDto> cartStores = new ArrayList<>();
+
+		// 建立一個空的map放分組的結果
+		// key是Stores, value是該商店的購物車商品
+		Map<Stores, List<Carts>> cartsByStore = new HashMap<>();
+
+		// 遍歷所有購物車的項目
+		for (Carts item : carts) {
+			Stores store = item.getStores();
+			// 檢查map是否有該商店
+			if (cartsByStore.containsKey(store)) {
+				// 若有，就把該商品加入現有列表
+				cartsByStore.get(store).add(item);
+			} else {
+				List<Carts> newList = new ArrayList<>();
+				newList.add(item);
+
+				cartsByStore.put(store, newList);
+			}
+		}
+
+		// 3. 分組之後的map，將資料轉成DTO
+		for (Map.Entry<Stores, List<Carts>> entry : cartsByStore.entrySet()) {
+			// 取得key、value
+			Stores store = entry.getKey();
+			List<Carts> itemInStore = entry.getValue();
+			
+			// 處理item的細部資料
+			List<CartItemDto> itemDtos = new ArrayList<>();
+			int totalAmount = 0;
+
+			// 將entity的屬性轉到cartItemDto
+			for (Carts item : itemInStore) {
+				
+				CartItemDto itemDto = new CartItemDto();
+				itemDto.setCartId(item.getId());
+				itemDto.setProductId(item.getProducts().getId());
+				itemDto.setProductName(item.getProducts().getName());
+				itemDto.setProductImg(item.getProducts().getImage());
+				itemDto.setQuantity(item.getQuantity());
+				itemDto.setUnitPrice(item.getPrice());
+
+				// 存總價
+				int subTotal = item.getQuantity() * item.getPrice();
+				itemDto.setSubTotal(subTotal);
+				totalAmount += subTotal;
+
+				// item 存入CartItemDto
+				itemDtos.add(itemDto);
+
+			}
+			
+			// 新增store + 裝入資料
+			CartStoreDto storeCartDto = new CartStoreDto();
+			storeCartDto.setStoreId(store.getId());
+			storeCartDto.setStoreName(store.getName());
+			storeCartDto.setStorePhoto(store.getPhoto());
+			// 將商品列表裝入cartStoreDto
+			storeCartDto.setItems(itemDtos);
+			storeCartDto.setTotalAmount(totalAmount);
+
+			// 將整理好的store資料裝進StoreDto
+			cartStores.add(storeCartDto);
+		}
+		// 將整理好的store資料裝進Memberto
+		cartMemberDto.setStoreCarts(cartStores);
+		return cartMemberDto;
 	}
 }

@@ -93,8 +93,8 @@ public class Orders {
 	
 	public enum orderStatus{
 		Pending,
-		StoreConfirmed,
 		Paid,
+		StoreConfirmed,
 		Completed,
 		Cancelled
 	}

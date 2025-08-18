@@ -1,10 +1,12 @@
-package com.ispan.foodmap_final.dto;
+package com.ispan.foodmap_final.dto.order;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Stores;
@@ -21,11 +23,14 @@ public class OrderResponseDto {
 	private Integer memberId;
 
 	private Integer storeId;
+	
+	private String storeName;
 
 	private LocalTime pickupTime;
 
 	private LocalDate pickupDate;
-
+	
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private LocalDateTime orderTime;
 
 	private Integer orderTotalAmount;
@@ -34,7 +39,7 @@ public class OrderResponseDto {
 
 	private Orders.orderStatus status;
 
-	private List<OrderDetailDto> orderDetails;
+	private List<OrderDetailResponseDto> orderDetails;
 
 	private boolean isActive = true;
 
@@ -46,6 +51,7 @@ public class OrderResponseDto {
 		this.orderId = order.getId();
 		this.memberId = order.getMembers().getMemberId(); 
 		this.storeId = order.getStores().getId(); 
+		this.storeName = order.getStores().getName();
 		this.pickupTime = order.getPickupTime();
 		this.pickupDate = order.getPickupDate();
 		this.orderTime = order.getOrderTime();
@@ -54,5 +60,21 @@ public class OrderResponseDto {
 		this.status = order.getStatus();
 		this.isActive = order.isActive();
 		// 如果有 OrderDetails，也應該在這裡進行映射
+		if(order.getOrderDetails()!=null) {
+			this.orderDetails = order.getOrderDetails()
+					.stream()
+					.map(detail -> {
+						OrderDetailResponseDto detailDto = new OrderDetailResponseDto();
+						detailDto.setDetailId(detail.getId());
+						detailDto.setOrderId(orderId);
+						detailDto.setProductName(detail.getProducts().getName());
+						detailDto.setProductImg(detail.getProducts().getImage());
+						detailDto.setQuantity(detail.getQuantity());
+						detailDto.setUnitPrice(detail.getUnitPrice());
+						return detailDto;
+						
+					})
+					.collect(Collectors.toList());
+		}
 	}
 }

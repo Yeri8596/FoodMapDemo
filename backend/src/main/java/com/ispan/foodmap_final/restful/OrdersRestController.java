@@ -8,10 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ispan.foodmap_final.dto.OrderDetailResponseDto;
-import com.ispan.foodmap_final.dto.OrderRequestDto;
-import com.ispan.foodmap_final.dto.OrderResponseDto;
-import com.ispan.foodmap_final.dto.OrderUpdateDto;
+import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
+import com.ispan.foodmap_final.dto.order.OrderRequestDto;
+import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.service.OrderDetailService;
@@ -72,14 +71,14 @@ public class OrdersRestController {
 	}
 
 	// 根據orderId查詢orderdetail
-	@GetMapping("/details/{orderId}")
-	public ResponseEntity<List<OrderDetailResponseDto>> getOrderDetail(@PathVariable Integer orderId) {
-		List<OrderDetailResponseDto> details = detailService.findODByOrderId(orderId);
-		if (details.isEmpty()) {
-			return ResponseEntity.notFound().build();
-		}
-		return ResponseEntity.ok(details);
-	}
+//	@GetMapping("/details/{orderId}")
+//	public ResponseEntity<List<OrderDetailResponseDto>> getOrderDetail(@PathVariable Integer orderId) {
+//		List<OrderDetailResponseDto> details = detailService.findODByOrderId(orderId);
+//		if (details.isEmpty()) {
+//			return ResponseEntity.notFound().build();
+//		}
+//		return ResponseEntity.ok(details);
+//	}
 
 	// 新增訂單
 	@PostMapping("/")
@@ -98,10 +97,12 @@ public class OrdersRestController {
 	// 更新訂單狀態(其他)
 	// 後台更新使用
 	@PutMapping("/{orderId}/status")
-	public ResponseEntity<Orders> updateOrderStatus(@PathVariable Integer orderId,
-			@RequestBody OrderUpdateDto orderDto) {
+	public ResponseEntity<Orders> updateOrderStatus(
+			@PathVariable Integer orderId,
+			@RequestBody Orders.orderStatus status
+			) {
 
-		return ResponseEntity.ok(orderService.updateStatus(orderId, orderDto.getStatus()));
+		return ResponseEntity.ok(orderService.updateStatus(orderId, status));
 	}
 
 	// 取消訂單：只有在Pending才可取消，其他會報錯

@@ -22,7 +22,7 @@
                                 <RouterLink class="dropdown-item" to="/">瀏覽商品</RouterLink>
                             </li>
                             <li>
-                                <RouterLink class="dropdown-item" to="/">購物車</RouterLink>
+                                <RouterLink class="dropdown-item" :to="{ name: 'CartOutside' }">購物車</RouterLink>
                             </li>
                             <li>
                                 <RouterLink class="dropdown-item" to="/">會員管理</RouterLink>

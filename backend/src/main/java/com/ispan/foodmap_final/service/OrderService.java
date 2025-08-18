@@ -12,9 +12,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.ispan.foodmap_final.dto.OrderDetailDto;
-import com.ispan.foodmap_final.dto.OrderRequestDto;
-import com.ispan.foodmap_final.dto.OrderResponseDto;
+
+import com.ispan.foodmap_final.dto.order.OrderDetailDto;
+import com.ispan.foodmap_final.dto.order.OrderRequestDto;
+import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.model.Orders;

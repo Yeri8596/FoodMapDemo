@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ispan.foodmap_final.dto.OrderDetailResponseDto;
+import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
 import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.repository.OrderDetailsRepository;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
@@ -34,10 +34,11 @@ public class OrderDetailService {
 		
 		for(OrderDetails detail: detailList) {
 			OrderDetailResponseDto dto = new OrderDetailResponseDto();
-			dto.setOrderId(detail.getId());
+			dto.setDetailId(detail.getId());
 			dto.setOrderId(detail.getOrders().getId());
-			dto.setProductId(detail.getProducts().getId());
+//			dto.setProductId(detail.getProducts().getId());
 			dto.setProductImg(detail.getProducts().getImage());
+			dto.setUnitPrice(detail.getProducts().getPrice());
 			dto.setQuantity(detail.getQuantity());
 			dtoList.add(dto);
 		}

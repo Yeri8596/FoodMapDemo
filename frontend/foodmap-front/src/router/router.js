@@ -1,71 +1,96 @@
 import AdminOrders from "@/views/admin/AdminOrders.vue";
+import OrderDetail from "@/views/admin/OrderDetail.vue";
 import Footer from "@/views/Footer.vue";
 import Home from "@/views/Home.vue";
+import Cart from "@/views/member/Cart.vue";
+import CartOutside from "@/views/member/CartOutside.vue";
 import MyOrders from "@/views/member/MyOrders.vue";
 import StoreOrders from "@/views/store/StoreOrders.vue";
-import { createRouter,createWebHistory } from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 import Products from "@/views/products/Products.vue";
 import Stores from "@/views/store/Stores.vue";
-import DashboardHome from "@/views/admin/DashboardHome.vue";    
+import DashboardHome from "@/views/admin/DashboardHome.vue";
 import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
 
 
-const routes=[
+const routes = [
     {//前台路由
-        path: "/",
-        component: Home,
-        name: "Home"
-    },
-    {
-        path: "/Footer",
-        component: Footer,
-        name: "Footer"
-    },
-    {
-        path: "/member/orders",
-        component: MyOrders,
-        name: "MyOrders"
-    },
-    {
-        path: "/store/orders",
-        component: StoreOrders,
-        name: "StoreOrders"
-    },
-    {
-        path: "/admin/orders",
-        component: AdminOrders,
-        name: "AdminOrders"
-    },
+        import { createRouter, createWebHistory } from "vue-router";
 
 
-{//後台路由
 
-    path: '/admin',
-    component: DashboardLayout,
-    children: [ // 巢狀路由，這些元件會被渲染到 DashboardLayout 的 <RouterView /> 中
-        {
-            path: '', // 對應 /admin，顯示後台首頁
-            name: 'DashboardHome',
-            component: DashboardHome,
-        },
-        {
-        path: "stores",
-        component: Stores,
-        name: "Stores"
-        },
-        {
-        path: "products",
-        component: Products,
-        name: "Products"
-        },
-    ]
-},
-    
-]
+        const routes = [
+            {
+                path: "/",
+                component: Home,
+                name: "Home"
+            },
+            {
+                path: "/Footer",
+                component: Footer,
+                name: "Footer"
+            },
+            {
+                path: "/member/orders",
+                component: MyOrders,
+                name: "MyOrders"
+            },
+            {
+                path: "/store/orders",
+                component: StoreOrders,
+                name: "StoreOrders"
+            },
+            {
+                path: "/admin/orders",
+                component: AdminOrders,
+                name: "AdminOrders"
+            },
+
+
+            {//後台路由
+
+                path: '/admin',
+                component: DashboardLayout,
+                children: [ // 巢狀路由，這些元件會被渲染到 DashboardLayout 的 <RouterView /> 中
+                    {
+                        path: '', // 對應 /admin，顯示後台首頁
+                        name: 'DashboardHome',
+                        component: DashboardHome,
+                    },
+                    {
+                        path: "stores",
+                        component: Stores,
+                        name: "Stores"
+                    },
+                    {
+                        path: "products",
+                        component: Products,
+                        name: "Products"
+                    },
+                ]
+            },
+
+            {
+                path: "/orderdetail/:id",
+                component: OrderDetail,
+                name: "OrderDetail"
+            }
+            ,
+            {
+                path: "/cart/:cartId?",
+                component: Cart,
+                name: "Cart"
+            },
+            {
+                path: "/cart/outside",
+                component: CartOutside,
+                name: "CartOutside"
+            }
+        ]
 
 const route = createRouter({
-    history:createWebHistory(),
-    routes
-});
+            history: createWebHistory(),
+            routes
+        });
 
-export default route;
+        export default route;
