@@ -27,7 +27,7 @@ public class StoreCategory {
 	@Column(name = "store_category_name") // 加上分類名稱
 	private String name;
 	
-	@JsonIgnore //有需要建DTO嗎?
+	@JsonIgnore
 	@OneToMany(mappedBy = "storeCategory",cascade = { CascadeType.PERSIST, CascadeType.MERGE },fetch = FetchType.LAZY)
 	private List<Stores> stores;
 

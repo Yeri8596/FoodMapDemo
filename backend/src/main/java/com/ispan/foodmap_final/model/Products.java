@@ -33,12 +33,11 @@ public class Products {
 	@Column(name = "product_name")
 	private String name;
 	
-	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "store_id")
 	private Stores stores;
 
-	@Column(name = " product_description")
+	@Column(name = "product_description")
 	private String description;
 
 	@Column(name = "product_price")
@@ -48,11 +47,11 @@ public class Products {
 	@Column(name = "product_image")
 	private byte[] image;// service或controller中記得做轉換 store_category_id
 
-	@Column(name = " product_is_available")
+	@Column(name = "product_is_available")
 	private Boolean available;
 	
-	@JsonIgnore
 	@ManyToOne
+	@JsonIgnore
 	@JoinColumn(name = "product_category_id")
 	private ProductCategory productCategory;
 

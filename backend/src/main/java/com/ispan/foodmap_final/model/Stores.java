@@ -17,8 +17,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import lombok.Data;
 
+@Data
 @Entity
 @Table(name = "stores")
 public class Stores {
@@ -28,9 +31,9 @@ public class Stores {
 	@Column(name = "store_id")
 	private Integer id;
 
-//	@OneToOne
-//	@JoinColumn(name = "user_id")
-//	private Users user;
+	@OneToOne
+	@JoinColumn(name = "user_id")
+	private User user;
 
 	@Column(name = "store_name")
 	private String name;
@@ -63,127 +66,21 @@ public class Stores {
 	@Column(name = "store_photo")
 	private byte[] photo;// service或controller中記得做轉換 store_category_id
 	
-	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "store_category_id")
 	private StoreCategory storeCategory;
 
-//	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-//    private List<Orders> orders;
-//	
-//	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-//    private List<Reviews> reviews;
-//	
-//	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-//    private List<Cart> cart;
+	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Orders> orders;
+	
+	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Reviews> reviews;
+	
+	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Carts> carts;
 
-	public StoreCategory getStoreCategory() {
-		return storeCategory;
-	}
-
-	public void setStoreCategory(StoreCategory storeCategory) {
-		this.storeCategory = storeCategory;
-	}
-
-	public Stores() {
-	}
-
-	public Integer getId() {
-		return id;
-	}
-
-	public void setId(Integer id) {
-		this.id = id;
-	}
-
-//	public Users getUser() {
-//		return user;
-//	}
-//
-//	public void setUser(Users user) {
-//		this.user = user;
-//	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public String getDescription() {
-		return description;
-	}
-
-	public void setDescription(String description) {
-		this.description = description;
-	}
-
-	public String getAddress() {
-		return address;
-	}
-
-	public void setAddress(String address) {
-		this.address = address;
-	}
-
-	public String getPhone() {
-		return phone;
-	}
-
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
-
-	public LocalTime getOpeningTime() {
-		return openingTime;
-	}
-
-	public void setOpeningTime(LocalTime openingTime) {
-		this.openingTime = openingTime;
-	}
-
-	public LocalTime getClosingTime() {
-		return closingTime;
-	}
-
-	public void setClosingTime(LocalTime closingTime) {
-		this.closingTime = closingTime;
-	}
-
-	public String getDayOff() {
-		return dayOff;
-	}
-
-	public void setDayOff(String dayOff) {
-		this.dayOff = dayOff;
-	}
-
-	public double getLatitude() {
-		return latitude;
-	}
-
-	public void setLatitude(double latitude) {
-		this.latitude = latitude;
-	}
-
-	public double getLongitude() {
-		return longitude;
-	}
-
-	public void setLongitude(double longitude) {
-		this.longitude = longitude;
-	}
-
-	public byte[] getPhoto() {
-		return photo;
-	}
-
-	public void setPhoto(byte[] photo) {
-		this.photo = photo;
-	}
-
+	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Products> products;
 
 	@Override
 	public String toString() {
@@ -191,30 +88,6 @@ public class Stores {
 				+ ", phone=" + phone + ", openingTime=" + openingTime + ", closingTime=" + closingTime + ", dayOff="
 				+ dayOff + ", latitude=" + latitude + ", longitude=" + longitude + ", photo=" + Arrays.toString(photo)
 				+ ", storeCategory=" + storeCategory + "]";
+
 	}
-
-//	public List<Orders> getOrders() {
-//		return orders;
-//	}
-//
-//	public void setOrders(List<Orders> orders) {
-//		this.orders = orders;
-//	}
-//
-//	public List<Reviews> getReviews() {
-//		return reviews;
-//	}
-//
-//	public void setReviews(List<Reviews> reviews) {
-//		this.reviews = reviews;
-//	}
-//
-//	public List<Cart> getCart() {
-//		return cart;
-//	}
-//
-//	public void setCart(List<Cart> cart) {
-//		this.cart = cart;
-//	}
-
-}
+};

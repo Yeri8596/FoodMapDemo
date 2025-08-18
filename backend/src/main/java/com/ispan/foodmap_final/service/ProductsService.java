@@ -1,15 +1,16 @@
 package com.ispan.foodmap_final.service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ispan.foodmap_final.model.ProductCategory;
+import com.ispan.foodmap_final.dto.ProductsDto;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.Stores;
-import com.ispan.foodmap_final.repository.ProductCategoryRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 
@@ -23,17 +24,24 @@ public class ProductsService {
 	private StoresRepository storesRepo;
 	
 	@Autowired
-	private ProductCategoryRepository productCategoryRepo;
-	
-	@Autowired
-	private ProductCategoryService productCategoryService;
-	
-	@Autowired
 	private StoresService storesService;
 	
 	public Products saveProducts(Products productsToSave) {
 		return productsRepo.save(productsToSave);
 	}
+	
+	
+	private ProductsDto convertToDto(Products productsDto) {
+		ProductsDto dto = new ProductsDto();
+		 dto.setId(productsDto.getId());
+		 dto.setName(productsDto.getName());
+		 dto.setDescription(productsDto.getDescription());
+		 dto.setStores(productsDto.getStores().getName());
+		 dto.setPrice(productsDto.getPrice());
+		 dto.setAvailable(productsDto.getAvailable());
+		 dto.setCategory(productsDto.getProductCategory().getName());
+		 return dto;
+	 }
 	
 	public Products addProduct(Integer storeId,Products productsFromUsers) {
 		
@@ -58,15 +66,25 @@ public class ProductsService {
 		
 	}
 	
-	public List<Products> findByStoreId(Integer storeId){
+	public List<ProductsDto> findByStoreId(Integer storeId){
 		
-		Optional <Stores> stores = storesService.findStoresById(storeId);
-		
-		if(stores.isPresent()) {
-			return productsRepo.searchProductByStore(storeId);
-		}
-		return null;
+		Optional<Stores> storeOp = storesService.findStoresById(storeId);
+
+	    if (storeOp.isPresent()) {
+	        Stores store = storeOp.get();
+
+	        // 取得該店家的產品清單（假設 entity 有 getProducts()）
+	        List<Products> products = store.getProducts();
+
+	        return products.stream()
+	                       .map(this::convertToDto)
+	                       .collect(Collectors.toList());
+	    }
+
+	    // 如果店家不存在，回傳空的 List
+	    return Collections.emptyList();
 	}
+	
 	
 	
 	public Optional<Products> findProductsById(Integer id){
@@ -75,8 +93,12 @@ public class ProductsService {
 		
 	}
 		
-	public List<Products> findAllProducts(){
-		return  productsRepo.findAll();
+	public List<ProductsDto>  findAllProducts(){
+		List<Products> products = productsRepo.findAll();
+		
+		 return products.stream()
+                   .map(this::convertToDto)
+                   .collect(Collectors.toList());
 	}
 	
 	public Optional<Products> editProductById(Products productsFromUsers,Integer id){
@@ -102,20 +124,22 @@ public class ProductsService {
 		productsRepo.deleteById(id);
 	}
 	
-	public List<Products> searchProductsByKeyword(String keyword){
-		return productsRepo.searchProductByKeyword(keyword);
+	public List<ProductsDto> searchProductsByKeyword(String keyword){
+		List<Products> products = productsRepo.searchProductByKeyword(keyword);
+		return products.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+	
 	}
 	
-	public List<Products> searchProductsByCategory(Integer categoryId){
+	public List<ProductsDto> searchProductsByCategory(Integer categoryId){
 		
-		Optional <ProductCategory> productCategory = productCategoryService.findCategoryById(categoryId);
-		
-		if(productCategory.isPresent()) {
+		List<Products> products = productsRepo.searchProductsByCategory(categoryId);
 			
-			return productsRepo.searchProductsByCategory(categoryId);
-
-		}
-		return null;
+		 return products.stream()
+                    .map(this::convertToDto)
+                    .collect(Collectors.toList());
+		
 	}
 	
 	

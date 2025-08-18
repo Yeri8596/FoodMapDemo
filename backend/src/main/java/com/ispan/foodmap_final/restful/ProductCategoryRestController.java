@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,8 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ispan.foodmap_final.dto.ProductsDto;
 import com.ispan.foodmap_final.model.ProductCategory;
-import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.service.ProductCategoryService;
 import com.ispan.foodmap_final.service.ProductsService;
 
@@ -23,6 +24,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+@CrossOrigin(origins = "http://localhost:5173") 
 @RestController
 @RequestMapping("/api/product-categories")
 @Tag(name="產品類別管理", description="用來管理產品類別資料")
@@ -47,12 +49,11 @@ public class ProductCategoryRestController {
 	@GetMapping("/GET/product-categories/{categoryId}")
 	@Operation(summary = "搜尋產品類別底下產品" ,description = "搜尋產品類別底下產品")
 	@ApiResponse(responseCode = "200", description = "搜尋產品類別底下產品成功")
-	public ResponseEntity<List<Products>> findProductsByProductCategory(@PathVariable Integer categoryId){
+	public List<ProductsDto> findProductsByProductCategory(@PathVariable Integer categoryId){
 		
-		List<Products> products
+		List<ProductsDto> products
 		= productsService.searchProductsByCategory(categoryId);
-		System.out.println(products);
-		return ResponseEntity.ok(products);
+		return products;
 
 	}
 	
