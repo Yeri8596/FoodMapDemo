@@ -20,7 +20,7 @@ const searchOrders = () => {
     <button @click="searchOrders">查詢</button>
 
     <div>
-        <table class="table">
+        <table class="table table-hover">
             <thead>
                 <tr>
                     <th>訂單編號</th>

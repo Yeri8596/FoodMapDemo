@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.dto;
+package com.ispan.foodmap_final.dto.order;
 
 import lombok.Data;
 
@@ -9,7 +9,7 @@ public class OrderDetailResponseDto {
 	
 	private Integer orderId;
 	
-	private Integer productId;
+	private String productName;
 	
 	private byte[] productImg;
 	
