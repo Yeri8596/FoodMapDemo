@@ -37,21 +37,7 @@
                     </li>
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            商家前台
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li>
-                                <RouterLink class="dropdown-item" to="#">商家管理</RouterLink>
-                            </li>
-                            <li>
-                                <RouterLink class="dropdown-item" to="#">商品管理</RouterLink>
-                            </li>
-                            <li>
-                                <RouterLink class="dropdown-item" :to="{ name: 'StoreOrders' }">訂單管理</RouterLink>
-                            </li>
-                        </ul>
+                        <RouterLink class="nav-link dropdown-toggle" to="/admin">商家前台</RouterLink>
                     </li>
 
                     <li class="nav-item dropdown">
@@ -81,6 +67,7 @@
             </div>
         </div>
     </nav>
+
 </template>
 
 <script setup>
