@@ -15,6 +15,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,7 +24,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "favorites")
+// 新增複合唯一鍵：同一 members_id + stores_id 僅能有一筆
+@Table(name = "favorites", uniqueConstraints = @UniqueConstraint(name = "uk_favorites_member_store", columnNames = {
+		"members_id", "stores_id" }))
 public class Favorites {
 
 	@Id
