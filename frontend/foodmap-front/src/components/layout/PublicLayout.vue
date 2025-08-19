@@ -1,8 +1,8 @@
-<script setup >
+<script setup>
 
-import Navigationbar from './views/Navigationbar.vue';
-import Footer from './views/Footer.vue';
-    
+import Navigationbar from '@/views/Navigationbar.vue';
+import Footer from '@/views/Footer.vue';
+
 </script>
 
 
@@ -12,14 +12,15 @@ import Footer from './views/Footer.vue';
         <Navigationbar />
     </div>
 
+    <div class="container mt-4">
+        <RouterView />
+    </div>
+
     <div>
         <Footer />
     </div>
-
 </template>
 
-    
-    
-<style>
-    
-</style>
+
+
+<style></style>
