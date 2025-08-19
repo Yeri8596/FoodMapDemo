@@ -101,6 +101,15 @@ public class ProductsService {
                    .collect(Collectors.toList());
 	}
 	
+	public List<ProductsDto> searchProductsInStore(Integer storeId, Integer categoryId, String keyword) {
+	    List<Products> products = productsRepo.searchInStore(storeId, categoryId, keyword);
+	    
+	    // 將查詢結果轉換成 DTO
+	    return products.stream()
+	                   .map(this::convertToDto) // 假設您有 convertToDto 方法
+	                   .collect(Collectors.toList());
+	}
+	
 	public Optional<Products> editProductById(Products productsFromUsers,Integer id){
 		
 		Optional<Products> productsOp = productsRepo.findById(id);

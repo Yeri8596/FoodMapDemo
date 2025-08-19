@@ -65,6 +65,7 @@ public class StoreCategoryRestController {
 
 	}
 	
+	
 	@PutMapping("/PUT/store-categories/{id}") 
 	@Operation(summary = "根據類別ID修改名稱" ,description = "根據類別ID修改名稱")
 	@ApiResponse(responseCode = "200", description = "根據類別ID修改名稱成功")

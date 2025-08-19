@@ -15,7 +15,7 @@
                 <i class="bi bi-plus-lg me-2"></i> 新增店家
             </button>
         </div>
-            <Modal :show="isModalVisible" @close="closeAddStoreModal">
+            <Modal :show="isAddModalVisible" @close="closeAddStoreModal">
                 <template #header>
                     <h5 class="modal-title">
                         <i class="bi bi-shop-window me-2"></i> 
@@ -34,10 +34,44 @@
                     <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
                 </template>
             </Modal>
+
+            <Modal :show="isEditModalVisible" @close="closeEditModal">
+                <template #header><h5>編輯店家資訊</h5></template>
+                <template #body>
+                    <EditStoreForm 
+                    v-if="storeToEdit"
+                    ref="editStoreForm"
+                    :categories="categories"
+                    :initial-data="storeToEdit"
+                    @store-updated="handleStoreUpdate"
+                    />
+                </template>
+                <template #footer>
+                    <button type="button" class="btn btn-secondary" @click="closeEditModal">取消</button>
+                    <button type="button" class="btn btn-primary" @click="submitEditForm">儲存更新</button>
+                </template>
+            </Modal>
+
+
     </div>
-    <StoresCategory 
-        :categories="categories"
-        v-model="selectedCategory"/>
+        <StoresCategory :categories="categories"v-model="selectedCategory"/>
+
+        <div class="col-md-6">
+            <form @submit.prevent="getStores" class="d-flex">
+                <input 
+                    type="text" 
+                    class="form-control me-2" 
+                    placeholder="輸入店家名稱、介紹等關鍵字..."
+                    v-model="searchKeyword">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" @click="clearSearch">
+                    清除
+                </button>
+            </form>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-hover table-striped align-middle">
                     <thead class="table-light">
@@ -72,7 +106,7 @@
                         <th scope="row">{{ index + 1 }}</th>
                         <td>
                             <img v-if="store.photoUrl" :src="store.photoUrl" alt="店家照片" style="max-width:80px; border-radius:8px;" />
-                            <span v-else class="text-muted"><img :src="NoImage" style="width:60px" alt="沒有圖片"></span>
+                            <span v-else class="text-muted"><img :src="NoImage" style="max-width:80px; border-radius:8px;" alt="沒有圖片"></span>
                             <strong>{{ store.name }}</strong>
                         </td>
                         <td class="text-muted">{{ store.description }}</td>
@@ -82,10 +116,11 @@
                         <td class="text-muted">{{ store.closingTime }}</td>
                         <td class="text-muted">{{ store.dayOff }}</td>
                         <td class="text-center">
-                            <button class="btn btn-outline-primary btn-sm me-2">
+                            <button class="btn btn-outline-primary btn-sm me-2" @click="openEditModal(store)">
                                 <i class="bi bi-pencil-square"></i> 編輯
                             </button>
-                            <button class="btn btn-outline-danger btn-sm">
+
+                            <button class="btn btn-outline-danger btn-sm" @click="confirmDelete(store)">
                                 <i class="bi bi-trash"></i> 刪除
                             </button>
                         </td>
@@ -101,12 +136,17 @@ import StoresCategory from '@/components/stores/StoresCategory.vue'
 import Modal from '@/components/Modal.vue';
 import AddStoreForm from '@/components/stores/AddStoreForm.vue';
 import NoImage from '@/assets/images/no_image_logo.png';
+import EditStoreForm from '@/components/stores/EditStoreForm.vue';
+import 'sweetalert2/dist/sweetalert2.min.css';
+import Swal from 'sweetalert2';
+
 
 export default {
     components: {
     StoresCategory,
     AddStoreForm,
-    Modal
+    Modal,
+    EditStoreForm,
     },
     data() {
         return {
@@ -115,8 +155,11 @@ export default {
         selectedCategory: null,
         errorMessage: "",
         isLoading: false, // 新增一個載入狀態，提升使用者體驗
-        isModalVisible: false, // [新增] 控制 Modal 顯示狀態的變數
-        NoImage: NoImage,
+        isAddModalVisible: false, // 控制 AddModal 顯示狀態的變數
+        isEditModalVisible: false,// 控制 EditModal 顯示狀態的變數
+        storeToEdit: null, // 存放當前正在編輯的店家資料
+        NoImage: NoImage,//NoImage當元件使用
+        searchKeyword: '',
         };
     },
     watch: {// 4. 監聽 selectedCategory 的變化
@@ -129,18 +172,27 @@ export default {
 },
 
 methods: {
-    async getStores() {
+async getStores() {
     this.isLoading = true; // 開始載入
     this.errorMessage = "";
         try {
-            let apiUrl = "";
-        if (this.selectedCategory) {
-            apiUrl = `/api/store-categories/GET/store-categories/${this.selectedCategory}`;
-        } else {
-            apiUrl = "/api/stores";
+        let apiUrl = "/api/stores";//  基本的 API 路徑
+        const params = [];//  建立一個陣列來存放所有的查詢參數
+
+        if (this.selectedCategory) { //檢查是否有選擇類別，如果有，就加入參數陣列
+            params.push(`categoryId=${this.selectedCategory}`);
         }
+
+        if (this.searchKeyword && this.searchKeyword.trim() !== '') { // 檢查是否有輸入關鍵字，如果有，就加入參數陣列
+            params.push(`keyword=${encodeURIComponent(this.searchKeyword.trim())}`);// encodeURIComponent 可以確保特殊字元 (如空格) 被正確編碼
+        }
+
+        if (params.length > 0) { //如果有任何查詢參數，就將它們用 '&' 組合起來並附加到 URL 後面
+            apiUrl += `?${params.join('&')}`;
+        }
+        
+        console.log(`正在請求 API: ${apiUrl}`);// 發送最終組合好的請求
         const res = await axios.get(apiUrl);
-        console.log(`從 API (${apiUrl}) 收到的店家資料:`, res.data);
         this.stores = res.data;
         }catch(error) {
             console.error("載入店家資訊失敗:", error);
@@ -149,6 +201,7 @@ methods: {
             this.isLoading = false; // 結束載入
         }
     },
+    
 
 async getCategories() {
     try {
@@ -162,11 +215,21 @@ async getCategories() {
     },
 
 openAddStoreModal() {
-    this.isModalVisible = true;
+    this.isAddModalVisible = true;
     },
 
 closeAddStoreModal() {
-    this.isModalVisible = false;
+    this.isAddModalVisible = false;
+        },
+
+openEditModal(store) {
+    this.storeToEdit = store;
+    this.isEditModalVisible = true;
+        },
+
+closeEditModal() {
+    this.isEditModalVisible = false;
+    this.storeToEdit = null;
         },
 
 async handleStoreAdd(formData) {
@@ -179,21 +242,133 @@ async handleStoreAdd(formData) {
         });
             this.closeAddStoreModal();// 新增成功後，關閉 Modal
             await this.getStores(); // 並且刷新店家列表
+
+            Swal.fire({
+            icon: 'success',
+            title: '新增成功！',
+            text: '新的店家資料已成功建立。',
+            timer: 1000, // 1 秒後自動關閉
+            showConfirmButton: false, // 不顯示確認按鈕
+        });
         } catch (error) {
             console.error("新增店家失敗:", error);
             this.errorMessage = "新增店家失敗，請檢查資料或稍後再試。";
-                // 也可以在這裡 alert(error.message) 讓使用者知道錯誤
+
+            Swal.fire({
+            icon: 'error',
+            title: '新增失敗',
+            text: error.response?.data?.message || '請檢查您的輸入或稍後再試。',
+        });
         } finally {
             this.isLoading = false;
         }
     },
+
+async handleStoreUpdate(formData) {
+    console.log('準備更新的店家資料:', formData);
+    this.isLoading = true; 
+    this.errorMessage = "";
+
+        try {
+            const storeId = this.storeToEdit.id;
+        if (!storeId) {
+            this.errorMessage = "缺少店家 ID，無法更新。";
+            this.isLoading = false;
+            return;
+            }
+                
+            const apiUrl = `/api/stores/PUT/store/${storeId}`;
+            const updatedStoreName = this.storeToEdit.name;
+
+            // axios 會自動處理 FormData 的 Content-Type，您不需要手動設定
+            await axios.put(apiUrl, formData); 
+            this.closeEditModal();
+            await this.getStores(); 
+
+            Swal.fire({
+                icon: 'success',
+                title: '更新成功！',
+                text: `店家「${updatedStoreName}」的資料已成功更新。`,
+                timer: 1500,
+                showConfirmButton: false,
+        });
+
+        } catch (error) {
+            console.error("更新店家失敗:", error);
+            this.errorMessage = "更新店家失敗，請稍後再試。";
+            Swal.fire({
+                icon: 'error',
+                title: '更新失敗',
+                text: error.response?.data?.message || '請檢查您的輸入或稍後再試。',
+        });
+        } finally {
+            this.isLoading = false;
+            }
+        },
+
+async confirmDelete(store) {
+    if (!store) return;
+
+    // [修改] 刪除前的確認視窗
+    Swal.fire({
+        title: `您確定要刪除「${store.name}」嗎？`,
+        text: "這個操作無法復原！",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: '刪除',
+        cancelButtonText: '取消'
+    }).then(async (result) => {
+        // 只有在使用者點擊「確認刪除」按鈕時，才執行刪除邏輯
+    if (result.isConfirmed) {
+        this.isLoading = true;
+        this.errorMessage = "";
+
+    try {
+        const storeId = store.id;
+        const storeName = store.name;
+        const apiUrl = `/api/stores/DELETE/stores/${storeId}`; // TODO: 確認路徑
+        await axios.delete(apiUrl);
+                
+         // 刪除成功後，關閉 Modal 並刷新列表
+        await this.getStores();
+                
+        // [修改] 刪除成功後的提示
+        Swal.fire(
+            '已刪除！',
+            `店家「${storeName}」已被刪除。`,
+            'success'
+                )
+        } catch (error) {
+            console.error("刪除店家失敗:", error);
+            Swal.fire(
+                '刪除失敗！',
+                error.response?.data?.message || '請稍後再試。',
+                'error'
+                );
+        } finally {
+            this.isLoading = false;
+            }
+        }
+    })
+},
+        
 
 submitAddForm() {// 透過 $refs 找到 AddStoreForm 這個子元件，並呼叫它內部的 submitForm 方法
     if (this.$refs.addStoreForm) {
             this.$refs.addStoreForm.submitForm();
             }
     },
-},
+
+submitEditForm() {
+    if (this.$refs.editStoreForm) {
+        this.$refs.editStoreForm.submitForm();
+            }
+        },
+
+    },
+
 
 mounted() {
 this.getStores();
