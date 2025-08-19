@@ -28,5 +28,13 @@ public class Members {
 	@JoinColumn(name = "users_id")
 	@OneToOne(fetch = FetchType.LAZY)
 	private User users;
+	
+	@Column(name = "member_phone")
+	@OneToOne(fetch = FetchType.LAZY)
+	private Integer phone;
+	
+	@Column(name = "member_address")
+	@OneToOne(fetch = FetchType.LAZY)
+	private String address;
 
 }
