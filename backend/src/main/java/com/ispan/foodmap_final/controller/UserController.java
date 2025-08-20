@@ -88,6 +88,7 @@ public class UserController {
         JSONObject obj = new JSONObject(body);
         String email    = obj.isNull("email")    ? null : obj.getString("email");
         String password = obj.isNull("password") ? null : obj.getString("password");
+        String type = obj.isNull("userType") ? null : obj.getString("userType");
 
         JSONObject responseJson = new JSONObject();
 
@@ -97,19 +98,19 @@ public class UserController {
             return responseJson.toString();
         }
 
-        // 嘗試建立使用者（已存在則回 null）
-       User bean = userService.registerUser(email, password);
-        if (bean == null) {
-            responseJson.put("success", false);
-            responseJson.put("message", "帳號已存在或資料不完整");
-            return responseJson.toString();
-        }
-          
-        responseJson .put("success", true);
-        responseJson .put("message", "註冊成功，請登入");
-        responseJson .put("redirect", "/login");  // 前端可依此跳頁
-        return  responseJson.toString();
-}
+	        // 嘗試建立使用者（已存在則回 null）
+	       User bean = userService.registerUser(email, password,type);
+	        if (bean == null) {
+	            responseJson.put("success", false);
+	            responseJson.put("message", "帳號已存在或資料不完整");
+	            return responseJson.toString();
+	        }
+	          
+	        responseJson .put("success", true);
+	        responseJson .put("message", "註冊成功，請登入");
+	        responseJson .put("redirect", "/login");  // 前端可依此跳頁
+	        return  responseJson.toString();
+	}
 	
 	
 	

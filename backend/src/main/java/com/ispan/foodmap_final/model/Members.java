@@ -30,11 +30,9 @@ public class Members {
 	private User users;
 	
 	@Column(name = "member_phone")
-	@OneToOne(fetch = FetchType.LAZY)
 	private Integer phone;
 	
 	@Column(name = "member_address")
-	@OneToOne(fetch = FetchType.LAZY)
 	private String address;
 
 }

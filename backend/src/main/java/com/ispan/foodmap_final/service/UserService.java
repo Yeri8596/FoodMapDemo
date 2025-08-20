@@ -23,9 +23,6 @@ public class UserService {
 	@Autowired
 	private PasswordEncoder pwdEncoder;
 	
-	@Autowired
-	private User user;
-	
 	public User findUserByID(User userId) {
 
 		return userId;
