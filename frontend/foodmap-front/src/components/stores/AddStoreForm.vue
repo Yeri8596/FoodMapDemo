@@ -86,20 +86,32 @@ export default {
     };
 },
 
+
 created() {// 呼叫方法來產生時間選項
     this.generateTimeOptions();
     },
 
 methods: {
-    generateTimeOptions() {// [新增] 產生時間選項的方法
-        const options = [];
-        for (let h = 0; h < 24; h++) {// 迴圈產生 24 小時的選項
-            const hour = String(h).padStart(2, '0');// 將小時格式化為兩位數，例如 9 -> "09"
-                options.push(`${hour}:00`);// 新增整點和半點的選項
-                options.push(`${hour}:30`);
-            }
-            this.timeOptions = options;
-        },
+generateTimeOptions() {// [新增] 產生時間選項的方法
+    const options = [];
+    for (let h = 0; h < 24; h++) {// 迴圈產生 24 小時的選項
+        const hour = String(h).padStart(2, '0');// 將小時格式化為兩位數，例如 9 -> "09"
+            options.push(`${hour}:00`);// 新增整點和半點的選項
+            options.push(`${hour}:30`);
+        }
+        this.timeOptions = options;
+    },
+
+onFileChange(event) {
+    const file = event.target.files[0];
+    if (file) {
+        this.photoFile = file;
+        this.previewUrl = URL.createObjectURL(file); // 建立暫時的圖片 URL
+    } else {
+        this.photoFile = null;
+        this.previewUrl = null;
+    }
+},
 
 submitForm() {
     if (!this.newStore.name || 

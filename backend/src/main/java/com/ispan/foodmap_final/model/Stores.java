@@ -57,10 +57,10 @@ public class Stores {
 	private String dayOff;
 
 	@Column(name = "latitude")
-	private double latitude;
+	private Double latitude;
 
 	@Column(name = "longitude")
-	private double longitude;
+	private Double longitude;
 
 	@Lob
 	@Column(name = "store_photo")
@@ -78,7 +78,7 @@ public class Stores {
 	
 	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Carts> carts;
-
+	
 	@OneToMany(mappedBy = "stores", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Products> products;
 

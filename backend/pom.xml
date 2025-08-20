@@ -75,8 +75,8 @@
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
-    <groupId>org.json</groupId>
-    <artifactId>json</artifactId>
+    		<groupId>org.json</groupId>
+    		<artifactId>json</artifactId>
 			<version>20240303</version>
 		</dependency>
 		
@@ -99,6 +99,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
 		</dependency>
+		    <groupId>org.apache.tika</groupId>
+		    <artifactId>tika-core</artifactId>
+		    <version>2.9.2</version> <!-- 根據檔案內容自動判斷檔案類型 -->
+		</dependency>
+		
 	</dependencies>
 	
 

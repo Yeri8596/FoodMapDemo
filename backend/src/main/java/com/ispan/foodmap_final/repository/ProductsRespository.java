@@ -23,4 +23,19 @@ public interface ProductsRespository extends JpaRepository<Products,Integer>{
 	@Query(" SELECT p FROM Products p WHERE p.productCategory.id = :categoryId ")
 	List<Products> searchProductsByCategory(@Param("categoryId") Integer categoryId);
 	
+	//同時查詢類別&關鍵字
+	@Query("SELECT p FROM Products p WHERE p.productCategory.id = :categoryId AND p.name LIKE %:keyword% OR p.description LIKE %:keyword%")
+	List<Products> searchByKeywordAndCategory(@Param("categoryId") Integer categoryId, @Param("keyword") String keyword);
+	
+	
+	//查詢店家底下的產品且同時查詢類別&關鍵字
+	@Query("SELECT p FROM Products p WHERE p.stores.id = :storeId " +
+		       "AND (:categoryId IS NULL OR p.productCategory.id = :categoryId) " +
+		       "AND (:keyword IS NULL OR :keyword = '' OR p.name LIKE %:keyword% OR p.description LIKE %:keyword%)")
+		List<Products> searchInStore(
+				@Param("storeId") Integer storeId, 
+				@Param("categoryId") Integer categoryId, 
+				@Param("keyword") String keyword);
+	
+	
 }

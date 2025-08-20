@@ -54,8 +54,6 @@ public class Products {
 	@JsonIgnore
 	@JoinColumn(name = "product_category_id")
 	private ProductCategory productCategory;
-
-	// private ProductCategory category;
 	
 	@JsonIgnore
 	@OneToMany(mappedBy = "products", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

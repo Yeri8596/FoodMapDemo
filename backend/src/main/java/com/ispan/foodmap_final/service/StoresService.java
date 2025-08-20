@@ -67,29 +67,50 @@ public class StoresService {
 		return storesRepo.findById(id);
 	}
 	
-	 public List<StoresDto> findAllStores() {
-		 List<Stores> stores = storesRepo.findAll();
-	        return stores.stream()
+	 public List<StoresDto> findStores(Integer categoryId, String keyword) {
+	        
+		 	List<Stores> result;
+
+	        boolean category = (categoryId != null);
+	        boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
+
+	        if (category && hasKeyword) {
+	            // 同時用分類和關鍵字查詢
+	            result = storesRepo.searchByCategoryAndKeyword(categoryId, keyword);
+	        } else if (category) {
+	            // 只用分類查詢
+	            result = storesRepo.searchStoreByCategory(categoryId);
+	        } else if (hasKeyword) {
+	            // 只用關鍵字查詢
+	            result = storesRepo.searchStoresByKeyword(keyword);
+	        } else {
+	            // 沒有任何條件，查詢全部
+	            result = storesRepo.findAll();
+	        }
+
+	        // 將查詢結果 (List<Stores>) 轉換成 DTO 列表
+	        return result.stream()
 	                     .map(this::convertToDto)
 	                     .collect(Collectors.toList());
 	    }
 	    
 	
-	 public StoresDto convertToDto(Stores store) {
+	 public StoresDto convertToDto(Stores stores) {
+		 
 		 StoresDto dto = new StoresDto();
-		 dto.setId(store.getId());
-		 dto.setName(store.getName());
-		 dto.setAddress(store.getAddress());
-		 dto.setPhone(store.getPhone());
-		 dto.setDescription(store.getDescription());
-		 dto.setClosingTime(store.getClosingTime());
-		 dto.setOpeningTime(store.getOpeningTime());
-		 dto.setDayOff(store.getDayOff());
-		 dto.setStoreCategoryId(store.getStoreCategory().getId());
+		 dto.setId(stores.getId());
+		 dto.setName(stores.getName());
+		 dto.setAddress(stores.getAddress());
+		 dto.setPhone(stores.getPhone());
+		 dto.setDescription(stores.getDescription());
+		 dto.setClosingTime(stores.getClosingTime());
+		 dto.setOpeningTime(stores.getOpeningTime());
+		 dto.setDayOff(stores.getDayOff());
+		 dto.setStoreCategoryId(stores.getStoreCategory().getId());
 		 
 		// 如果圖片是存 DB (byte[])，就提供一個下載 API
-		 if (store.getPhoto() != null) {
-		        dto.setPhotoUrl("http://localhost:8080/api/stores/" + store.getId() + "/photo");
+		 if (stores.getPhoto() != null) {
+		        dto.setPhotoUrl("stores/" + stores.getId() + "/photo");
 		 } else {
 		        dto.setPhotoUrl(null);
 		}
@@ -97,27 +118,33 @@ public class StoresService {
 	 }
 	 
 	@Transactional //此方式不透過spring JPA操作，所以要Transactional
-	public Optional<Stores> editStoreById(Stores storeFromUser,Integer id) {
+	public Stores editStoreById(Integer id,StoresDto storeDto,MultipartFile photo) 
+			throws IOException{
 		
-		Optional<Stores> storesOp = storesRepo.findById(id);
+		// 根據 ID 從資料庫找出要更新的店家 Entity
+	    // .orElseThrow 會在找不到店家時直接拋出例外，讓後續程式碼不會執行，更安全
+		Stores storesToDb = storesRepo.findById(id)
+	            .orElseThrow(() -> new RuntimeException("找不到要更新的店家，ID: " + id));
+
+	    // 用 DTO 傳來的 categoryId，從資料庫找出對應的 StoreCategory Entity
+	    StoreCategory category = storeCategoryRepo.findById(storeDto.getStoreCategoryId())
+	            .orElseThrow(() -> new RuntimeException("找不到對應的店家類別，ID: " + storeDto.getStoreCategoryId()));
 		
-		if(storesOp.isPresent()) {//假如有就get出來
-			Stores storesToDb = storesOp.get();
-			storesToDb.setName(storeFromUser.getName());
-			storesToDb.setDescription(storeFromUser.getDescription());
-			storesToDb.setAddress(storeFromUser.getAddress());
-			storesToDb.setPhone(storeFromUser.getPhone());
-			storesToDb.setPhoto(storeFromUser.getPhoto());
-			storesToDb.setOpeningTime(storeFromUser.getOpeningTime());
-			storesToDb.setClosingTime(storeFromUser.getClosingTime());
-			String joinedDayOff = String.join(",", storeFromUser.getDayOff());
-			storesToDb.setDayOff(joinedDayOff);
-			storesToDb.setStoreCategory(storeFromUser.getStoreCategory());
+		    storesToDb.setName(storeDto.getName());
+		    storesToDb.setDescription(storeDto.getDescription());
+		    storesToDb.setAddress(storeDto.getAddress());
+		    storesToDb.setPhone(storeDto.getPhone());
+		    storesToDb.setOpeningTime(storeDto.getOpeningTime());
+		    storesToDb.setClosingTime(storeDto.getClosingTime());
+		    storesToDb.setDayOff(storeDto.getDayOff());
+			storesToDb.setStoreCategory(category);
+
+			    // 如果使用者有上傳「新的」照片，才更新照片欄位
+			if (photo != null && !photo.isEmpty()) {
+			  storesToDb.setPhoto(photo.getBytes());
 			
-			
-			return storesOp;
 		}
-		return null;
+			return storesRepo.save(storesToDb);
 	}
 	
 	public void deleteStoresById(Integer id)  {//不用回傳值，執行刪除動作後，不需要回傳任何物件
@@ -149,6 +176,5 @@ public class StoresService {
 	                     .map(this::convertToDto)
 	                     .collect(Collectors.toList());
 	    }
-
-
+	 
 }

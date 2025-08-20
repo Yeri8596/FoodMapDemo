@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
+import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ispan.foodmap_final.dto.StoresDto;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.service.StoresService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,22 +39,23 @@ public class StoresRestController {
 
 	@Autowired
 	private StoresService storesService;
-
+	
+	@Autowired
+	
+	private StoresRepository storesRepo;
 	
 	//TODO 分頁查詢尚未實作
 	@GetMapping 
-	@Operation(summary = "顯示所有店家&關鍵字查詢" ,description = "顯示所有店家&關鍵字查詢")
-	@ApiResponse(responseCode = "200", description = "顯示所有店家&關鍵字查詢成功")
-	public List<StoresDto> getStores (@RequestParam(required = false) String keyword) {
-		List<StoresDto> stores;
-		if (keyword != null && !keyword.trim().isEmpty()) {
-			stores = storesService.searchStoresByKeyword(keyword);
-			System.out.println(keyword);
-		} else {
-			stores = storesService.findAllStores();
-		}
-		return stores;
+	@Operation(summary = "顯示所有店家&關鍵字查詢&類別查詢" ,description = "顯示所有店家&關鍵字查詢&類別查詢")
+	@ApiResponse(responseCode = "200", description = "查詢成功")
+	public List<StoresDto> getStores (@RequestParam(required = false) String keyword,
+									@RequestParam(required = false) Integer categoryId
+		) {
+		
+		return storesService.findStores(categoryId, keyword);
 	}
+	
+
 	
 //	@GetMapping("/{id}")
 //	public String findById(@PathVariable Integer id) {
@@ -112,33 +114,49 @@ public class StoresRestController {
 	public ResponseEntity<StoresDto> addStore(
 	        @RequestPart("store") StoresDto storeDto,
 	        @RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
-	    Stores store = storesService.addStore(storeDto, photo); // Service 回傳 Entity
-	    StoresDto responseDto = storesService.convertToDto(store);// Service 回傳 Entity
+	    Stores stores = storesService.addStore(storeDto, photo); // Service 回傳 Entity
+	    StoresDto responseDto = storesService.convertToDto(stores);// Service 回傳 Entity
 
 	    return ResponseEntity.ok(responseDto);
 	}
+	
 
-	@PutMapping("/PUT/stores/{id}") 
+	@GetMapping("/{id}/photo") //讀取照片控制
+	public ResponseEntity<byte[]> getStorePhoto(@PathVariable Integer id) {
+	    Stores store = storesRepo.findById(id)
+	            .orElseThrow(() -> new RuntimeException("找不到指定的店家 ID " + id));
+
+	    if (store.getPhoto() == null) {
+	        return ResponseEntity.notFound().build();
+	    }
+	    
+	    Tika tika = new Tika(); //有在pom檔引用Tika，可以根據檔案內容自動判斷檔案類型
+	    String mimeType = tika.detect(store.getPhoto());
+
+
+	    return ResponseEntity.ok()
+	            .header("Content-Type", mimeType) // 或改成 image/png
+	            .body(store.getPhoto());
+	}
+	
+	
+	
+	@PutMapping("/PUT/store/{id}") 
 	@Operation(summary = "根據ID修改店家資料" ,description = "根據ID修改店家資料")
 	@ApiResponse(responseCode = "200", description = "根據ID修改店家資料成功")
-	public ResponseEntity<Stores> editStorePost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
-												@RequestBody Stores stores // 接收表單資料的目標物件，自動填充到store物件
-			) {
+	public ResponseEntity<StoresDto> editStorePost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
+												@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
+												@RequestPart(value = "photo", required = false) MultipartFile photo
+			) throws IOException {
 		
-		Optional<Stores> storesOp = storesService.findStoresById(id);
+		Stores updatedStore = storesService.editStoreById(id, storesDto, photo);
+        StoresDto responseDto = storesService.convertToDto(updatedStore);
+	    return ResponseEntity.ok(responseDto);
 				
-		if(storesOp.isPresent()) {
-			//編輯前端更新的資料
-			Stores editStore = storesService.editStoreById(stores,id).get();
-			// 儲存從前端更新後的店家
-			storesService.saveStore(editStore);
-			
-			return ResponseEntity.ok(stores);
 		}
 
-			return ResponseEntity.notFound().build();
+	
 
-	}
 	@DeleteMapping("/DELETE/stores/{id}") // 左邊網址上的storeId，不是javabean
 	@Operation(summary = "根據ID刪除店家資料" ,description = "根據ID刪除店家資料")
 	@ApiResponse(responseCode = "204", description = "根據ID刪除店家資料成功")
