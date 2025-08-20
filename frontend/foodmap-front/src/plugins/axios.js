@@ -6,4 +6,25 @@ const axiosapi = axios.create({
     headers: { Accept: "application/json" }
 });
 
+// 每次請求帶上 token（支援記住我 or 只本次）
+api.interceptors.request.use((cfg) => {
+    const t = localStorage.getItem('token') || sessionStorage.getItem('token');
+    if (t) cfg.headers.Authorization = `Bearer ${t}`;
+    return cfg;
+});
+
+// 401 統一處理
+api.interceptors.response.use(
+    (resp) => resp,
+    (err) => {
+        if (err?.response?.status === 401) {
+            localStorage.removeItem('token');
+            sessionStorage.removeItem('token');
+            // 你也可以在這裡用 
+            window.location = '/login'
+        }
+        return Promise.reject(err);
+    }
+);
+
 export default axiosapi;
