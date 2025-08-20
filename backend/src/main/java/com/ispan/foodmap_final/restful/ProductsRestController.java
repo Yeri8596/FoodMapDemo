@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -68,14 +67,27 @@ public class ProductsRestController {
 				
 			}
 	
-	@GetMapping("/GET/products/byProduct/{id}") 
+	@GetMapping("/GET/products/{id}") 
 	@Operation(summary = "根據商品ID查找商品" ,description = "根據商品ID查找商品")
 	@ApiResponse(responseCode = "200", description = "根據商品ID查找商品成功")
-	public ResponseEntity<Optional<Products>> findByProductId(@PathVariable Integer id) {
+	public ResponseEntity<ProductsDto> findByProductId(@PathVariable Integer id) 
+		{
 		
-		Optional<Products> products= productsService.findProductsById(id);
-			return ResponseEntity.ok(products);
-			}
+	    Optional<Products> productOptional = productsService.findProductsById(id);
+
+		if (productOptional.isPresent()) {
+	        //  從資料庫中找到 Entity
+	        Products productEntity = productOptional.get();
+	        //  將 Entity 轉換為 DTO
+	        ProductsDto responseDto = productsService.convertToDto(productEntity);
+	        //  回傳 DTO
+	        return ResponseEntity.ok(responseDto);
+	    } else {
+	        // 如果找不到，回傳 404
+	        return ResponseEntity.notFound().build();
+	    }
+			
+	}
 	
 
 	@PostMapping("/POST/products/{storeId}") 
@@ -108,7 +120,7 @@ public class ProductsRestController {
 												@RequestPart(value = "image", required = false) MultipartFile image
 			) throws IOException {
 		
-        Products updatedProductEntity = productsService.editProductById(productDto, id, image);
+        Products updatedProductEntity = productsService.editProductById(id, productDto, image);
 
         ProductsDto responseDto = productsService.convertToDto(updatedProductEntity); 
 

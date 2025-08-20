@@ -13,11 +13,11 @@
                 <i class="bi bi-plus-lg me-2"></i> 新增菜單
             </button>
         </div>
-        <Modal :show="isAddModalVisible" @close="isAddModalVisible = false">
-            <template #header>
+    <Modal :show="isAddModalVisible" @close="isAddModalVisible = false">
+        <template #header>
             <h5 class="modal-title">新增菜單項目</h5>
-            </template>
-            <template #body>
+        </template>
+        <template #body>
             <AddProductForm
                 ref="addProductForm"
                 :categories="categories"
@@ -27,27 +27,45 @@
             <template #footer>
             <button type="button" class="btn btn-secondary" @click="isAddModalVisible = false">取消</button>
             <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
-            </template>
-        </Modal>
+        </template>
+    </Modal>
 
+    <Modal :show="isEditModalVisible" @close="closeEditModal">
+        <template #header>
+            <h5 class="modal-title">編輯菜單項目</h5>
+        </template>
+        <template #body>
+            <EditProductForm 
+                v-if="productToEdit"
+                ref="editProductForm"
+                :categories="categories"
+                :initial-data="productToEdit"
+                @product-updated="handleUpdateProduct"
+            />
+        </template>
+        <template #footer>
+            <button type="button" class="btn btn-secondary" @click="closeEditModal">取消</button>
+            <button type="button" class="btn btn-primary" @click="submitEditForm">儲存更新</button>
+        </template>
+    </Modal>
 
 
 
     <ProductsCategory 
-            :categories="categories"
-            v-model="selectedCategory"/>
-        <div class="table-responsive">
-            <table class="table table-hover table-striped align-middle">
-                    <thead class="table-light">
-                        <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">菜單名稱</th>
-                        <th scope="col">所屬店家</th>
-                        <th scope="col">描述</th>
-                        <th scope="col" class="text-end">價格</th>
-                        <th scope="col" class="text-center">操作</th>
-                        </tr>
-                    </thead>
+        :categories="categories"
+        v-model="selectedCategory"/>
+    <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">菜單名稱</th>
+                    <th scope="col">所屬店家</th>
+                    <th scope="col">描述</th>
+                    <th scope="col" class="text-end">價格</th>
+                    <th scope="col" class="text-center">操作</th>
+                    </tr>
+                </thead>
                 <tbody>
                     <tr v-if="isLoading">
                         <td colspan="6" class="text-center p-4">
@@ -66,16 +84,16 @@
                     <tr v-for="(product, index) in products" :key="product.id">
                         <th scope="row">{{ index + 1 }}</th>
                         <td>
-                            <img v-if="product.photoUrl" :src="product.photoUrl" alt="產品照片" style="max-width:80px; border-radius:8px;" />
+                            <img v-if="product.imageUrl" :src="product.imageUrl" alt="產品照片" style="max-width:80px; border-radius:8px;" />
                             <span v-else class="text-muted"><img :src="NoImage" style="max-width:80px; border-radius:8px;" alt="沒有圖片"></span>
                             <strong>{{ product.name }}</strong>
                         </td>
-                        <td>{{ product.stores || 'N/A' }}</td>
+                        <td>{{ product.storesName|| 'N/A' }}</td>
                         <td class="text-muted">{{ product.description || '-' }}</td>
                         <td class="text-end fw-bold">${{ product.price }}</td>
                         <td class="text-center">
-                            <button class="btn btn-outline-primary btn-sm me-2">
-                            <i class="bi bi-pencil-square"></i> 編輯
+                            <button class="btn btn-outline-primary btn-sm me-2" @click="openEditModal(product)">
+                                <i class="bi bi-pencil-square"></i> 編輯
                             </button>
                             <button class="btn btn-outline-danger btn-sm">
                             <i class="bi bi-trash"></i> 刪除
@@ -97,13 +115,14 @@ import Swal from 'sweetalert2';
 import NoImage from '@/assets/images/no_image_logo.png';
 import Modal from '@/components/Modal.vue';
 import AddProductForm from '@/components/products/AddProductForm.vue';
-
+import EditProductForm from '@/components/products/EditProductForm.vue';
 
 export default {
     components: {
         ProductsCategory,
         Modal,
         AddProductForm,
+        EditProductForm,
     },
     data() {
         return {
@@ -114,6 +133,8 @@ export default {
         isLoading: false, // 新增一個載入狀態，提升使用者體驗
         NoImage:NoImage, // 引入無圖片顯示的預設圖片
         isAddModalVisible: false, // 控制新增菜單的模態框顯示
+        isEditModalVisible: false, 
+        productToEdit: null, // 存放當前正在編輯的產品資料
         };
     },
     watch: { // 監聽 selectedCategory 的變化
@@ -127,63 +148,74 @@ export default {
 },
 
 methods: {
-    async getProducts() {
-        this.isLoading = true;
-        this.errorMessage = "";
-        try {
-            let apiUrl = "/api/products"; // 預設獲取所有商品
-            if (this.selectedCategory) {
-            // TODO: 請確認「根據商品分類篩選商品」的 API 路徑
-            apiUrl = `/api/products?categoryId=${this.selectedCategory}`;
-            }
-            const res = await axios.get(apiUrl);
-            this.products = res.data;
-        } catch(error) {
-            console.error("載入菜單失敗:", error);
-            this.errorMessage = "載入菜單失敗，請稍後再試。";
-        } finally {
-            this.isLoading = false;
+async getProducts() {
+    this.isLoading = true;
+    this.errorMessage = "";
+    try {
+        let apiUrl = "/api/products"; // 預設獲取所有商品
+        if (this.selectedCategory) {
+         // TODO: 請確認「根據商品分類篩選商品」的 API 路徑
+        apiUrl = `/api/products?categoryId=${this.selectedCategory}`;
         }
-        },
-        async getCategories() {
-        try {
-            const res = await axios.get("/api/product-categories"); // TODO: 確認路徑
-            this.categories = res.data;
-        } catch (error) {
-            console.error("載入類別失敗:", error);
-            this.errorMessage = "無法載入商品類別。";
-        }
-        },
+        const res = await axios.get(apiUrl);
+        this.products = res.data;
+    }catch(error) {
+        console.error("載入菜單失敗:", error);
+        this.errorMessage = "載入菜單失敗，請稍後再試。";
+    } finally {
+        this.isLoading = false;
+    }
+},
+async getCategories() {
+    try {
+        const res = await axios.get("/api/product-categories"); // TODO: 確認路徑
+        this.categories = res.data;
+    } catch (error) {
+        console.error("載入類別失敗:", error);
+        this.errorMessage = "無法載入商品類別。";
+    }
+},
+    // [新增] 控制 Modal 的方法
+openAddModal() {
+    this.isAddModalVisible = true;
+},
+
+closeAddModal() {
+    this.isAddModalVisible = false;
+},
+
+closeEditModal() {
+    this.isEditModalVisible = false;
+    this.productToEdit = null;
+},
         
-        // [新增] 控制 Modal 的方法
-        openAddModal() {
-            this.isAddModalVisible = true;
-        },
-        closeAddModal() {
-            this.isAddModalVisible = false;
-        },
-        
-        // [新增] 觸發子元件提交的方法
-        submitAddForm() {
-        if (this.$refs.addProductForm) {
-            this.$refs.addProductForm.submitForm();
+    // [新增] 觸發子元件提交的方法
+submitAddForm() {
+    if (this.$refs.addProductForm) {
+        this.$refs.addProductForm.submitForm();
         }
-        },
+    },
+
+submitEditForm() {
+    if (this.$refs.editProductForm) {
+        this.$refs.editProductForm.submitForm();
+    }
+},
 
         // [新增] 處理新增 API 呼叫的方法
-        async handleAddProduct(formData) {
-        this.isLoading = true;
-        this.errorMessage = "";
-        try {
-            // TODO: 請確認「新增商品」的後端 API 路徑
-            const apiUrl = `/api/products/POST/products/${storeId}`;
+async handleAddProduct(formData) {
+    this.isLoading = true;
+    this.errorMessage = "";
+    try {
+        // TODO: 請確認「新增商品」的後端 API 路徑
+        const apiUrl = `/api/products/POST/products/${storeId}`;
 
-            await axios.post(apiUrl, formData, {
+        await axios.post(apiUrl, formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
-            });
+        });
 
-            this.closeAddModal();
-            await this.getProducts();
+        this.closeAddModal();
+        await this.getProducts();
 
             Swal.fire({
             icon: 'success',
@@ -193,7 +225,7 @@ methods: {
             });
 
         } catch (error) {
-            console.error("新增菜單失敗:", error);
+        console.error("新增菜單失敗:", error);
             Swal.fire({
             icon: 'error',
             title: '新增失敗',
@@ -202,11 +234,68 @@ methods: {
         } finally {
             this.isLoading = false;
         }
-        },
     },
-    mounted() {
-        this.getProducts();
-        this.getCategories();
+
+async openEditModal(product) {
+    this.errorMessage = "";
+        try {
+            // TODO: 請確認您「獲取單筆產品詳細資料」的 API 路徑
+            const response = await axios.get(`/api/products/GET/products/${product.id}`);
+                
+            // 將從 API 獲取到的「完整」產品資料存起來
+            this.productToEdit = response.data;
+                
+            // 資料準備好後，再打開 Modal
+            this.isEditModalVisible = true;
+
+            } catch (error) {
+                console.error("獲取產品詳細資料失敗:", error);
+                this.errorMessage = "無法獲取產品詳細資料。";
+            }
+        },
+
+async handleUpdateProduct(formData) {
+    this.isLoading = true;
+    try {
+        // TODO: 請確認您「更新/修改產品」的後端 API 路徑 (通常是 PUT /api/products/{id})
+        const productId = this.productToEdit.id;
+        const apiUrl = `/api/products/PUT/products/${productId}`;
+
+    await axios.put(apiUrl, formData)
+                
+    this.closeEditModal();
+
+    await this.getProducts();
+
+        Swal.fire({
+        icon: 'success',
+        title: '更新成功！',
+        timer: 1500,
+        showConfirmButton: false,
+    });
+
+    } catch (error) {
+        console.error("更新菜單失敗:", error);
+            
+        Swal.fire({
+        icon: 'error',
+        title: '更新失敗',
+        text: error.response?.data?.message || '請稍後再試。',
+    });
+
+    } finally {
+        this.isLoading = false;
+    }
+},
+clearSearch() {
+            this.searchKeyword = '';
+            this.getProducts();
+        }
+},
+
+mounted() {
+    this.getProducts();
+    this.getCategories();
     },
 };
 </script>

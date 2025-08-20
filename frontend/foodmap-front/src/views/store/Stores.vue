@@ -105,8 +105,8 @@
                     <tr v-for="(store, index) in stores" :key="store.id">
                         <th scope="row">{{ index + 1 }}</th>
                         <td>
-                            <img v-if="store.photoUrl" :src="store.photoUrl" alt="店家照片" style="max-width:80px; border-radius:8px;" />
-                            <span v-else class="text-muted"><img :src="NoImage" style="max-width:80px; border-radius:8px;" alt="沒有圖片"></span>
+                            <img v-if="store.photoUrl" :src="store.photoUrl" alt="店家照片" style="max-width:80px; border-radius:8px; margin-right: 10px;" />
+                            <span v-else class="text-muted"><img :src="NoImage" style="max-width:80px; border-radius:8px; margin-right: 10px;" alt="沒有圖片"></span>
                             <strong>{{ store.name }}</strong>
                         </td>
                         <td class="text-muted">{{ store.description }}</td>
@@ -311,7 +311,8 @@ async confirmDelete(store) {
 
     // [修改] 刪除前的確認視窗
     Swal.fire({
-        title: `您確定要刪除「${store.name}」嗎？`,
+        title: `您確定要刪除
+        「${store.name}」？`,
         text: "這個操作無法復原！",
         icon: 'warning',
         showCancelButton: true,

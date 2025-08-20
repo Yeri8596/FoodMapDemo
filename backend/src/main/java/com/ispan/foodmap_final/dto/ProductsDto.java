@@ -13,6 +13,8 @@ public class ProductsDto {
 	
 	private Integer storesId;
 	
+	private String storesName;
+	
 	private Integer price;
 	
 	private Boolean available;

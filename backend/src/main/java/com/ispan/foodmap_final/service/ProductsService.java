@@ -13,7 +13,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ispan.foodmap_final.dto.ProductsDto;
 import com.ispan.foodmap_final.model.ProductCategory;
 import com.ispan.foodmap_final.model.Products;
-import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.ProductCategoryRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
@@ -47,12 +46,17 @@ public class ProductsService {
 		 dto.setName(products.getName());
 		 dto.setDescription(products.getDescription());
 		 dto.setStoresId(products.getStores().getId());
+		 dto.setStoresName(products.getStores().getName());
 		 dto.setPrice(products.getPrice());
 		 dto.setAvailable(products.getAvailable());
 		 dto.setProductCategoryId(products.getProductCategory().getId());
+		 
 		 if (products.getImage() != null) {
-		        dto.setImageUrl("http://localhost:8080/api/products"+products.getId()+"/photo");
-		 } else {
+			 
+		    dto.setImageUrl("http://localhost:8080/api/products/"+products.getId()+"/photo");
+		        
+		 } else{
+			 
 		        dto.setImageUrl(null);
 		}
 		 return dto;
@@ -133,7 +137,7 @@ public class ProductsService {
 	                   .collect(Collectors.toList());
 	}
 	
-	public Products editProductById(ProductsDto productsDto,Integer id,MultipartFile image) throws IOException{
+	public Products editProductById(Integer id,ProductsDto productsDto,MultipartFile image) throws IOException{
 		
 		Stores stores = storesRepo.findById(productsDto.getStoresId())
 		.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID"+ productsDto.getStoresId()));
