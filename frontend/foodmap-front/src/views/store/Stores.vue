@@ -143,10 +143,10 @@ import Swal from 'sweetalert2';
 
 export default {
     components: {
-    StoresCategory,
-    AddStoreForm,
-    Modal,
-    EditStoreForm,
+        StoresCategory,
+        AddStoreForm,
+        Modal,
+        EditStoreForm,
     },
     data() {
         return {

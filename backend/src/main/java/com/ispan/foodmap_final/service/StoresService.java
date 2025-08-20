@@ -95,22 +95,22 @@ public class StoresService {
 	    }
 	    
 	
-	 public StoresDto convertToDto(Stores store) {
+	 public StoresDto convertToDto(Stores stores) {
 		 
 		 StoresDto dto = new StoresDto();
-		 dto.setId(store.getId());
-		 dto.setName(store.getName());
-		 dto.setAddress(store.getAddress());
-		 dto.setPhone(store.getPhone());
-		 dto.setDescription(store.getDescription());
-		 dto.setClosingTime(store.getClosingTime());
-		 dto.setOpeningTime(store.getOpeningTime());
-		 dto.setDayOff(store.getDayOff());
-		 dto.setStoreCategoryId(store.getStoreCategory().getId());
+		 dto.setId(stores.getId());
+		 dto.setName(stores.getName());
+		 dto.setAddress(stores.getAddress());
+		 dto.setPhone(stores.getPhone());
+		 dto.setDescription(stores.getDescription());
+		 dto.setClosingTime(stores.getClosingTime());
+		 dto.setOpeningTime(stores.getOpeningTime());
+		 dto.setDayOff(stores.getDayOff());
+		 dto.setStoreCategoryId(stores.getStoreCategory().getId());
 		 
 		// 如果圖片是存 DB (byte[])，就提供一個下載 API
-		 if (store.getPhoto() != null) {
-		        dto.setPhotoUrl("http://localhost:8080/api/stores/" + store.getId() + "/photo");
+		 if (stores.getPhoto() != null) {
+		        dto.setPhotoUrl("stores/" + stores.getId() + "/photo");
 		 } else {
 		        dto.setPhotoUrl(null);
 		}
@@ -142,7 +142,6 @@ public class StoresService {
 			    // 如果使用者有上傳「新的」照片，才更新照片欄位
 			if (photo != null && !photo.isEmpty()) {
 			  storesToDb.setPhoto(photo.getBytes());
-			
 			
 		}
 			return storesRepo.save(storesToDb);

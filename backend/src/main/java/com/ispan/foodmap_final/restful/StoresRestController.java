@@ -114,8 +114,8 @@ public class StoresRestController {
 	public ResponseEntity<StoresDto> addStore(
 	        @RequestPart("store") StoresDto storeDto,
 	        @RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
-	    Stores store = storesService.addStore(storeDto, photo); // Service 回傳 Entity
-	    StoresDto responseDto = storesService.convertToDto(store);// Service 回傳 Entity
+	    Stores stores = storesService.addStore(storeDto, photo); // Service 回傳 Entity
+	    StoresDto responseDto = storesService.convertToDto(stores);// Service 回傳 Entity
 
 	    return ResponseEntity.ok(responseDto);
 	}

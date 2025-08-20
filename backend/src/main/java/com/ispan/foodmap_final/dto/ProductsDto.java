@@ -11,12 +11,14 @@ public class ProductsDto {
 	
 	private String description;
 	
-	private String stores;
+	private Integer storesId;
 	
 	private Integer price;
 	
 	private Boolean available;
 	
-	private String category;
+	private Integer productCategoryId;
+	
+	private String imageUrl;
 	
 }

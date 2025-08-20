@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.service;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -7,10 +8,14 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ispan.foodmap_final.dto.ProductsDto;
+import com.ispan.foodmap_final.model.ProductCategory;
 import com.ispan.foodmap_final.model.Products;
+import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.repository.ProductCategoryRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 
@@ -26,43 +31,61 @@ public class ProductsService {
 	@Autowired
 	private StoresService storesService;
 	
+	@Autowired
+	private ProductCategoryRepository productCategoryRepo;
+	
 	public Products saveProducts(Products productsToSave) {
 		return productsRepo.save(productsToSave);
 	}
 	
 	
-	private ProductsDto convertToDto(Products productsDto) {
+	public ProductsDto convertToDto(Products products) {
+		
 		ProductsDto dto = new ProductsDto();
-		 dto.setId(productsDto.getId());
-		 dto.setName(productsDto.getName());
-		 dto.setDescription(productsDto.getDescription());
-		 dto.setStores(productsDto.getStores().getName());
-		 dto.setPrice(productsDto.getPrice());
-		 dto.setAvailable(productsDto.getAvailable());
-		 dto.setCategory(productsDto.getProductCategory().getName());
+		
+		 dto.setId(products.getId());
+		 dto.setName(products.getName());
+		 dto.setDescription(products.getDescription());
+		 dto.setStoresId(products.getStores().getId());
+		 dto.setPrice(products.getPrice());
+		 dto.setAvailable(products.getAvailable());
+		 dto.setProductCategoryId(products.getProductCategory().getId());
+		 if (products.getImage() != null) {
+		        dto.setImageUrl("http://localhost:8080/api/products"+products.getId()+"/photo");
+		 } else {
+		        dto.setImageUrl(null);
+		}
 		 return dto;
 	 }
 	
-	public Products addProduct(Integer storeId,Products productsFromUsers) {
+	public Products addProduct(ProductsDto productsDto,MultipartFile image) {
 		
-		Optional<Stores> optionalStore = storesRepo.findById(storeId);
-        if (optionalStore.isPresent()) {
-        	Products products = new Products();
-            products.setStores(optionalStore.get());
-        } else {
-            throw new IllegalArgumentException("找不到此店家");
-        }
+		Stores stores = storesRepo.findById(productsDto.getStoresId())
+		.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID"+ productsDto.getStoresId()));
+
+		
+		ProductCategory productCategory = productCategoryRepo.findById(productsDto.getProductCategoryId())
+		.orElseThrow(() -> new RuntimeException("找不到指定的產品類別 ID"+ productsDto.getProductCategoryId()));
 		
 		Products products = new Products();
-		products.setStores(productsFromUsers.getStores());
-		products.setName(productsFromUsers.getName());
-		products.setDescription(productsFromUsers.getDescription());
-		products.setPrice(productsFromUsers.getPrice());
-		products.setImage(productsFromUsers.getImage());
-		products.setAvailable(productsFromUsers.getAvailable());
 		
+		products.setStores(stores);
+		products.setName(productsDto.getName());
+		products.setDescription(productsDto.getDescription());
+		products.setPrice(productsDto.getPrice());
+		products.setProductCategory(productCategory);
+		products.setAvailable(productsDto.getAvailable());
 		
-		return productsRepo.save(products); 
+		if (image != null && !image.isEmpty()) {
+	        try {
+				products.setImage(image.getBytes());
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+		return products;
+		
 		
 	}
 	
@@ -110,23 +133,31 @@ public class ProductsService {
 	                   .collect(Collectors.toList());
 	}
 	
-	public Optional<Products> editProductById(Products productsFromUsers,Integer id){
+	public Products editProductById(ProductsDto productsDto,Integer id,MultipartFile image) throws IOException{
 		
-		Optional<Products> productsOp = productsRepo.findById(id);
+		Stores stores = storesRepo.findById(productsDto.getStoresId())
+		.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID"+ productsDto.getStoresId()));
 		
-		if(productsOp.isPresent()) {
-			Products productsToDb = productsOp.get();
-			productsToDb.setStores(productsFromUsers.getStores());
-			productsToDb.setName(productsFromUsers.getName());
-			productsToDb.setDescription(productsFromUsers.getDescription());
-			productsToDb.setPrice(productsFromUsers.getPrice());
-			productsToDb.setImage(productsFromUsers.getImage());
-			productsToDb.setAvailable(productsFromUsers.getAvailable());
-			productsToDb.setProductCategory(productsFromUsers.getProductCategory());
+		ProductCategory productCategory = productCategoryRepo.findById(productsDto.getProductCategoryId())
+		.orElseThrow(() -> new RuntimeException("找不到指定的產品類別 ID"+ productsDto.getProductCategoryId()));
+		
+		Products products = productsRepo.findById(id)
+	    .orElseThrow(() -> new RuntimeException("找不到要更新的店家，ID: " + id));
+
+		
+		products.setStores(stores);
+		products.setName(productsDto.getName());
+		products.setDescription(productsDto.getDescription());
+		products.setPrice(productsDto.getPrice());
+		products.setAvailable(productsDto.getAvailable());
+		products.setProductCategory(productCategory);
 			
-			return productsOp;
+		if (image != null && !image.isEmpty()) {
+			products.setImage(image.getBytes());
+			
 		}
-		return null;
+		
+		return productsRepo.save(products);
 	}
 	
 	public void deleteProductById(Integer id) {
