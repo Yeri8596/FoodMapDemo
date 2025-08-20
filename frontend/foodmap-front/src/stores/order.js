@@ -3,6 +3,7 @@ import { ref } from "vue";
 import axiosapi from "@/plugins/axios";
 import Swal from "sweetalert2";
 
+
 export const useOrderStore = defineStore('order', () => {
 
     //data
@@ -131,6 +132,7 @@ export const useOrderStore = defineStore('order', () => {
             console.log("response.data", response.data);
             if (response.data) {
                 order.value = response.data;
+
             } else {
                 order.value = [];
             }
@@ -164,11 +166,21 @@ export const useOrderStore = defineStore('order', () => {
             const orderToUpdate = this.orders.find(order => order.orderId === orderId)
             if (orderToUpdate) {
                 orderToUpdate.status = newStatus;
+                await Swal.fire({
+                    text: "資料更新成功",
+                    icon: "success"
+                });
             }
+
             console.log(`訂單 ${orderId} 狀態已更新為 ${newStatus}`);
         } catch (error) {
             console.log("error", error);
         }
+    }
+
+    // 新增訂單
+    async function createOrder(order) {
+
     }
 
 

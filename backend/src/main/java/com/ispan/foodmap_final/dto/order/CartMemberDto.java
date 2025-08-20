@@ -9,5 +9,10 @@ public class CartMemberDto {
 	
 	private Integer memberId;
 	
+	private String memberName;
+	
+	private String memberPhone;
+	
 	private List<CartStoreDto> storeCarts;
+	
 }

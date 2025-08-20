@@ -13,6 +13,7 @@ import DashboardHome from "@/views/admin/DashboardHome.vue";
 import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
 import Navigationbar from "@/views/Navigationbar.vue";
 import PublicLayout from "@/components/layout/PublicLayout.vue";
+import Checkout from "@/views/member/Checkout.vue";
 
 
 
@@ -57,7 +58,7 @@ const routes = [
             }
             ,
             {
-                path: "/cart/:cartId?",
+                path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart"
             },
@@ -65,6 +66,11 @@ const routes = [
                 path: "/cart/outside",
                 component: CartOutside,
                 name: "CartOutside"
+            },
+            {
+                path: "/cart/checkout/:memberId?/:storeId?",
+                component: Checkout,
+                name: "CartCheckout"
             },
         ]
     },

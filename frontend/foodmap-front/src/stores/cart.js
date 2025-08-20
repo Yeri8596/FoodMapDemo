@@ -1,4 +1,6 @@
+import Order from "@/class/order";
 import axiosapi from "@/plugins/axios";
+import axios from "axios";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
@@ -6,20 +8,20 @@ export const useCartStore = defineStore('cart', () => {
     //data
     const cart = ref({});
     const carts = ref({});
+
+    const pickupDate = ref('');
+    const pickupTime = ref('');
+    const orderNotes = ref('');
     //computed
-    const totalAmount = computed(() => {
+
+    // 計算某會員有幾台購物車
+    const memberCartCount = computed(() => {
         if (!carts.value.storeCarts) {
             return 0;
         }
-        let count = 0;
-        carts.value.storeCarts.forEach(storeCarts => {
-            //確保 storeCart.items 存在且為陣列
-            if (storeCarts.items) {
-                count += storeCarts.items.length;
-            }
-        });
-        return count;
+        return carts.value.storeCarts.length;
     })
+
 
     // fn
 
@@ -37,11 +39,18 @@ export const useCartStore = defineStore('cart', () => {
         }
     }
 
-    async function findCartByCart(cartId) {
+    async function findCartByMemberAndStore(memberId, storeId) {
         try {
-            const response = await axiosapi.get(`/api/cart/${cartId}`)
-            console.log("response.data", response.data);
-            if (response.data && response.data.storeCarts && response.data.storeCarts.length > 0) {
+
+            const response = await axiosapi.get(`/api/cart/member/find`, {
+                params: {
+                    memberId: memberId,
+                    storeId: storeId
+                }
+            })
+
+            if (response.data && response.data.storeCarts) {
+                console.log("response.data", response.data);
                 cart.value = response.data;
             } else {
                 cart.value = { storeCarts: [] };
@@ -51,9 +60,91 @@ export const useCartStore = defineStore('cart', () => {
         }
     }
 
+    async function addCartItem(memberId, productId, quantity) {
+        try {
+            const response = await axiosapi.post("/api/cart/add", {
+                memberId: memberId,
+                productId: productId,
+                quantity: quantity
+            })
+            console.log("購物車商品數量加入成功", response.data);
+            cart.value = response.data;
+        } catch (error) {
+            console.log("error", error);
+        }
+    }
+
+    async function minusCartItem(memberId, productId, quantity) {
+        try {
+            const response = await axiosapi.put("/api/cart/minus", {
+                memberId: memberId,
+                productId: productId,
+                quantity: quantity
+            })
+            console.log("購物車商品數量減少成功", response.data);
+            cart.value = response.data;
+        } catch (error) {
+            console.log("error", error);
+        }
+    }
+
+    async function deleteCart(memberId, productId, storeId) {
+        try {
+            const response = await axiosapi.delete("/api/cart/delete", {
+                data: {
+                    memberId: memberId,
+                    productId: productId,
+                    storeId: storeId,
+                }
+
+            })
+            console.log("購物車商品刪除成功", response.data);
+            cart.value = response.data;
+        } catch (error) {
+            console.log("error", error);
+        }
+    }
+
+    function setPickInfo(date, time) {
+        pickupDate.value = date;
+        pickupTime.value = time;
+
+    };
+
+    function setNotes(notes) {
+        orderNotes.value = notes;
+    }
+
+    async function createOrder() {
+        try {
+            const detail = cart.value?.storeCarts?.[0];
+            if (!detail) {
+                throw new Error('購物車資料不完整');
+            }
+            const rawData = {
+                memberId: cart.value.memberId,
+                storeId: detail.storeId,
+                pickupDate: pickupDate.value,
+                pickupTime: pickupTime.value,
+                orderNotes: orderNotes.value,
+                orderDetails: detail.items
+            };
+            const request = new Order(rawData);
+            const response = await axiosapi.post('/api/orders/create', request);
+            return response.data;
+        } catch (error) {
+            console.error('建立訂單失敗:', error);
+            throw error;
+        }
+    }
+
+
     // return
     return {
-        cart, carts, totalAmount,
-        findCartByMember
+        cart, carts, memberCartCount,
+        findCartByMember, findCartByMemberAndStore,
+        addCartItem, minusCartItem, deleteCart,
+        pickupDate, pickupTime, setPickInfo,
+        orderNotes, setNotes, createOrder
     }
 })

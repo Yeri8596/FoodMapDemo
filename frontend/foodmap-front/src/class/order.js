@@ -1,15 +1,18 @@
 export default class Order {
-    constructor(orderId, memberId, productId, orderTime,
-        orderTotalAmount, orderNotes, status, pickupDate, pickupTime, active) {
-        this.orderId = orderId;
+    constructor(memberId, storeId,
+        orderNotes, pickupDate, pickupTime, orderDetails) {
+
         this.memberId = memberId;
-        this.productId = productId;
-        this.orderTime = orderTime;
-        this.orderTotalAmount = orderTotalAmount;
-        this.orderNotes = orderNotes;
-        this.status = status;
+        this.storeId = storeId;
+        this.orderTime = new Date().toISOString(); //自動生成時間
         this.pickupDate = pickupDate;
         this.pickupTime = pickupTime;
-        // this.active = active
+        this.orderNotes = orderNotes;
+        this.orderDetails = orderDetails.map(item => {
+            productId: item.productId;
+            quantity: item.quantity;
+        });
+
+
     }
 }

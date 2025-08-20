@@ -26,14 +26,27 @@ const searchCart = () => {
         <div v-for="store in carts.storeCarts" :key="store.storeId" :value="store.storeId">
             <div class="card" style="width: 18rem;">
 
-                <img src="" alt="">商店照片
+                <el-row class="demo-avatar demo-basic">
+                    <el-col :span="20">
+
+                        <div class="demo-basic--circle">
+                            <div class="block">
+                                <el-avatar :size="50" :src="circleUrl" />
+                            </div>
+                            <!-- <div v-for="size in sizeList" :key="size" class="block">
+                                <el-avatar :size="size" :src="circleUrl" />
+                            </div> -->
+                        </div>
+                    </el-col>
+                </el-row>
                 <div class="card-body">
                     <h3 class="card text-center">{{ store.storeName }}</h3>
                     <p class="text-center">總金額：$ {{ store.totalAmount }} 元</p>
-                    <p class="text-center">共 {{ cartStore.totalAmount }} 項商品</p>
+                    <p class="text-center">共 {{ store.cartQty }}項商品</p>
                     <div class="button-container">
                         <RouterLink class="btn btn-primary"
-                            :to="{ name: 'Cart', params: { cartId: store.items.cartId } }">查看購物車</RouterLink>
+                            :to="{ name: 'Cart', params: { memberId: memberId, storeId: store.storeId } }">查看購物車
+                        </RouterLink>
                         <button class="btn btn-secondary">刪除</button>
                     </div>
                 </div>
@@ -54,5 +67,15 @@ const searchCart = () => {
     /* 可選：在卡片之間增加間距 */
     flex-wrap: wrap;
     /* 可選：當空間不足時，允許卡片換行 */
+}
+
+.demo-basic {
+    text-align: center;
+}
+
+.demo-basic .demo-basic--circle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 </style>

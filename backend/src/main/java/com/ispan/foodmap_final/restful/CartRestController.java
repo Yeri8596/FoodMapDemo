@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.dto.order.CartMemberDto;
@@ -37,8 +38,8 @@ public class CartRestController {
 	@GetMapping("/members/{memberId}")
 	public ResponseEntity<CartMemberDto> findCartByMemberId(@PathVariable Integer memberId) {
 
-//		List<Carts> carts = cartService.showLoginUserCart(memberId);
-		CartMemberDto memberCartDto = cartService.convertToCartDto(memberId);
+		List<Carts> carts = cartService.showLoginUserCart(memberId);
+		CartMemberDto memberCartDto = cartService.convertToCartDto(memberId, carts);
 
 		if (memberCartDto != null && memberCartDto.getStoreCarts() != null
 				&& !memberCartDto.getStoreCarts().isEmpty()) {
@@ -50,11 +51,15 @@ public class CartRestController {
 	}
 
 	// 查詢特定的購物車資料
-	@GetMapping("/{cartId}")
-	public ResponseEntity<CartMemberDto> findCartByCartId(@PathVariable Integer cartId) {
+	@GetMapping("/member/find")
+	public ResponseEntity<CartMemberDto> findCartByMemberAndStore(
+			@RequestParam("memberId") Integer memberId,
+			@RequestParam("storeId") Integer storeId
+			) {
 
-		Carts cart = cartService.findCartByCartId(cartId);
-		CartMemberDto memberCartDto = cartService.convertToCartDto(cart.getMembers().getMemberId());
+		List<Carts> carts = cartService.findCartByMemberAndStore(memberId, storeId);
+		
+		CartMemberDto memberCartDto = cartService.convertToCartDto(memberId, carts);
 		
 		if (memberCartDto != null) {
 			return ResponseEntity.ok(memberCartDto);
@@ -75,10 +80,11 @@ public class CartRestController {
 			return ResponseEntity.badRequest().build();
 		}
 
-		cartService.addToCart(cartDto.getMemberId(), cartDto.getProductId(), cartDto.getQuantity());
-
-		CartMemberDto updateCart = cartService.convertToCartDto(cartDto.getMemberId());
-		return ResponseEntity.ok(updateCart);
+		Carts updateCart = cartService.addToCart(cartDto.getMemberId(), cartDto.getProductId(), cartDto.getQuantity());
+		List<Carts> carts = cartService.findCartByMemberAndStore(cartDto.getMemberId(), updateCart.getStores().getId());
+		CartMemberDto memberCartDto = cartService.convertToCartDto(cartDto.getMemberId(), carts);
+		// 有bug待解決
+		return ResponseEntity.ok(memberCartDto);
 
 	}
 
@@ -90,19 +96,22 @@ public class CartRestController {
 			return ResponseEntity.badRequest().build();
 		}
 
-		cartService.minusCartQty(cartDto.getMemberId(), cartDto.getProductId());
-		CartMemberDto updateCart = cartService.convertToCartDto(cartDto.getMemberId());
+		Carts updateCart = cartService.minusCartQty(cartDto.getMemberId(), cartDto.getProductId());
+		
+		List<Carts> carts = cartService.findCartByMemberAndStore(cartDto.getMemberId(), updateCart.getStores().getId());
+		CartMemberDto memberCartDto = cartService.convertToCartDto(cartDto.getMemberId(), carts);
 
-		return ResponseEntity.ok(updateCart);
+		return ResponseEntity.ok(memberCartDto);
 	}
 
 	// 刪除購物車的單一品項
-	@DeleteMapping("/products")
+	@DeleteMapping("/delete")
 	public ResponseEntity<CartMemberDto> deleteCartItemByProduct(@RequestBody CartRequestDto cartDto) {
 		try {
 			// 成功刪除，回傳 204 No Content
 			cartService.removeCartItem(cartDto.getMemberId(), cartDto.getProductId());
-			CartMemberDto updateCart = cartService.convertToCartDto(cartDto.getMemberId());
+			List<Carts> carts = cartService.findCartByMemberAndStore(cartDto.getMemberId(), cartDto.getStoreId());
+			CartMemberDto updateCart = cartService.convertToCartDto(cartDto.getMemberId(), carts);
 			return ResponseEntity.ok(updateCart);
 		} catch (Exception e) {
 			// 找不到品項，回傳 404 Not Found

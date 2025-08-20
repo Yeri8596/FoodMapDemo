@@ -81,7 +81,7 @@ public class OrdersRestController {
 //	}
 
 	// 新增訂單
-	@PostMapping("/")
+	@PostMapping("/create")
 	public ResponseEntity<Integer> createOrderWithOrderDetail(@RequestBody OrderRequestDto orderDto) {
 
 		return ResponseEntity.ok(orderService.createOrder(orderDto));

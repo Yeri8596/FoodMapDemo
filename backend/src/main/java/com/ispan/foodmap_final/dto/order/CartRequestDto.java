@@ -10,6 +10,8 @@ public class CartRequestDto {
 	
     private Integer productId;
     
+    private Integer storeId;
+    
     private Integer quantity;
 	
 }
