@@ -15,10 +15,11 @@ const searchOrders = () => {
 </script>
 <template>
     <h2>會員訂單列表</h2>
-
-    請輸入會員ID: <input type="number" v-model="memberId">
-    <button @click="searchOrders">查詢</button>
-
+    <div>
+        <span>請輸入會員ID：</span>
+        <input type="number" v-model="memberId">
+        <button @click="searchOrders" class="btn btn-primary">查詢</button>
+    </div>
     <div>
         <table class="table table-hover">
             <thead>

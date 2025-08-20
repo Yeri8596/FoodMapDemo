@@ -13,7 +13,13 @@ public class CartStoreDto {
 	
 	private byte[] storePhoto;
 	
+	private String storeAddress;
+	
+	private String phone;
+	
 	private Integer totalAmount;
 	
-	private List<CartItemDto> items;
+	private Integer cartQty;
+
+	List<CartItemDto> items;
 }

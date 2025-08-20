@@ -11,15 +11,21 @@ import Products from "@/views/products/Products.vue";
 import Stores from "@/views/store/Stores.vue";
 import DashboardHome from "@/views/admin/DashboardHome.vue";
 import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
+import Navigationbar from "@/views/Navigationbar.vue";
+import PublicLayout from "@/components/layout/PublicLayout.vue";
+import Checkout from "@/views/member/Checkout.vue";
 
+
+
+//前台路由
 
 const routes = [
-    {//前台路由
-        import { createRouter, createWebHistory } from "vue-router";
-
-
-
-        const routes = [
+    // 前台會員使用PublicLayout
+    {
+        path: '/',
+        name: 'Main',
+        component: PublicLayout,
+        children: [
             {
                 path: "/",
                 component: Home,
@@ -45,31 +51,6 @@ const routes = [
                 component: AdminOrders,
                 name: "AdminOrders"
             },
-
-
-            {//後台路由
-
-                path: '/admin',
-                component: DashboardLayout,
-                children: [ // 巢狀路由，這些元件會被渲染到 DashboardLayout 的 <RouterView /> 中
-                    {
-                        path: '', // 對應 /admin，顯示後台首頁
-                        name: 'DashboardHome',
-                        component: DashboardHome,
-                    },
-                    {
-                        path: "stores",
-                        component: Stores,
-                        name: "Stores"
-                    },
-                    {
-                        path: "products",
-                        component: Products,
-                        name: "Products"
-                    },
-                ]
-            },
-
             {
                 path: "/orderdetail/:id",
                 component: OrderDetail,
@@ -77,7 +58,7 @@ const routes = [
             }
             ,
             {
-                path: "/cart/:cartId?",
+                path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart"
             },
@@ -85,12 +66,45 @@ const routes = [
                 path: "/cart/outside",
                 component: CartOutside,
                 name: "CartOutside"
-            }
+            },
+            {
+                path: "/cart/checkout/:memberId?/:storeId?",
+                component: Checkout,
+                name: "CartCheckout"
+            },
         ]
+    },
 
+
+    //後台路由
+    {
+
+        path: '/admin',
+        component: DashboardLayout,
+        children: [ // 巢狀路由，這些元件會被渲染到 DashboardLayout 的 <RouterView /> 中
+            {
+                path: '', // 對應 /admin，顯示後台首頁
+                name: 'DashboardHome',
+                component: DashboardHome,
+            },
+            {
+                path: "stores",
+                component: Stores,
+                name: "Stores"
+            },
+            {
+                path: "products",
+                component: Products,
+                name: "Products"
+            },
+        ]
+    },
+
+
+]
 const route = createRouter({
-            history: createWebHistory(),
-            routes
-        });
+    history: createWebHistory(),
+    routes
+});
 
-        export default route;
+export default route;

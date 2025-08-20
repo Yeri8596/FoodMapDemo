@@ -34,10 +34,26 @@ public class CartService {
 
 	@Autowired
 	private ProductsRespository productRepo;
+	
+	
 
 	// 查詢該會員的購物車
 	public List<Carts> showLoginUserCart(Integer memberId) {
 		return cartRepo.findByMemberId(memberId);
+	};
+	
+	public List<Carts> findCartByMemberAndStore(Integer memberId, Integer storeId) {
+		return cartRepo.findByMemberAndStore(memberId, storeId);
+	};
+	
+	public List<Carts> findCartByMemberAndProduct(Integer memberId, Integer productId) {
+		List<Carts> cartList = cartRepo.findByMembersAndProducts(memberId, productId);
+		if (!cartList.isEmpty()) {
+			return cartList;
+		}else {
+			return null;
+		}
+		
 	};
 
 	public Carts findCartByCartId(Integer cartId) {
@@ -47,9 +63,10 @@ public class CartService {
 	// 將商品新增至購物車
 	@Transactional
 	public Carts addToCart(Integer memberId, Integer productId, Integer quantity) {
-		Optional<Carts> cartOptional = cartRepo.findByMembersAndProducts(memberId, productId);
-		if (cartOptional.isPresent()) {
-			Carts carts = cartOptional.get();
+		List<Carts> cartList = cartRepo.findByMembersAndProducts(memberId, productId);
+		
+		if (!cartList.isEmpty()) {
+			Carts carts = cartList.get(0);
 			carts.setQuantity(carts.getQuantity() + quantity);
 			return carts;
 		} else {
@@ -63,6 +80,7 @@ public class CartService {
 			newCart.setProducts(products);
 			newCart.setPrice(products.getPrice());
 			newCart.setQuantity(quantity);
+			
 			return cartRepo.save(newCart);
 		}
 	}
@@ -70,10 +88,10 @@ public class CartService {
 	// 減少購物車的商品數量
 	@Transactional
 	public Carts minusCartQty(Integer memberId, Integer productId) {
-		Optional<Carts> cartOptional = cartRepo.findByMembersAndProducts(memberId, productId);
+		List<Carts> cartList = cartRepo.findByMembersAndProducts(memberId, productId);
 
-		if (cartOptional.isPresent()) {
-			Carts carts = cartOptional.get();
+		if (!cartList.isEmpty()) {
+			Carts carts = cartList.get(0);
 			if (carts.getQuantity() == 1) {
 				cartRepo.delete(carts);
 			} else {
@@ -86,9 +104,9 @@ public class CartService {
 
 	// 移除購物車的單一品項
 	public void removeCartItem(Integer memberId, Integer productId) {
-		Optional<Carts> cartOptional = cartRepo.findByMembersAndProducts(memberId, productId);
-		if (cartOptional.isPresent()) {
-			Carts carts = cartOptional.get();
+		List<Carts> cartList = cartRepo.findByMembersAndProducts(memberId, productId);
+		if (!cartList.isEmpty()) {
+			Carts carts = cartList.get(0);
 			cartRepo.delete(carts);
 		}
 
@@ -127,18 +145,28 @@ public class CartService {
 
 	}
 
-	public CartMemberDto convertToCartDto(Integer memberId) {
+	public CartMemberDto convertToCartDto(Integer memberId, List<Carts> carts) {
 
-		List<Carts> carts = cartRepo.findByMemberId(memberId);
-
-		if (carts == null || carts.isEmpty()) {
-			return null;
-		}
+//		List<Carts> carts = cartRepo.findByMemberId(memberId);
+//
+//		if (carts == null || carts.isEmpty()) {
+//			return null;
+//		}
 
 		// 2. 將購物車資料根據商店分組
 		CartMemberDto cartMemberDto = new CartMemberDto();
 		cartMemberDto.setMemberId(memberId);
-
+		
+		Members member = new Members();
+		Optional<Members> opMember = memberRepo.findById(memberId);
+		if(opMember.isPresent()) {
+			member = opMember.get();
+			
+		}
+		//等待member資料創立
+		cartMemberDto.setMemberName("派大星");
+		cartMemberDto.setMemberPhone("09123456789");
+		
 		// 新增空的store
 		List<CartStoreDto> cartStores = new ArrayList<>();
 
@@ -170,6 +198,7 @@ public class CartService {
 			// 處理item的細部資料
 			List<CartItemDto> itemDtos = new ArrayList<>();
 			int totalAmount = 0;
+			int totalQty=0;
 
 			// 將entity的屬性轉到cartItemDto
 			for (Carts item : itemInStore) {
@@ -189,6 +218,8 @@ public class CartService {
 
 				// item 存入CartItemDto
 				itemDtos.add(itemDto);
+				
+				totalQty +=item.getQuantity();
 
 			}
 			
@@ -197,9 +228,12 @@ public class CartService {
 			storeCartDto.setStoreId(store.getId());
 			storeCartDto.setStoreName(store.getName());
 			storeCartDto.setStorePhoto(store.getPhoto());
+			storeCartDto.setStoreAddress(store.getAddress());
+			storeCartDto.setPhone(store.getPhone());
 			// 將商品列表裝入cartStoreDto
 			storeCartDto.setItems(itemDtos);
 			storeCartDto.setTotalAmount(totalAmount);
+			storeCartDto.setCartQty(totalQty);
 
 			// 將整理好的store資料裝進StoreDto
 			cartStores.add(storeCartDto);
@@ -207,5 +241,13 @@ public class CartService {
 		// 將整理好的store資料裝進Memberto
 		cartMemberDto.setStoreCarts(cartStores);
 		return cartMemberDto;
+	}
+	
+	// 方法重載
+	public CartMemberDto convertToCartDto(Integer memberId, Carts cart) {
+		List<Carts> carts = new ArrayList<>();
+		carts.add(cart);
+		
+		return convertToCartDto(memberId, carts);
 	}
 }
