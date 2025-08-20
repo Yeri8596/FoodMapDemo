@@ -40,14 +40,28 @@ public class MembersController {
 	/**
 	 * 修改會員密碼
 	 */
-	@PutMapping
+	@PutMapping("/password")
 	public ResponseEntity<String> updatePassword(@RequestBody MemberUpdateRequestDto request) {
-		boolean password = membersService.updatePassword(request);
+		boolean updated = membersService.updatePassword(request);
 
-		if (password) {
+		if (updated) {
 			return ResponseEntity.ok("密碼更新成功");
 		} else {
 			return ResponseEntity.badRequest().body("密碼更新失敗，會員不存在");
+		}
+	}
+
+	/**
+	 * 修改會員個人資料（姓名、電話、地址、大頭貼等）
+	 */
+	@PutMapping("/info")
+	public ResponseEntity<String> updateMemberInfo(@RequestBody MemberUpdateRequestDto request) {
+		boolean updated = membersService.updateMemberInfo(request);
+
+		if (updated) {
+			return ResponseEntity.ok("會員資料更新成功");
+		} else {
+			return ResponseEntity.badRequest().body("會員資料更新失敗，會員不存在");
 		}
 	}
 

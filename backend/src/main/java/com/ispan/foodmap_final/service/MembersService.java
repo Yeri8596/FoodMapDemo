@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.service;
 
+import java.util.Base64;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,16 @@ public class MembersService {
 			response.setMemberId(member.getMemberId());
 			response.setEmail(user.getEmail());
 			response.setUserType(user.getUserType());
+			response.setName(member.getName());
+			response.setPhone(member.getPhone());
+			response.setBirthday(member.getBirthday());
+			response.setGender(member.getGender());
+			response.setAddress(member.getAddress());
+
+			// byte[] → Base64 String
+			if (member.getProfilePicture() != null) {
+				response.setProfilePicture(Base64.getEncoder().encodeToString(member.getProfilePicture()));
+			}
 
 			return Optional.of(response);
 		}
@@ -62,4 +73,31 @@ public class MembersService {
 		return false;
 	}
 
+	/**
+	 * 修改會員其他資料（電話、地址、大頭貼…）
+	 */
+	public boolean updateMemberInfo(MemberUpdateRequestDto request) {
+		Optional<Members> op = memberRepo.findById(request.getMemberId());
+
+		if (op.isPresent()) {
+			Members member = op.get();
+
+			// 根據需求更新
+			member.setName(request.getName());
+			member.setPhone(request.getPhone());
+			member.setBirthday(request.getBirthday());
+			member.setGender(request.getGender());
+			member.setAddress(request.getAddress());
+
+			// Base64 String → byte[]
+			if (request.getProfilePicture() != null) {
+				byte[] pictureBytes = Base64.getDecoder().decode(request.getProfilePicture());
+				member.setProfilePicture(pictureBytes);
+			}
+
+			memberRepo.save(member);
+			return true;
+		}
+		return false;
+	}
 }

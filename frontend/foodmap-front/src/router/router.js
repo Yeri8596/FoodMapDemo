@@ -13,6 +13,8 @@ import DashboardHome from "@/views/admin/DashboardHome.vue";
 import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
 import Navigationbar from "@/views/Navigationbar.vue";
 import PublicLayout from "@/components/layout/PublicLayout.vue";
+import MemberProfile from "@/views/member/MemberProfile.vue";
+import MemberFavorites from "@/views/member/MemberFavorites.vue";
 
 
 
@@ -35,6 +37,31 @@ const routes = [
                 component: Footer,
                 name: "Footer"
             },
+            {
+                path: '/member/profile',
+                component: MemberProfile,
+                name: 'MemberProfile'
+            },
+            {
+                path: '/member/favorites',
+                component: MemberFavorites,
+                name: 'Favorites'
+            },
+            // {
+            //     path: '/member/reviews',
+            //     component: () => import('@/views/member/MyReviews.vue'),
+            //     name: 'MyReviews'
+            // },
+            // {
+            //     path: '/member/reserve',
+            //     component: () => import('@/views/member/ReservationForm.vue'),
+            //     name: 'ReservationForm'
+            // },
+            // {
+            //     path: '/member/reservations',
+            //     component: () => import('@/views/member/MyReservations.vue'),
+            //     name: 'MyReservations'
+            // },
             {
                 path: "/member/orders",
                 component: MyOrders,

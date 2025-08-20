@@ -24,6 +24,8 @@ import lombok.Setter;
  * @param favoriteId 收藏主鍵（未收藏時可為 null）
  * @param memberId   會員 ID
  * @param storeId    店家 ID
+ * @param storeName  店家名稱
+ * @param storeImage 店家圖片
  * @param createdAt  收藏建立時間（以指定格式輸出）
  */
 @Getter
@@ -45,6 +47,10 @@ public class FavoriteResponseDto {
 	private Integer memberId;
 
 	private Integer storeId;
+
+	private String storeName;
+
+	private byte[] storeImage;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Taipei")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")

@@ -12,8 +12,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.ispan.foodmap_final.jwt.JwtInterCeptor;
 
-
-
 @Configuration
 @EnableTransactionManagement
 public class SpringConfig implements WebMvcConfigurer {
@@ -21,24 +19,26 @@ public class SpringConfig implements WebMvcConfigurer {
 	@Autowired
 	private JwtInterCeptor jwtInterCeptor;
 
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/ajax/secure/login");
-        registry.addMapping("/ajax/pages/products/**") //改免登入可看範圍
-                .allowedMethods("GET", "POST", "PUT", "DELETE");
-    }
+	@Override
+	public void addCorsMappings(CorsRegistry registry) {
+		registry.addMapping("/api/**") // 你的後端 API 前綴
+				.allowedOrigins("http://localhost:5173") // 前端開發位址
+				.allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS").allowedHeaders("*")
+				.allowCredentials(true);
 
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(jwtInterCeptor)
-                .addPathPatterns("ajax/pages/products/**"); 
-    }
+		registry.addMapping("/ajax/secure/login");
+		registry.addMapping("/ajax/pages/products/**") // 改免登入可看範圍
+				.allowedMethods("GET", "POST", "PUT", "DELETE");
+	}
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-    
-    
+	@Override
+	public void addInterceptors(InterceptorRegistry registry) {
+		registry.addInterceptor(jwtInterCeptor).addPathPatterns("ajax/pages/products/**");
+	}
+
+	@Bean
+	public PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
 }
-

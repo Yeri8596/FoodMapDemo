@@ -136,15 +136,18 @@ public class FavoriteController {
 		List<FavoriteResponseDto> result = new ArrayList<>();
 
 		for (Favorites favorite : list) {
-			FavoriteResponseDto dto = new FavoriteResponseDto();
-			dto.setSuccess(true);
-			dto.setMessage("OK");
-			dto.setFavorited(true);
-			dto.setFavoriteId(favorite.getFavoriteId());
-			dto.setMemberId(favorite.getMembers().getMemberId());
-			dto.setStoreId(favorite.getStores().getId());
-			dto.setCreatedAt(favorite.getCreatedAt());
-			result.add(dto);
+			FavoriteResponseDto resonse = new FavoriteResponseDto();
+
+			resonse.setSuccess(true);
+			resonse.setMessage("OK");
+			resonse.setFavorited(true);
+			resonse.setFavoriteId(favorite.getFavoriteId());
+			resonse.setMemberId(favorite.getMembers().getMemberId());
+			resonse.setStoreId(favorite.getStores().getId());
+			resonse.setStoreName(favorite.getStores().getName());
+			resonse.setStoreImage(favorite.getStores().getPhoto());
+			resonse.setCreatedAt(favorite.getCreatedAt());
+			result.add(resonse);
 		}
 		return result;
 	}
