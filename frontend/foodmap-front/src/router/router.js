@@ -16,12 +16,10 @@ import PublicLayout from "@/components/layout/PublicLayout.vue";
 import Checkout from "@/views/member/Checkout.vue";
 import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
-
 import UserLogin from "@/views/user/UserLogin.vue";
 
 
 //前台路由
-
 const routes = [
     // 前台會員使用PublicLayout
     {
@@ -30,9 +28,19 @@ const routes = [
         component: PublicLayout,
         children: [
             {
+                path: '/',
+                name: 'Home',
+                component: Home
+            },
+            {
                 path: '', // 對應 /admin，顯示後台首頁
                 name: 'DashboardHome',
                 component: DashboardHome,
+            },
+            {
+                path: "/Footer",
+                component: Footer,
+                name: "Footer"
             },
             {
                 path: "stores",
@@ -83,8 +91,7 @@ const routes = [
                 path: "/orderdetail/:id",
                 component: OrderDetail,
                 name: "OrderDetail"
-            }
-            ,
+            },
             {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,

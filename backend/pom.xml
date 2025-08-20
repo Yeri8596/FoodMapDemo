@@ -99,6 +99,7 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
 		</dependency>
+		<dependency>
 		    <groupId>org.apache.tika</groupId>
 		    <artifactId>tika-core</artifactId>
 		    <version>2.9.2</version> <!-- 根據檔案內容自動判斷檔案類型 -->

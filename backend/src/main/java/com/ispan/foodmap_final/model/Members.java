@@ -33,18 +33,15 @@ public class Members {
 	@JoinColumn(name = "users_id")
 	@OneToOne(fetch = FetchType.LAZY)
 	private User users;
-	
-	@Column(name = "member_phone")
-	private Integer phone;
-	
-	@Column(name = "member_address")
+
+	@Column(name = "member_phone", length = 20)
+	private String phone;
+
+	@Column(name = "member_address", length = 255)
 	private String address;
 
 	@Column(name = "member_name", nullable = false, length = 50)
 	private String name;
-
-	@Column(name = "member_phone", length = 20)
-	private String phone;
 
 	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Taipei")
 	@Column(name = "member_birthday")
@@ -52,9 +49,6 @@ public class Members {
 
 	@Column(name = "member_gender", length = 10)
 	private String gender;
-
-	@Column(name = "member_address", length = 255)
-	private String address;
 
 	// 圖片存在 DB → 用 byte[]
 	@Lob

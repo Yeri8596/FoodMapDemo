@@ -7,14 +7,14 @@ const axiosapi = axios.create({
 });
 
 // 每次請求帶上 token（支援記住我 or 只本次）
-api.interceptors.request.use((cfg) => {
+axiosapi.interceptors.request.use((cfg) => {
     const t = localStorage.getItem('token') || sessionStorage.getItem('token');
     if (t) cfg.headers.Authorization = `Bearer ${t}`;
     return cfg;
 });
 
 // 401 統一處理
-api.interceptors.response.use(
+axiosapi.interceptors.response.use(
     (resp) => resp,
     (err) => {
         if (err?.response?.status === 401) {
