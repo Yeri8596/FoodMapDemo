@@ -54,9 +54,12 @@
 
 
     </div>
-        <StoresCategory :categories="categories"v-model="selectedCategory"/>
 
-        <div class="col-md-6">
+    <div class="row g-3 mb-4 align-items-end">
+        <div class="col-md-4">
+            <StoresCategory :categories="categories"v-model="selectedCategory"/>
+        </div>
+        <div class="col-md-8">
             <form @submit.prevent="getStores" class="d-flex">
                 <input 
                     type="text" 
@@ -71,11 +74,12 @@
                 </button>
             </form>
         </div>
+    </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover table-striped align-middle">
-                    <thead class="table-light">
-                        <tr>
+    <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
                         <th scope="col">#</th>
                         <th scope="col">店家名稱</th>
                         <th scope="col">店家介紹</th>
@@ -85,8 +89,8 @@
                         <th scope="col">閉店時間</th>
                         <th scope="col">公休日</th>
                         <th scope="col" class="text-center">操作</th>
-                        </tr>
-                    </thead>
+                    </tr>
+                </thead>
                 <tbody>
                     <tr v-if="isLoading">
                         <td colspan="12" class="text-center p-4">

@@ -42,30 +42,15 @@ public class ProductsRestController {
 	@GetMapping 
 	@Operation(summary = "顯示所有菜單&關鍵字查詢" ,description = "顯示所有菜單&關鍵字查詢")
 	@ApiResponse(responseCode = "200", description = "顯示所有菜單&關鍵字查詢成功")
-	public List<ProductsDto> getProducts(@RequestParam(required = false) String keyword) {
-		List<ProductsDto> products;
-		if(keyword != null) {
-			products = productsService.searchProductsByKeyword(keyword);
-			System.out.println(keyword);
-		}else {
-			products = productsService.findAllProducts();
-			System.out.println("成功");
-		}
-		
-		return products;
+	public List<ProductsDto> getProducts(@RequestParam(required = false) Integer storeId,
+										@RequestParam(required = false) String keyword,
+										@RequestParam(required = false) Integer categoryId
+			) {
+		return productsService.findProductsByStoreId(storeId,categoryId, keyword);
+
 	}
 	
 
-	@GetMapping("/GET/products/byStore/{storeId}") 
-	@Operation(summary = "根據店家ID查詢菜單" ,description = "根據店家ID查詢菜單")
-	@ApiResponse(responseCode = "200", description = "根據店家ID查詢菜單成功")
-	public ResponseEntity<List<ProductsDto>> findByStoreId(@PathVariable Integer storeId) {
-		
-				System.out.println(storeId);
-				List<ProductsDto> products= productsService.findByStoreId(storeId);
-				return ResponseEntity.ok(products);
-				
-			}
 	
 	@GetMapping("/GET/products/{id}") 
 	@Operation(summary = "根據商品ID查找商品" ,description = "根據商品ID查找商品")
