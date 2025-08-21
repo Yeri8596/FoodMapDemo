@@ -1,11 +1,14 @@
 <script setup>
 import { useOrderStore } from "@/stores/order";
+import { storeToRefs } from "pinia";
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 const orderStore = useOrderStore();
 const route = useRoute();
 const orderId = Number(route.params.id);
+const { adminNotes } = storeToRefs(orderStore);
+const currentStatus = ref('');
 
 const detail = computed(() => {
     return orderStore.order;
@@ -13,12 +16,10 @@ const detail = computed(() => {
 
 onMounted(async () => {
     // 檢查store是否有資料，避免重複請求
-
     await orderStore.findOrderByOrderId(orderId);
-
-
-
 });
+
+
 
 </script>
 <template>
@@ -69,13 +70,14 @@ onMounted(async () => {
         </table>
         <hr>
         <div>
-            <form action="/submit-form" method="post">
-                <h5>管理員備註：</h5>
-                <textarea id="comments" name="user_comments" rows="5" cols="40" placeholder="在這裡寫下處理進度..."
-                    maxlength="200"></textarea>
-                <br>
-                <button type="submit" class="btn btn-primary">送出</button>
-            </form>
+
+            <h5>管理員備註：</h5>
+            <textarea id="comments" name="user_comments" rows="5" cols="40" placeholder="在這裡寫下處理進度..." maxlength="200"
+                v-model="adminNotes"></textarea>
+            <br>
+            <button type="submit" class="btn btn-primary"
+                @click="orderStore.updateOrderStatus(orderId, detail.status, adminNotes)">送出</button>
+
         </div>
     </div>
     <div v-else>

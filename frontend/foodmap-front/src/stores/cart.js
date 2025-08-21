@@ -12,6 +12,7 @@ export const useCartStore = defineStore('cart', () => {
     const pickupDate = ref('');
     const pickupTime = ref('');
     const orderNotes = ref('');
+    const orderId = ref('');
     //computed
 
     // 計算某會員有幾台購物車
@@ -121,6 +122,7 @@ export const useCartStore = defineStore('cart', () => {
             if (!detail) {
                 throw new Error('購物車資料不完整');
             }
+
             const rawData = {
                 memberId: cart.value.memberId,
                 storeId: detail.storeId,
@@ -131,7 +133,9 @@ export const useCartStore = defineStore('cart', () => {
             };
             const request = new Order(rawData);
             const response = await axiosapi.post('/api/orders/create', request);
-            return response.data;
+            console.log("訂單建立成功", response.data);
+
+            orderId.value = response.data;
         } catch (error) {
             console.error('建立訂單失敗:', error);
             throw error;
@@ -145,6 +149,6 @@ export const useCartStore = defineStore('cart', () => {
         findCartByMember, findCartByMemberAndStore,
         addCartItem, minusCartItem, deleteCart,
         pickupDate, pickupTime, setPickInfo,
-        orderNotes, setNotes, createOrder
+        orderNotes, setNotes, createOrder, orderId
     }
 })

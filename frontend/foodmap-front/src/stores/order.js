@@ -12,7 +12,7 @@ export const useOrderStore = defineStore('order', () => {
     const details = ref([]);
     const loading = ref(false);
     const error = ref(null);
-
+    const adminNotes = ref('');
 
     //computed
 
@@ -153,48 +153,133 @@ export const useOrderStore = defineStore('order', () => {
         }
     };
 
-
-    // 更新後台訂單狀況
-    async function updateOrderStatus(orderId, newStatus) {
+    // 根據訂單狀態找訂單
+    async function findOrderByStatus(status) {
         try {
-            const response = await axiosapi.put(`/api/orders/${orderId}/status`, newStatus, {
-                headers: {
-                    'Content-Type': 'application/json'
-                }
+            Swal.fire({
+                text: "Loading...",
+                allowOutsideClick: false,
+                showConfirmButton: false,
             });
 
-            const orderToUpdate = this.orders.find(order => order.orderId === orderId)
-            if (orderToUpdate) {
-                orderToUpdate.status = newStatus;
-                await Swal.fire({
-                    text: "資料更新成功",
-                    icon: "success"
-                });
+            const response = await axiosapi.get(`/api/orders/status/${status}`);
+            console.log("response.data", response.data);
+            if (response.data) {
+                orders.value = response.data;
+            } else {
+                orders.value = [];
             }
-
-            console.log(`訂單 ${orderId} 狀態已更新為 ${newStatus}`);
+            Swal.close();
         } catch (error) {
             console.log("error", error);
         }
     }
 
-    // 新增訂單
-    async function createOrder(order) {
+    // 模糊查詢(orderId、storeNameLike)
+    async function findOrderByOrderIdOrStoreName(searchText) {
+        try {
+            Swal.fire({
+                text: "Loading...",
+                allowOutsideClick: false,
+                showConfirmButton: false,
+            });
+
+            let params = {};
+            if (!isNaN(parseInt(searchText)) && isFinite(searchText)) {
+                //如果是數字，只傳給orderId
+                params = {
+                    orderId: parseInt(searchText)
+                };
+            } else {
+                //如果是字串
+                params = {
+                    storeNameLike: searchText,
+                    productNameLike: searchText
+                };
+            }
+
+
+            const response = await axiosapi.get(`/api/orders/search`, { params });
+            console.log("response", response.data);
+            if (response.data) {
+                orders.value = response.data;
+            } else {
+                orders.value = [];
+            }
+            Swal.close();
+        } catch (error) {
+            console.log("查詢失敗", error);
+            orders.value = [];
+            Swal.close();
+        }
+    }
+
+    // 根據特定訂單時間找訂單
+    async function findOrderByDate(startDate, endDate) {
+        try {
+            const response = await axiosapi.get('/api/orders/search/date', {
+                params: {
+                    startDate: startDate,
+                    endDate: endDate
+                }
+            })
+            orders.value = response.data
+        } catch (error) {
+            console.log("error", error);
+        }
+    }
+
+    // 更新後台訂單狀況
+    async function updateOrderStatus(orderId, newStatus, adminNotes) {
+        try {
+            const request = {
+                status: newStatus,
+                adminNotes: adminNotes,
+            };
+
+            const response = await axiosapi.put(`/api/orders/${orderId}/status`, request, {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (order.value && order.value.orderId === orderId) {
+                order.value.status = newStatus;
+                order.value.adminNotes = adminNotes;
+            }
+
+
+            await Swal.fire({
+                text: "資料更新成功",
+                icon: "success"
+            });
+
+            console.log(`訂單 ${orderId} 狀態已更新為 ${newStatus}`);
+        } catch (error) {
+            console.log("error", error);
+        }
 
     }
+
+
+
 
 
 
     //return
     return {
         orders, order, loading,
-        error, details,
+        error, details, adminNotes,
         findAllOrders,
         findOrderByOrderId,
         findMemberOrders,
         findStoreOrders,
-        updateOrderStatus
-        // findDetailByOrderId
+        updateOrderStatus,
+        findOrderByStatus,
+        findOrderByOrderIdOrStoreName,
+        findOrderByDate
+        // setAdminNotes
+
     }
 });
 

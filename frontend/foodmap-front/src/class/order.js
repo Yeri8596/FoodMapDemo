@@ -1,6 +1,6 @@
 export default class Order {
-    constructor(memberId, storeId,
-        orderNotes, pickupDate, pickupTime, orderDetails) {
+    constructor({ memberId, storeId,
+        orderNotes, pickupDate, pickupTime, orderDetails }) {
 
         this.memberId = memberId;
         this.storeId = storeId;
@@ -8,10 +8,10 @@ export default class Order {
         this.pickupDate = pickupDate;
         this.pickupTime = pickupTime;
         this.orderNotes = orderNotes;
-        this.orderDetails = orderDetails.map(item => {
-            productId: item.productId;
-            quantity: item.quantity;
-        });
+        this.orderDetails = orderDetails.map(item => ({
+            productId: item.productId,
+            quantity: item.quantity
+        }));
 
 
     }

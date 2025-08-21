@@ -3,10 +3,12 @@
 import Picktime from "@/components/cart/picktime.vue";
 import { useCartStore } from "@/stores/cart";
 import { storeToRefs } from "pinia";
+import Swal from "sweetalert2";
 import { computed, onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
-const route = useRoute();
+const route = useRoute(); //負責讀取當前路由的資訊(網址)，查詢機
+const router = useRouter(); //負責控制路由的行為，導航機
 const memberId = Number(route.params.memberId);
 const storeId = Number(route.params.storeId);
 const cartStore = useCartStore();
@@ -34,7 +36,25 @@ const totalQty = computed(() => {
 onMounted(async () => {
     await cartStore.findCartByMemberAndStore(memberId, storeId);
 
-})
+});
+
+function checkTime() {
+    if (cartStore.pickupDate === null || cartStore.pickupTime === '' || cartStore.pickupTime === null) {
+        Swal.fire({
+            title: "請輸入取貨日期及時間",
+            icon: "warning"
+        });
+        return; //驗證失敗不跳轉
+
+    }
+    //驗證成功，手動進行頁面跳轉
+    router.push({
+        name: 'CartCheckout',
+        params: { memberId: memberId, storeId: detail.value.storeId }
+    });
+}
+
+
 
 
 </script>
@@ -42,12 +62,10 @@ onMounted(async () => {
 <template>
 
     <div class="center-wrapper">
-
-        <h2><el-icon>
-                <ShoppingCart />
-            </el-icon>一般商品購物車
+        <h2>
+            <span class="mynaui--cart"></span>
+            一般商品購物車
         </h2>
-
 
         <br>
         <div v-if="detail">
@@ -59,13 +77,11 @@ onMounted(async () => {
             </div>
             <div class="div1">
                 <h5>商店：{{ detail.storeName }}</h5>
-                <el-icon>
-                    <Phone />
-                </el-icon>
+                <span class="streamline-plump--phone-solid"></span>
                 {{ detail.phone }}
             </div>
             <div class="div1">
-                <h5>取貨方式</h5>
+                <h5>取餐方式</h5>
 
                 <div class="mb-2 ml-4">
                     <el-radio-group v-model="radioPickup">
@@ -87,7 +103,7 @@ onMounted(async () => {
 
             </div>
             <div class="div1" v-if="detail.items">
-                <h5>購物內容</h5>
+                <h5>餐點內容</h5>
                 <div class="div2" v-for="item in detail.items" :key="item.productId">
                     <p>{{ item.productName }}</p>
                     <p>$ {{ item.unitPrice }} 元 </p>
@@ -115,16 +131,20 @@ onMounted(async () => {
 
             <div class="div1">
                 <h5>結帳明細</h5>
-                <br>
-                <p>商品 x {{ totalQty }} </p>
-                <p>總金額：$ {{ detail.totalAmount }} 元</p>
+                <hr>
+                <div>
+                    <p>商品 x {{ totalQty }} </p>
+                </div>
+                <hr>
+                </hr>
+                <h5 style="color: red;">總金額：$ {{ detail.totalAmount }} 元</h5>
             </div>
 
             <div class="div1">
                 <el-button type="info">繼續加購</el-button>
-                <RouterLink :to="{ name: 'CartCheckout', params: { memberId: memberId, storeId: detail.storeId } }">
-                    <el-button type="danger" @click="">確認訂單</el-button>
-                </RouterLink>
+
+                <el-button type="danger" @click="checkTime">確認訂單</el-button>
+
             </div>
         </div>
 
@@ -180,5 +200,23 @@ onMounted(async () => {
     font-weight: bold;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     transition: background-color 0.3s, transform 0.2s;
+}
+
+.streamline-plump--phone-solid {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23158ee3' d='M46.483 14.556C45.925 32.293 31.372 46.5 13.5 46.5c-6.833 0-12-5.335-12-12.069a4.5 4.5 0 0 1 2.829-4.178l6.165-2.466a5.5 5.5 0 0 1 5.932 1.217l3.076 3.077c.136.136.289.152.382.124a18.55 18.55 0 0 0 12.32-12.32c.029-.094.013-.247-.123-.383l-3.077-3.076a5.5 5.5 0 0 1-1.217-5.932l2.466-6.165A4.5 4.5 0 0 1 34.431 1.5c7.365 0 12.166 5.861 12.052 13.056'/%3E%3C/svg%3E");
+}
+
+.mynaui--cart {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23676869' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M16.5 21a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3m-8 0a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3M3.71 5.4h15.214c1.378 0 2.373 1.27 1.995 2.548l-1.654 5.6C19.01 14.408 18.196 15 17.27 15H8.112c-.927 0-1.742-.593-1.996-1.452zm0 0L3 3'/%3E%3C/svg%3E");
 }
 </style>

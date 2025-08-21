@@ -17,6 +17,7 @@ import Checkout from "@/views/member/Checkout.vue";
 import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import UserLogin from "@/views/user/UserLogin.vue";
+import CheckOutOK from "@/views/member/CheckOutOK.vue";
 
 
 //前台路由
@@ -106,6 +107,10 @@ const routes = [
                 path: "/cart/checkout/:memberId?/:storeId?",
                 component: Checkout,
                 name: "CartCheckout"
+            }, {
+                path: "/cart/checkoutOK",
+                component: CheckOutOK,
+                name: "CartCheckoutOK"
             },
             {
                 path: "userLogin",
@@ -142,9 +147,9 @@ const routes = [
 
 
 ]
-const route = createRouter({
+const router = createRouter({
     history: createWebHistory(),
     routes
 });
 
-export default route;
+export default router;

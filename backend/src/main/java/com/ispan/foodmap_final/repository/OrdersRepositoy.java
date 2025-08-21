@@ -1,5 +1,7 @@
 package com.ispan.foodmap_final.repository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -44,7 +46,21 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	// 找出store的訂單，用最新下單時間排序(member)
 	@Query("from Orders o where o.stores.Id=?1 order by o.orderTime DESC")
 	List<Orders> findOrdersByStoreIdAndTime(Integer storeId, Pageable pageable);
+	
+	@Query("from Orders o where o.status=?1 order by o.orderTime DESC")
+	List<Orders> findOrdersByStatus(Orders.orderStatus status);
+	
+	@Query("from Orders o "
+			+ " JOIN o.stores s"
+			+ " JOIN o.orderDetails od"
+			+ " JOIN od.products p"
+			+ " WHERE o.id = ?1"
+			+ " OR s.name LIKE %?2%"
+			+ " OR p.name LIKE %?3%")
+	List<Orders> findOrdersByIdOrStoreName(Integer orderId, String storeNameLike, String productNameLike);
+	
+	// 包含起始日和結束日
+	List<Orders> findByOrderTimeBetween(LocalDateTime startDate, LocalDateTime endDate);
+	
 
-	// 用取貨時間 + storeid找訂單(store)
-
-}
+} 
