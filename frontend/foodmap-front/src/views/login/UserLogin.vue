@@ -35,7 +35,7 @@ async function onSubmit() {
         <form class="card" @submit.prevent="onSubmit">
         <h2>登入</h2>
 
-        <label>帳號Email）</label>
+        <label>帳號Email</label>
         <input v-model.trim="account" autocomplete="email" />
 
         <label>密碼</label>

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import axiosapi from '@/plugins/axios';
+import api from '@/plugins/axios';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -13,6 +13,7 @@ export const useAuthStore = defineStore('auth', {
     },
     actions: {
         setRemember(v) { this.remember = !!v; },
+
 
         _persistToken(token) {
             this.token = token || '';
@@ -34,7 +35,7 @@ export const useAuthStore = defineStore('auth', {
 
         async login(identifier, password) {
             const payload = { email: identifier, password };
-            const { data } = await api.post('/loginpost', payload);
+            const { data } = await api.post('/user/loginpost', payload);
 
             if (!data?.success) {
                 throw new Error(data?.message || '登入失敗');

@@ -16,7 +16,7 @@ import PublicLayout from "@/components/layout/PublicLayout.vue";
 import Checkout from "@/views/member/Checkout.vue";
 import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
-import UserLogin from "@/views/user/UserLogin.vue";
+import UserLogin from "@/views/login/UserLogin.vue";
 
 
 //前台路由
@@ -108,9 +108,9 @@ const routes = [
                 name: "CartCheckout"
             },
             {
-                path: "userLogin",
+                path: "/Login/UserLogin",
                 component: UserLogin,
-                name: "userLogin"
+                name: "UserLogin"
             },
         ]
     },

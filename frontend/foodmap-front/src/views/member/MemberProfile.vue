@@ -132,11 +132,11 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import axios from 'axios'
-import { useMemberStore } from '@/stores/member'
+// import { useMemberStore } from '@/stores/member'
 
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
-const memberId = 1;// 之後 JWT 換掉
-const memberStore = useMemberStore();
+// const memberId = 1;// 之後 JWT 換掉
+// const memberStore = useMemberStore();
 
 // tab 狀態
 const activeTab = ref('profile')
