@@ -139,7 +139,7 @@
                         <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
                         <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
                         <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
-                        <li><a @click="logout()" class="dropdown-item text-danger">登出</a></li>
+                        <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
                     </ul>
                 </div>
             </div>
@@ -156,11 +156,15 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia'
 
+
 const router = useRouter()
 const showDropdown = ref(false)
 // const avatarUrl = '/src/assets/images/no_image_logo.png'
 const memberStore = useAuthStore();
 // 取 Pinia 狀態
+
+const auth =useAuthStore();
+
 const { avatarUrl } = storeToRefs(memberStore);
 
 // 點擊頭像時切換 dropdown 顯示狀態
@@ -168,18 +172,16 @@ function toggleDropdown() {
     showDropdown.value = !showDropdown.value
 }
 
-//點選登入
-
-
 // 點選選單後關閉 dropdown 並跳轉到對應路由
 function goTo(path) {
     showDropdown.value = false
     router.push(path)
 }
 
-// 模擬登出（之後可改為清除登入狀態）
-function logout() {
-    alert('模擬登出成功')
+// 登出（之後可改為清除登入狀態）
+function doLogout() {
+    auth.logout();              // 清掉 token / 狀態
+    router.push({ name: 'UserLogin' });  // 轉回登入頁
 }
 
 // 頁面載入時載入會員資料
