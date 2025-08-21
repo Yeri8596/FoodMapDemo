@@ -13,7 +13,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ispan.foodmap_final.dto.ProductsDto;
 import com.ispan.foodmap_final.model.ProductCategory;
 import com.ispan.foodmap_final.model.Products;
-import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.ProductCategoryRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
@@ -47,12 +46,17 @@ public class ProductsService {
 		 dto.setName(products.getName());
 		 dto.setDescription(products.getDescription());
 		 dto.setStoresId(products.getStores().getId());
+		 dto.setStoresName(products.getStores().getName());
 		 dto.setPrice(products.getPrice());
 		 dto.setAvailable(products.getAvailable());
 		 dto.setProductCategoryId(products.getProductCategory().getId());
+		 
 		 if (products.getImage() != null) {
-		        dto.setImageUrl("http://localhost:8080/api/products"+products.getId()+"/photo");
-		 } else {
+			 
+		    dto.setImageUrl("http://localhost:8080/api/products/"+products.getId()+"/photo");
+		        
+		 } else{
+			 
 		        dto.setImageUrl(null);
 		}
 		 return dto;
@@ -89,25 +93,27 @@ public class ProductsService {
 		
 	}
 	
-	public List<ProductsDto> findByStoreId(Integer storeId){
+	public List<ProductsDto> findProductsByStoreId(Integer storeId,Integer categoryId, String keyword){
 		
-		Optional<Stores> storeOp = storesService.findStoresById(storeId);
-
-	    if (storeOp.isPresent()) {
-	        Stores store = storeOp.get();
-
-	        // 取得該店家的產品清單（假設 entity 有 getProducts()）
-	        List<Products> products = store.getProducts();
-
-	        return products.stream()
-	                       .map(this::convertToDto)
-	                       .collect(Collectors.toList());
+		if (storeId == null) {
+	        storeId = 80; // 模擬店家登入後只能查看自家商品
 	    }
 
-	    // 如果店家不存在，回傳空的 List
-	    return Collections.emptyList();
+	    boolean hasCategory = (categoryId != null);
+	    boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
+
+	    List<Products> result = productsRepo.searchInStore(
+	        storeId,
+	        hasCategory ? categoryId : null,
+	        hasKeyword ? keyword.trim() : null
+	    );
+
+        // 將查詢結果 (List<Products>) 轉換成 DTO 列表
+        return result.stream()
+                     .map(this::convertToDto)
+                     .collect(Collectors.toList());
 	}
-	
+
 	
 	
 	public Optional<Products> findProductsById(Integer id){
@@ -116,12 +122,37 @@ public class ProductsService {
 		
 	}
 		
-	public List<ProductsDto>  findAllProducts(){
-		List<Products> products = productsRepo.findAll();
+	public List<ProductsDto>  findAllProducts(Integer storeId,Integer categoryId, String keyword){
 		
-		 return products.stream()
-                   .map(this::convertToDto)
-                   .collect(Collectors.toList());
+		if (storeId == null) {
+	        storeId = 80; // 模擬店家登入後只能查看自家商品
+	    }
+		
+		
+		boolean hasCategory = (categoryId != null);
+        // 確保 keyword 不是 null 也不是只包含空白的字串
+        boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
+        
+        List<Products> result;
+        
+        if (hasCategory && hasKeyword) {
+            // 情況一：分類和關鍵字都有，呼叫組合查詢
+            result = productsRepo.searchInStore(storeId,categoryId, keyword.trim());
+        } else if (hasCategory) {
+            // 情況二：只有分類
+            result = productsRepo.searchProductsByCategory(categoryId);
+        } else if (hasKeyword) {
+            // 情況三：只有關鍵字
+            result = productsRepo.searchProductByKeyword(keyword.trim());
+        } else {
+            // 情況四：沒有任何條件，查詢全部
+            result = productsRepo.findAll();
+        }
+
+        // 將查詢結果 (List<Products>) 轉換成 DTO 列表
+        return result.stream()
+                     .map(this::convertToDto)
+                     .collect(Collectors.toList());
 	}
 	
 	public List<ProductsDto> searchProductsInStore(Integer storeId, Integer categoryId, String keyword) {
@@ -133,7 +164,7 @@ public class ProductsService {
 	                   .collect(Collectors.toList());
 	}
 	
-	public Products editProductById(ProductsDto productsDto,Integer id,MultipartFile image) throws IOException{
+	public Products editProductById(Integer id,ProductsDto productsDto,MultipartFile image) throws IOException{
 		
 		Stores stores = storesRepo.findById(productsDto.getStoresId())
 		.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID"+ productsDto.getStoresId()));
@@ -180,6 +211,32 @@ public class ProductsService {
                     .map(this::convertToDto)
                     .collect(Collectors.toList());
 		
+	}
+	
+	public List<ProductsDto> findProducts(Integer categoryId, String keyword) {
+	    List<Products> result;
+
+	    boolean hasCategory = (categoryId != null);
+	    boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
+
+	    if (hasCategory && hasKeyword) {
+	        // 情況一：同時用分類和關鍵字查詢
+	        result = productsRepo.searchByKeywordAndCategory(categoryId, keyword);
+	    } else if (hasCategory) {
+	        // 情況二：只用分類查詢
+	        result = productsRepo.searchProductsByCategory(categoryId);
+	    } else if (hasKeyword) {
+	        // 情況三：只用關鍵字查詢
+	        result = productsRepo.searchProductByKeyword(keyword);
+	    } else {
+	        // 情況四：沒有任何條件，查詢全部
+	        result = productsRepo.findAll();
+	    }
+
+	    // 將查詢結果 (List<Products>) 轉換成 DTO 列表
+	    return result.stream()
+	                 .map(this::convertToDto)
+	                 .collect(Collectors.toList());
 	}
 	
 	

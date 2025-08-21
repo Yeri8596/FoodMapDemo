@@ -110,7 +110,7 @@ public class StoresService {
 		 
 		// 如果圖片是存 DB (byte[])，就提供一個下載 API
 		 if (stores.getPhoto() != null) {
-		        dto.setPhotoUrl("stores/" + stores.getId() + "/photo");
+		        dto.setPhotoUrl("http://localhost:8080/api/stores/" + stores.getId() + "/photo");
 		 } else {
 		        dto.setPhotoUrl(null);
 		}

@@ -93,71 +93,71 @@ export default {
         this.initializeForm();
         this.generateTimeOptions();
     },
-    methods: {
+    
+methods: {
         // 初始化表單
-        initializeForm() {
-        const formattedData = { ...this.initialData };
+    initializeForm() {
+    const formattedData = { ...this.initialData };
 
-            // 檢查 openingTime 是否存在，如果存在就格式化它
-            if (formattedData.openingTime && typeof formattedData.openingTime === 'string') {
-                // "10:00:00" -> "10:00"
-                formattedData.openingTime = formattedData.openingTime.substring(0, 5);
-            }
+        // 檢查 openingTime 是否存在，如果存在就格式化它
+    if (formattedData.openingTime && typeof formattedData.openingTime === 'string') {
+        // "10:00:00" -> "10:00"
+        formattedData.openingTime = formattedData.openingTime.substring(0, 5);
+    }
 
-            // 檢查 closingTime 是否存在，如果存在就格式化它
-            if (formattedData.closingTime && typeof formattedData.closingTime === 'string') {
-                formattedData.closingTime = formattedData.closingTime.substring(0, 5);
-            }
-
-            // 將格式化後的資料賦值給表單
-            this.storeToEdit = formattedData;
-            // 設定預覽圖片
-            this.previewUrl = this.initialData.photoUrl || null;
-            this.photoFile = null;
-        },
-        generateTimeOptions() {
-            const options = [];
-            for (let h = 0; h < 24; h++) {
-                const hour = String(h).padStart(2, '0');
-                options.push(`${hour}:00`);
-                options.push(`${hour}:30`);
-            }
-            this.timeOptions = options;
+        // 檢查 closingTime 是否存在，如果存在就格式化它
+    if (formattedData.closingTime && typeof formattedData.closingTime === 'string') {
+        formattedData.closingTime = formattedData.closingTime.substring(0, 5);
+    }
+        // 將格式化後的資料賦值給表單
+        this.storeToEdit = formattedData;
+        // 設定預覽圖片
+        this.previewUrl = this.initialData.photoUrl || null;
+        this.photoFile = null;
     },
 
-        onFileChange(event) {
-        const file = event.target.files[0];
-        if (file) {
-            this.photoFile = file;
-            this.previewUrl = URL.createObjectURL(file);
-        } else {
-            // 如果使用者取消選擇，可以選擇還原成原始圖片或清空
-            this.photoFile = null;
-            this.previewUrl = this.initialData.photoUrl || null;
+generateTimeOptions() {
+    const options = [];
+    for (let h = 0; h < 24; h++) {
+            const hour = String(h).padStart(2, '0');
+            options.push(`${hour}:00`);
+            options.push(`${hour}:30`);
+        }
+        this.timeOptions = options;
+    },
+
+onFileChange(event) {
+    const file = event.target.files[0];
+    if (file) {
+        this.photoFile = file;
+        this.previewUrl = URL.createObjectURL(file);
+    } else {
+        // 如果使用者取消選擇，可以選擇還原成原始圖片或清空
+        this.photoFile = null;
+        this.previewUrl = this.initialData.photoUrl || null;
         }
     },
 
-        submitForm() {
-        // 準備要發送出去的資料
-        const formData = new FormData();
+submitForm() {
+    // 準備要發送出去的資料
+    const formData = new FormData();
         
-        // 將文字資料轉換為 JSON Blob 並加入 FormData
-        // 我們傳送 storeToEdit 這個本地副本，它包含了所有（無論是否修改過的）欄位
-        formData.append("store", new Blob([JSON.stringify(this.storeToEdit)], { type: "application/json" }));
+    // 將文字資料轉換為 JSON Blob 並加入 FormData
+    // 我們傳送 storeToEdit 這個本地副本，它包含了所有（無論是否修改過的）欄位
+    formData.append("store", new Blob([JSON.stringify(this.storeToEdit)], { type: "application/json" }));
 
-        // 如果使用者有選擇「新的」照片檔案，才加入 FormData
-        if (this.photoFile) {
-            formData.append("photo", this.photoFile);
-        }
-
-        // 發出事件，將打包好的 FormData 傳回給父元件
-        this.$emit("store-updated", formData);
+    // 如果使用者有選擇「新的」照片檔案，才加入 FormData
+    if (this.photoFile) {
+        formData.append("photo", this.photoFile);
+    }
+    // 發出事件，將打包好的 FormData 傳回給父元件
+    this.$emit("store-updated", formData);
         },
     },
     // [重要] 使用 watch 來監聽 prop 的變化
     // 這確保了當使用者先點擊「編輯A店家」，關閉後，再點擊「編輯B店家」時，
     // 表單的內容會正確地從 A 更新為 B。
-    watch: {
+watch: {
         initialData() {
         this.initializeForm();
         }
