@@ -1,5 +1,7 @@
 package com.ispan.foodmap_final.restful;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
 import com.ispan.foodmap_final.dto.order.OrderRequestDto;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
+import com.ispan.foodmap_final.dto.order.OrderStatusUpdateDto;
 import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.service.OrderDetailService;
@@ -69,6 +72,39 @@ public class OrdersRestController {
 		// 沒找到回傳404 Not Found
 		return ResponseEntity.notFound().build();
 	}
+	
+	// 根據訂單狀態查詢order(admin)
+	@GetMapping("/status/{status}")
+	public ResponseEntity<List<OrderResponseDto>> getOrderByStatus(@PathVariable Orders.orderStatus status) {
+		
+		return ResponseEntity.ok(orderService.findOrderByState(status));
+	}
+	
+	@GetMapping("/search")
+	public ResponseEntity<List<OrderResponseDto>> getOrderByIdOrStoreName(
+			@RequestParam(required = false) Integer orderId,
+			@RequestParam(required = false) String storeNameLike,
+			@RequestParam(required = false) String productNameLike) {
+		
+		List<OrderResponseDto> orders = orderService.findOrderByIdOrStoreName(orderId, storeNameLike, productNameLike);
+		
+		if(orders.isEmpty()) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		return ResponseEntity.ok(orders);
+	}
+	
+	@GetMapping("/search/date")
+	public ResponseEntity<List<OrderResponseDto>> getOrderByDate(
+			@RequestParam(required = false) LocalDateTime startDate, 
+			@RequestParam(required = false) LocalDateTime endDate) {
+		List<OrderResponseDto> orders = orderService.findOrderByDate(startDate, endDate);
+		return ResponseEntity.ok(orders);
+	}
+	
+	
+	
 
 	// 根據orderId查詢orderdetail
 //	@GetMapping("/details/{orderId}")
@@ -83,8 +119,8 @@ public class OrdersRestController {
 	// 新增訂單
 	@PostMapping("/create")
 	public ResponseEntity<Integer> createOrderWithOrderDetail(@RequestBody OrderRequestDto orderDto) {
-
-		return ResponseEntity.ok(orderService.createOrder(orderDto));
+		Integer orderId = orderService.createOrder(orderDto);
+		return ResponseEntity.ok(orderId);
 	}
 
 	// 更新訂單狀態為paid(for 金流)
@@ -99,10 +135,10 @@ public class OrdersRestController {
 	@PutMapping("/{orderId}/status")
 	public ResponseEntity<Orders> updateOrderStatus(
 			@PathVariable Integer orderId,
-			@RequestBody Orders.orderStatus status
+			@RequestBody OrderStatusUpdateDto updateDto
 			) {
 
-		return ResponseEntity.ok(orderService.updateStatus(orderId, status));
+		return ResponseEntity.ok(orderService.updateStatus(orderId, updateDto));
 	}
 
 	// 取消訂單：只有在Pending才可取消，其他會報錯

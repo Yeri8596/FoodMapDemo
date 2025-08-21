@@ -19,8 +19,6 @@ const inputName = computed(() => {
 
 const payment = ref('1'); //付款方式
 
-
-
 const detail = computed(() => {
     return cartStore.cart.storeCarts?.[0]; //加上?避免畫面未載入時無資料報錯
 });
@@ -45,7 +43,7 @@ onMounted(async () => {
 })
 
 // 建立訂單(未完成)
-const createOrder = cartStore.createOrder();
+const createOrder = cartStore.createOrder;
 
 </script>
 <template>
@@ -64,6 +62,7 @@ const createOrder = cartStore.createOrder();
                 </el-steps>
             </div>
         </div>
+
         <div class="div1">
             {{ totalQty }}份 應付金額 $ {{ detail.totalAmount }}元
         </div>
@@ -89,8 +88,9 @@ const createOrder = cartStore.createOrder();
             <RouterLink :to="{ name: 'Cart' }">
                 <el-button type="info">上一步</el-button>
             </RouterLink>
-            <el-button type="danger" @click="createOrder()">前往付款</el-button>
-
+            <RouterLink :to="{ name: 'CartCheckoutOK' }">
+                <el-button type="danger" @click="createOrder">前往付款</el-button>
+            </RouterLink>
         </div>
     </div>
 </template>

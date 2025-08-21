@@ -83,6 +83,9 @@ public class Orders {
 	// 軟刪除使用
 	@Column
 	private boolean isActive = true;
+	
+	@Column
+	private String adminNotes;
 
 	@PrePersist
 	public void onCreate() {

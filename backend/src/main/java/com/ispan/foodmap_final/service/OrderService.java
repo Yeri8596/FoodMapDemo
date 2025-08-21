@@ -1,5 +1,7 @@
 package com.ispan.foodmap_final.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -16,12 +18,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ispan.foodmap_final.dto.order.OrderDetailDto;
 import com.ispan.foodmap_final.dto.order.OrderRequestDto;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
+import com.ispan.foodmap_final.dto.order.OrderStatusUpdateDto;
+import com.ispan.foodmap_final.model.Carts;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Orders.orderStatus;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.repository.CartRepository;
 import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ProductsRespository;
@@ -34,6 +39,9 @@ public class OrderService {
 
 	@Autowired
 	private OrdersRepositoy orderRepo;
+	
+	@Autowired
+	private CartRepository cartRepo;
 
 	@Autowired
 	private MemberRepository memberRepo;
@@ -94,6 +102,7 @@ public class OrderService {
 		newOrder.setPickupTime(orderDto.getPickupTime());
 		newOrder.setOrderNotes(orderDto.getOrderNotes());
 		newOrder.setStatus(Orders.orderStatus.Pending);
+		
 		;
 		// 因為外來鍵關聯需要先儲存
 //		orderRepo.save(newOrder);
@@ -135,6 +144,14 @@ public class OrderService {
 			// 扣商品庫存(通常在支付成功後進行，未來可優化)
 
 		}
+		// 刪除購物車項目
+
+		List<Carts> carts = cartRepo.findByMemberAndStore(orderDto.getMemberId(), orderDto.getStoreId());
+		for(Carts cart:carts) {
+			cartRepo.deleteById(cart.getId());
+		}
+		
+		
 		Orders saveOrder = orderRepo.save(newOrder);
 		return saveOrder.getId();
 	}
@@ -177,10 +194,34 @@ public class OrderService {
 	public List<Orders> findOrderByStoreName(String storeName) {
 		return orderRepo.findOrdersByStoreName(storeName);
 	}
+	
+	// 查詢訂單by state
+	public List<OrderResponseDto> findOrderByState(Orders.orderStatus status){
+		List<Orders> orders = orderRepo.findOrdersByStatus(status);
+		List<OrderResponseDto> collect = 
+				orders.stream()
+				.map(OrderResponseDto::new)
+				.collect(Collectors.toList());
+		return collect;
+	}
 
 	// 查詢訂單by 相似產品名稱
 	public List<Orders> findOrderByProductNameLike(String ProductName) {
 		return orderRepo.findOrdersByProductNameLike(ProductName);
+	}
+	
+	// 查詢訂單by orderId或店名(admin)
+	public List<OrderResponseDto> findOrderByIdOrStoreName(Integer orderId, String storeNameLike, String productNameLike){
+		List<Orders> orders = orderRepo.findOrdersByIdOrStoreName(orderId, storeNameLike, productNameLike);
+		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+		return collect;
+	}
+	
+	// 查詢訂單by 時間
+	public List<OrderResponseDto> findOrderByDate(LocalDateTime startDate, LocalDateTime endDate){
+		List<Orders> orders = orderRepo.findByOrderTimeBetween(startDate, endDate);
+		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+		return collect;
 	}
 
 	// 以最新訂單排序，每頁5筆
@@ -205,7 +246,7 @@ public class OrderService {
 
 	// 3.更新訂單狀態
 	@Transactional
-	public Orders updateStatus(Integer orderId, Orders.orderStatus status) {
+	public Orders updateStatus(Integer orderId, OrderStatusUpdateDto updateDto) {
 
 		Optional<Orders> opOrder = orderRepo.findById(orderId);
 
@@ -214,7 +255,8 @@ public class OrderService {
 		}
 
 		Orders orders = opOrder.get();
-		orders.setStatus(status);
+		orders.setStatus(updateDto.getStatus());
+		orders.setAdminNotes(updateDto.getAdminNotes());
 		return orderRepo.save(orders);
 	}
 

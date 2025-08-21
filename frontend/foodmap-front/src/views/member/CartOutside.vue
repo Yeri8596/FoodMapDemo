@@ -31,7 +31,7 @@ const searchCart = () => {
 
                         <div class="demo-basic--circle">
                             <div class="block">
-                                <el-avatar :size="50" :src="circleUrl" />
+                                <el-avatar :size="50" />
                             </div>
                             <!-- <div v-for="size in sizeList" :key="size" class="block">
                                 <el-avatar :size="size" :src="circleUrl" />
