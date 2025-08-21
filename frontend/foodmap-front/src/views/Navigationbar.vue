@@ -92,6 +92,22 @@
                 </div>
             </div>
 
+            
+            <!-- 右上角店家功能 -->
+            <div class="d-flex align-items-center me-3 position-relative" @click="goTo('@/UserLogin')"
+                style="cursor: pointer;">
+
+                <!-- 店家專區圖示 -->
+                <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/storeplace.jpeg'" width="36"
+                    height="36" />
+            
+                <!-- 商家專區 -->
+                <!-- <ul class="list-unstyled mb-0 px-2 pb-2">
+                    <li><a @click="goTo('user/storeLogin')" class="dropdown-item text-danger">店家登入</a></li> 
+                    <li><a @click="goTo('user/storeRegister')" class="dropdown-item text-danger">店家註冊</a></li> 
+                </ul> -->
+            </div>       
+
             <!-- 右上角會員頭像 -->
             <div class="d-flex align-items-center me-4 position-relative" @click="toggleDropdown"
                 style="cursor: pointer;">
@@ -112,14 +128,18 @@
                             <small>test123</small>
                         </div>
                     </div>
-                    <hr class="my-1" />
+                    <hr class="my-1" />>
+                    
+
 
                     <!-- 功能選單連結 -->
                     <ul class="list-unstyled mb-0 px-2 pb-2">
+                        <li><a @click="goTo('login/UserLogin')" class="dropdown-item text-danger">登入</a></li> 
+                        <!--未登入 才顯示 -->
                         <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
                         <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
                         <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
-                        <li><a @click="logout" class="dropdown-item text-danger">登出</a></li>
+                        <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
                     </ul>
                 </div>
             </div>
@@ -133,14 +153,18 @@
 import Home from './Home.vue';
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useMemberStore } from '@/stores/member'
+import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia'
+
 
 const router = useRouter()
 const showDropdown = ref(false)
 // const avatarUrl = '/src/assets/images/no_image_logo.png'
-const memberStore = useMemberStore();
+const memberStore = useAuthStore();
 // 取 Pinia 狀態
+
+const auth =useAuthStore();
+
 const { avatarUrl } = storeToRefs(memberStore);
 
 // 點擊頭像時切換 dropdown 顯示狀態
@@ -154,15 +178,16 @@ function goTo(path) {
     router.push(path)
 }
 
-// 模擬登出（之後可改為清除登入狀態）
-function logout() {
-    alert('模擬登出成功')
+// 登出（之後可改為清除登入狀態）
+function doLogout() {
+    auth.logout();              // 清掉 token / 狀態
+    router.push({ name: 'UserLogin' });  // 轉回登入頁
 }
 
 // 頁面載入時載入會員資料
-onMounted(() => {
-    memberStore.fetchMember()
-})
+// onMounted(() => {
+//     memberStore.fetchMember()
+// })
 </script>
 
 <style>

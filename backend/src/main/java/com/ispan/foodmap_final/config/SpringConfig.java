@@ -26,7 +26,7 @@ public class SpringConfig implements WebMvcConfigurer {
 				.allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS").allowedHeaders("*")
 				.allowCredentials(true);
 
-		registry.addMapping("/ajax/secure/login");
+//		registry.addMapping("/ajax/secure/login");
 		registry.addMapping("/ajax/pages/products/**") // 改免登入可看範圍
 				.allowedMethods("GET", "POST", "PUT", "DELETE");
 	}
