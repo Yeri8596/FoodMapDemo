@@ -22,7 +22,7 @@ public class UserService {
 
 	@Autowired
 	private PasswordEncoder pwdEncoder;
-	
+
 	public User findUserByID(User userId) {
 
 		return userId;
@@ -44,8 +44,8 @@ public class UserService {
 				String hash = pwdEncoder.encode(pwd); // BCrypt 雜湊
 				bean.setEmail(email);
 				bean.setPassword(hash.getBytes(StandardCharsets.UTF_8)); // 保持欄位 byte[]，不動資料表
-				bean.setUserType(userType);//一般註冊僅供店家及使用者登入 管理員不開放註冊
-				
+				bean.setUserType(userType);// 一般註冊僅供店家及使用者登入 管理員不開放註冊
+
 				return userRepo.save(bean);
 			}
 			return null;
@@ -64,13 +64,12 @@ public class UserService {
 				if (pwdEncoder.matches(inputPwd, storedHash)) {
 					return bean;
 				}
-
 			}
 		}
 		return null;
 	}
 
-	// 密碼更新 
+	// 密碼更新
 	public boolean updatePassword(String email, String oldPwd, String newPwd) {
 		User bean = this.LoginUser(email, oldPwd);
 		if (bean != null && newPwd != null && newPwd.length() != 0) {
@@ -90,5 +89,11 @@ public class UserService {
 		}
 		return null;
 	}
-	
+
+	// 依 Email 找使用者 (給 member 用)
+//	public User findByEmail(String email) {
+//		Optional<User> optional = userRepo.findByEmail(email);
+//		return optional.orElse(null);
+//	}
+
 }

@@ -12,6 +12,7 @@ import com.ispan.foodmap_final.dto.member.MemberUpdateRequestDto;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.MemberRepository;
+import com.ispan.foodmap_final.repository.UserRepository;
 
 @Service
 @Transactional
@@ -19,6 +20,9 @@ public class MembersService {
 
 	@Autowired
 	private MemberRepository memberRepo;
+
+	@Autowired
+	private UserRepository userRepo;
 
 	/**
 	 * 查詢會員基本資料（純查詢，不會異動資料庫）
@@ -100,4 +104,40 @@ public class MembersService {
 		}
 		return false;
 	}
+
+	/**
+	 * 用 email 查詢會員，回傳 MemberResponseDto（包成 Optional）
+	 */
+//	public Optional<MemberResponseDto> findByEmail(String email) {
+//		// 1. 先找 user
+//		Optional<User> op = userRepo.findByEmail(email);
+//
+//		if (op.isPresent()) {
+//			User user = op.get();
+//
+//			// 2. 再用 userId 找 member
+//			Members member = memberRepo.findByUsers_UserId(user.getUserId());
+//
+//			if (member != null) {
+//				MemberResponseDto response = new MemberResponseDto();
+//
+//				response.setMemberId(member.getMemberId());
+//				response.setEmail(user.getEmail());
+//				response.setUserType(user.getUserType());
+//				response.setName(member.getName());
+//				response.setPhone(member.getPhone());
+//				response.setBirthday(member.getBirthday());
+//				response.setGender(member.getGender());
+//				response.setAddress(member.getAddress());
+//
+//				// 頭貼轉 Base64
+//				if (member.getProfilePicture() != null) {
+//					response.setProfilePicture(Base64.getEncoder().encodeToString(member.getProfilePicture()));
+//				}
+//				return Optional.of(response);
+//			}
+//		}
+//		return Optional.empty();
+//	}
+
 }
