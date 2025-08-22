@@ -113,7 +113,7 @@ const routes = [
                 name: "CartCheckoutOK"
             },
             {
-                path: "/Login/UserLogin",
+                path: "/login/UserLogin",
                 component: UserLogin,
                 name: "UserLogin"
             },

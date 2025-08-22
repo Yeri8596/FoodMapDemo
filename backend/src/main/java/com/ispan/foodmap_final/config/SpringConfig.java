@@ -26,15 +26,19 @@ public class SpringConfig implements WebMvcConfigurer {
 				.allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS").allowedHeaders("*")
 				.allowCredentials(true);
 
-//		registry.addMapping("/ajax/secure/login");
-		registry.addMapping("/ajax/pages/products/**") // 改免登入可看範圍
+		registry.addMapping("/") // 改免登入可看範圍
 				.allowedMethods("GET", "POST", "PUT", "DELETE");
 	}
 
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
-		registry.addInterceptor(jwtInterCeptor).addPathPatterns("ajax/pages/products/**");
+		registry.addInterceptor(jwtInterCeptor)
+				.addPathPatterns("api/**") //過濾路徑
+				.excludePathPatterns("api/login/**","api/register","/"); // 排除過濾路徑
 	}
+	
+
+	
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {

@@ -94,19 +94,19 @@
 
             
             <!-- 右上角店家功能 -->
-            <div class="d-flex align-items-center me-3 position-relative" @click="goTo('@/UserLogin')"
+            <RouterLink class="d-flex align-items-center me-3 position-relative" :to="{ name: 'UserLogin' }" 
                 style="cursor: pointer;">
 
                 <!-- 店家專區圖示 -->
-                <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/storeplace.jpeg'" width="36"
-                    height="36" />
+                <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/storeplace.jpeg'" width="120"
+                    height="80" />
             
                 <!-- 商家專區 -->
                 <!-- <ul class="list-unstyled mb-0 px-2 pb-2">
                     <li><a @click="goTo('user/storeLogin')" class="dropdown-item text-danger">店家登入</a></li> 
                     <li><a @click="goTo('user/storeRegister')" class="dropdown-item text-danger">店家註冊</a></li> 
                 </ul> -->
-            </div>       
+            </RouterLink>       
 
             <!-- 右上角會員頭像 -->
             <div class="d-flex align-items-center me-4 position-relative" @click="toggleDropdown"

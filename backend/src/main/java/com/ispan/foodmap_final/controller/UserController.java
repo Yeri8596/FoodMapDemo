@@ -33,7 +33,7 @@ public class UserController {
 		  
 		if (redirect != null) model.addAttribute("redirect", redirect);
 	
-		  	return "user/userLoginView";
+		  	return "login/UserLogin";
 		
 	}
 	
@@ -80,7 +80,7 @@ public class UserController {
 	@GetMapping("/register") //註冊
 	public String userReg() {
 	
-		return "/login"; //補功能	
+		return "/UserLogin"; //補功能	
 	}
 	
 	@PostMapping("/registerPost")
