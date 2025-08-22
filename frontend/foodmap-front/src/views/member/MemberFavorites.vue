@@ -2,17 +2,25 @@
     <div class="container my-5">
         <h2 class="fw-bold mb-4">我的收藏</h2>
 
+        <!-- 有收藏資料 -->
         <div v-if="favoriteStores.length" class="row g-4">
-            <div class="col-md-4" v-for="store in favoriteStores" :key="store.favoriteId">
+            <div class="col-md-4" v-for="store in favoriteStores" :key="store.favoriteId || store.storeId">
                 <div class="card shadow-sm">
+
                     <!-- 圖片與愛心 -->
                     <div class="position-relative">
                         <img :src="store.storeImage ? `data:image/jpeg;base64,${store.storeImage}` : noImage"
                             @error="handleImageError" class="card-img-top" alt="store image" />
-                        <i class="bi bi-heart-fill position-absolute top-0 end-0 m-2 text-danger fs-4"></i>
+
+                        <!-- 愛心切換 -->
+                        <i :class="[
+                            'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-4',
+                            store.isActive ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
+                        ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
+                        </i>
                     </div>
 
-                    <!-- 內容 -->
+                    <!-- 店家內容 -->
                     <div class="card-body">
                         <h5 class="card-title fw-bold">{{ store.storeName }}</h5>
                         <p class="card-text text-muted mb-1">
@@ -23,8 +31,10 @@
             </div>
         </div>
 
+        <!-- 沒有收藏資料 -->
         <div v-else class="text-muted">目前沒有收藏。</div>
 
+        <!-- 錯誤訊息顯示 -->
         <div v-if="errorMsg" class="alert alert-danger mt-4" role="alert">
             {{ errorMsg }}
         </div>
@@ -33,25 +43,59 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import api from '@/plugins/axios'            // baseURL: http://localhost:8080（不含 /api）
+import api from '@/plugins/axios'
 import noImage from '@/assets/images/no_image_logo.png'
 
-const favoriteStores = ref([])
-const errorMsg = ref('')
+const favoriteStores = ref([]);
+const errorMsg = ref('');
+const memberId = 1; // TODO: 後面換成 JWT 解析出來的 userId
 
-onMounted(async () => {
-    const memberId = 1 // TODO: 之後從登入資訊取得
+// 撈收藏清單
+async function fetchFavorites() {
     try {
         const res = await api.get(`/api/favorites/members/${memberId}`)
-        favoriteStores.value = Array.isArray(res.data) ? res.data : (res.data?.data ?? [])
+        let result = []
+
+        if (Array.isArray(res.data)) {
+            result = res.data
+        } else if (res.data && Array.isArray(res.data.data)) {
+            result = res.data.data
+        } else {
+            result = []
+        }
+
+        // 加上 isActive 狀態
+        favoriteStores.value = result.map(item => ({
+            ...item,
+            isActive: true // 預設後端傳回來的都已收藏
+        }))
     } catch (err) {
         errorMsg.value = '取得收藏失敗，請稍後再試'
     }
-})
+}
 
+// 切換收藏
+async function toggleFavorite(store) {
+    try {
+        const res = await api.post('/api/favorites/toggle', {
+            memberId: memberId,
+            storeId: store.storeId
+        })
+        store.isActive = res.data.favorited // 後端回傳 true/false，直接切換
+    } catch (err) {
+        console.error('切換收藏失敗', err)
+    }
+}
+
+
+// 圖片失敗時替換為預設圖
 function handleImageError(e) {
     e.target.src = noImage
 }
+
+onMounted(() => {
+    fetchFavorites()
+})
 </script>
 
 <style scoped></style>
