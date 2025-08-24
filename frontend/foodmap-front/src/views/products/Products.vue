@@ -4,7 +4,7 @@
             <i class="bi bi-card-checklist me-3" style="font-size: 2.5rem; color: var(--bs-primary);"></i>
             <h1 class="h2 mb-0">美味菜單管理</h1>
     </div>
-
+    <!-- 新增菜單 -->
     <div class="mt-5">
         <div class="d-flex align-items-center mb-3">
             <i class="bi bi-table me-2" style="font-size: 1.5rem; color: var(--bs-secondary);"></i>
@@ -30,6 +30,7 @@
         </template>
     </Modal>
 
+    <!-- 編輯菜單 -->
     <Modal :show="isEditModalVisible" @close="closeEditModal">
         <template #header>
             <h5 class="modal-title">編輯菜單項目</h5>
@@ -49,26 +50,32 @@
         </template>
     </Modal>
 
-
-    <div class="row g-3 mb-4 align-items-end">
-        <div class="col-md-4">
+    
+    <div class="row gx-3 gy-2 align-items-end mb-4">
+    <!-- 類別選單 -->
+        <div class="col-md-3">
             <ProductsCategory 
                 :categories="categories"
                 v-model="selectedCategory"/>
         </div>
-        <div class="col-md-8">
-            <form @submit.prevent="getStores" class="d-flex">
-                <input 
-                    type="text" 
-                    class="form-control me-2" 
-                    placeholder="輸入店家名稱、介紹等關鍵字..."
-                    v-model="searchKeyword">
-                <button type="submit" class="btn btn-primary me-2">
-                    <i class="bi bi-search"></i>
-                </button>
-                <button type="button" class="btn btn-outline-secondary" @click="clearSearch">
-                    清除
-                </button>
+    <!-- 關鍵字搜尋 -->
+        <div class="col-md-9">
+            <form @submit.prevent="getStores">
+            <div class="input-group align-items-stretch">
+            <input
+                style="border-radius: 6px;"
+                type="text"
+                class="form-control me-2"
+                placeholder="輸入店家名稱、介紹等關鍵字..."
+                v-model="searchKeyword"
+            />
+            <button style="border-radius: 6px; margin-right: 7px;" type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+            </button>
+            <button style="border-radius: 6px;" type="button" class="btn btn-outline-secondary" @click="clearSearch">
+                清除
+            </button>
+            </div>
             </form>
         </div>
     </div>
@@ -77,9 +84,9 @@
         <table class="table table-hover table-striped align-middle">
                 <thead class="table-light">
                     <tr>
-                    <th scope="col">#</th>
+                    <th scope="col">產品ID</th>
+                    <th scope="col">產品圖片</th>
                     <th scope="col">菜單名稱</th>
-                    <th scope="col">所屬店家</th>
                     <th scope="col">描述</th>
                     <th scope="col" class="text-end">價格</th>
                     <th scope="col" class="text-center">操作</th>
@@ -102,12 +109,20 @@
                     </tr>
                     <tr v-for="(product, index) in products" :key="product.id">
                         <th scope="row">{{ index + 1 }}</th>
-                        <td>
-                            <img v-if="product.imageUrl" :src="product.imageUrl" alt="產品照片" style="max-width:80px; border-radius:8px; margin-right: 10px; max-height: 70px;" />
-                            <span v-else class="text-muted"><img :src="NoImage" style="max-width:80px; border-radius:8px; margin-right: 10px; max-height: 70px;" alt="沒有圖片"></span>
-                            <strong>{{ product.name }}</strong>
+                        <td class="product-info-cell">
+                        <div class="product-image-wrapper">
+                        <img
+                            :src="product.imageUrl || NoImage"
+                            :alt="product.imageUrl ? '產品照片' : '沒有圖片'"
+                            :class="['product-image', { 'contain-fit': !product.imageUrl }]"
+                        />
+                        </div>
                         </td>
-                        <td>{{ product.storesName|| 'N/A' }}</td>
+                        <td>
+                        <div class="product-name">
+                            <strong>{{ product.name }}</strong>
+                        </div>
+                        </td>
                         <td class="text-muted">{{ product.description || '-' }}</td>
                         <td class="text-end fw-bold">${{ product.price }}</td>
                         <td class="text-center">
@@ -250,7 +265,7 @@ async handleAddProduct(formData) {
     this.errorMessage = "";
     try {
         // TODO: 請確認「新增商品」的後端 API 路徑
-        const apiUrl = `/api/products/POST/products/${storeId}`;
+        const apiUrl = `/api/products/POST/products`;
 
         await axios.post(apiUrl, formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
@@ -408,6 +423,127 @@ mounted() {
 
 /* 可選：增加一些全局樣式調整 */
 body {
-    background-color: #f8f9fa;
+  background-color: #f9fafc;
+  color: #333;
+}
+
+/* 表格 */
+.table-hover tbody tr:hover {
+  background-color: #fef6e9;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+  padding: 1rem;
+}
+
+/* 商品圖片區域 */
+.product-info-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 100px;
+}
+
+.product-image-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  background-color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.product-image-wrapper:hover {
+  transform: scale(1.05);
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contain-fit {
+  object-fit: contain !important;
+  background-color: #fff;
+}
+
+/* 商品名稱 */
+.product-name strong {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2b2b2b;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* 按鈕 */
+.btn {
+  border-radius: 6px;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-outline-primary:hover {
+  background-color: #0d6efd;
+  color: white;
+}
+
+.btn-outline-danger:hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+/* 搜尋區塊 spacing 統一 */
+form input.form-control {
+  height: 42px;
+  font-size: 0.95rem;
+}
+
+form .btn {
+  height: 42px;
+}
+
+
+/* 空資料提示 */
+.table tbody tr td.text-muted {
+  font-size: 1rem;
+  padding: 2rem;
+  color: #999;
+}
+
+/* Spinner 美化 */
+.spinner-border {
+  width: 2rem;
+  height: 2rem;
+}
+
+.text-muted p {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+.input-group .btn {
+  white-space: nowrap;
+  font-size: 0.9rem;
+  padding: 0 14px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  border-radius: 0; 
+}
+
+.input-group .form-control {
+  height: 42px;
+  font-size: 0.95rem;
+}
+
+.product-filter-select {
+  height: 42px !important;
+  font-size: 0.95rem;
 }
 </style>

@@ -1,7 +1,7 @@
 package com.ispan.foodmap_final.service;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -10,13 +10,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.ispan.foodmap_final.dto.ProductsDto;
+import com.ispan.foodmap_final.dto.product.ProductsDto;
 import com.ispan.foodmap_final.model.ProductCategory;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.ProductCategoryRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
+import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class ProductsService {
@@ -27,8 +28,6 @@ public class ProductsService {
 	@Autowired
 	private StoresRepository storesRepo;
 	
-	@Autowired
-	private StoresService storesService;
 	
 	@Autowired
 	private ProductCategoryRepository productCategoryRepo;
@@ -64,7 +63,9 @@ public class ProductsService {
 	
 	public Products addProduct(ProductsDto productsDto,MultipartFile image) {
 		
-		Stores stores = storesRepo.findById(productsDto.getStoresId())
+		Integer storeId = AuthUtils.getCurrentStoreId();
+
+		Stores stores = storesRepo.findById(storeId)
 		.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID"+ productsDto.getStoresId()));
 
 		
@@ -88,22 +89,20 @@ public class ProductsService {
 				e.printStackTrace();
 			}
 		}
-		return products;
+		return productsRepo.save(products);
 		
 		
 	}
 	
-	public List<ProductsDto> findProductsByStoreId(Integer storeId,Integer categoryId, String keyword){
+	public List<ProductsDto> findProductsByStoreId(Integer categoryId, String keyword){ //找某個店家的所有商品
 		
-		if (storeId == null) {
-	        storeId = 80; // 模擬店家登入後只能查看自家商品
-	    }
+		Integer storeId = AuthUtils.getCurrentStoreId();
 
 	    boolean hasCategory = (categoryId != null);
 	    boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
 
 	    List<Products> result = productsRepo.searchInStore(
-	        storeId,
+	    	storeId,
 	        hasCategory ? categoryId : null,
 	        hasKeyword ? keyword.trim() : null
 	    );
@@ -122,12 +121,7 @@ public class ProductsService {
 		
 	}
 		
-	public List<ProductsDto>  findAllProducts(Integer storeId,Integer categoryId, String keyword){
-		
-		if (storeId == null) {
-	        storeId = 80; // 模擬店家登入後只能查看自家商品
-	    }
-		
+	public List<ProductsDto>  findAllProducts(Integer storeId,Integer categoryId, String keyword){	//找所有店家的所有商品	
 		
 		boolean hasCategory = (categoryId != null);
         // 確保 keyword 不是 null 也不是只包含空白的字串
@@ -155,8 +149,12 @@ public class ProductsService {
                      .collect(Collectors.toList());
 	}
 	
-	public List<ProductsDto> searchProductsInStore(Integer storeId, Integer categoryId, String keyword) {
+	public List<ProductsDto> searchProductsInStore(Integer storsId, Integer categoryId, String keyword) {
+		Integer storeId = AuthUtils.getCurrentStoreId();
+		
 	    List<Products> products = productsRepo.searchInStore(storeId, categoryId, keyword);
+	    
+	    
 	    
 	    // 將查詢結果轉換成 DTO
 	    return products.stream()
@@ -166,14 +164,21 @@ public class ProductsService {
 	
 	public Products editProductById(Integer id,ProductsDto productsDto,MultipartFile image) throws IOException{
 		
+		Integer storeId = AuthUtils.getCurrentStoreId();
+		
+		Products products = productsRepo.findById(id)
+				.orElseThrow(() -> new RuntimeException("找不到要更新的店家，ID: " + id));
+		
+		if (!products.getStores().getId().equals(storeId)) {
+	        throw new SecurityException("找不到此頁面");
+	    }
+		
 		Stores stores = storesRepo.findById(productsDto.getStoresId())
 		.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID"+ productsDto.getStoresId()));
 		
 		ProductCategory productCategory = productCategoryRepo.findById(productsDto.getProductCategoryId())
 		.orElseThrow(() -> new RuntimeException("找不到指定的產品類別 ID"+ productsDto.getProductCategoryId()));
 		
-		Products products = productsRepo.findById(id)
-	    .orElseThrow(() -> new RuntimeException("找不到要更新的店家，ID: " + id));
 
 		
 		products.setStores(stores);
@@ -191,8 +196,20 @@ public class ProductsService {
 		return productsRepo.save(products);
 	}
 	
-	public void deleteProductById(Integer id) {
-		productsRepo.deleteById(id);
+	public void deleteProductById(Integer id) { //軟刪除
+		
+		  Products product = productsRepo.findById(id)
+			        .orElseThrow(() -> new RuntimeException("找不到要刪除的商品，ID: " + id));
+		
+		Integer storeId = AuthUtils.getCurrentStoreId();
+		 if (!product.getStores().getId().equals(storeId)) {
+		        throw new SecurityException("你無權刪除此商品！");
+		    }
+	    
+		 	product.setIsDeleted(true);
+		    product.setDeletedAt(LocalDateTime.now());
+		    productsRepo.save(product);
+	    
 	}
 	
 	public List<ProductsDto> searchProductsByKeyword(String keyword){

@@ -10,11 +10,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.ispan.foodmap_final.dto.StoresDto;
+import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
+import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
+import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
+import com.ispan.foodmap_final.repository.UserRepository;
 
 
 @Service
@@ -23,29 +27,39 @@ public class StoresService {
 	@Autowired
 	private StoresRepository storesRepo;
 	
-	 @Autowired
-	  private StoreCategoryRepository storeCategoryRepo;
+	@Autowired
+	private StoreCategoryRepository storeCategoryRepo;
+	
+	@Autowired	
+	private UserRepository userRepo;
 	
 	
 	public Stores saveStore(Stores storesToSave) { // 將參數名稱改為 storeToSave 更清晰
 		return storesRepo.save(storesToSave); // 直接呼叫 JpaRepository 的 save 方法
 	}
 
-	public Stores addStore(StoresDto storeDto,MultipartFile photo) {
-
-		StoreCategory category = storeCategoryRepo.findById(storeDto.getStoreCategoryId())
-        .orElseThrow(() -> new RuntimeException("找不到指定的店家類別 ID"+ storeDto.getStoreCategoryId()));
+	public Stores addStore(StoreRegisterDto storeRegisterDto,MultipartFile photo) {
+		
+		if (storeRegisterDto.getUserId() == null) {
+            throw new IllegalArgumentException("缺少 userId，無法建立店家");
+        }
+		
+        User user = userRepo.findById(storeRegisterDto.getUserId())
+                .orElseThrow(() -> new RuntimeException("找不到使用者: " + storeRegisterDto.getUserId()));
+		
+		StoreCategory category = storeCategoryRepo.findById(storeRegisterDto.getStoreCategoryId())
+        .orElseThrow(() -> new RuntimeException("找不到指定的店家類別 ID"+ storeRegisterDto.getStoreCategoryId()));
         
         Stores stores = new Stores();
         
-		stores.setName(storeDto.getName());
-		stores.setDescription(storeDto.getDescription());
-		stores.setAddress(storeDto.getAddress());
-		stores.setPhone(storeDto.getPhone());
-		stores.setOpeningTime(storeDto.getOpeningTime());
-		stores.setClosingTime(storeDto.getClosingTime());
-		String joinedDayOff = String.join(",", storeDto.getDayOff());
-		stores.setDayOff(joinedDayOff);
+		stores.setName(storeRegisterDto.getName());
+		stores.setDescription(storeRegisterDto.getDescription());
+		stores.setAddress(storeRegisterDto.getAddress());
+		stores.setPhone(storeRegisterDto.getPhone());
+		stores.setOpeningTime(storeRegisterDto.getOpeningTime());
+		stores.setClosingTime(storeRegisterDto.getClosingTime());
+		stores.setDayOff(storeRegisterDto.getDayOff());
+		stores.setUser(user);
 		stores.setStoreCategory(category);
 		
 		 if (photo != null && !photo.isEmpty()) {
@@ -117,6 +131,31 @@ public class StoresService {
 		 return dto;
 	 }
 	 
+	 
+	 public StoreRegisterDto convertStoreRegisterToDto(Stores stores) {
+		 
+		 StoreRegisterDto dto = new StoreRegisterDto();
+		 dto.setId(stores.getId());
+		 dto.setName(stores.getName());
+		 dto.setAddress(stores.getAddress());
+		 dto.setPhone(stores.getPhone());
+		 dto.setDescription(stores.getDescription());
+		 dto.setClosingTime(stores.getClosingTime());
+		 dto.setOpeningTime(stores.getOpeningTime());
+		 dto.setDayOff(stores.getDayOff());
+		 dto.setUserId(stores.getUser() != null ? stores.getUser().getUserId() : null);//避免空指標例外
+		 dto.setStoreCategoryId(stores.getStoreCategory().getId());
+		 
+		// 如果圖片是存 DB (byte[])，就提供一個下載 API
+		 if (stores.getPhoto() != null) {
+		        dto.setPhotoUrl("http://localhost:8080/api/stores/" + stores.getId() + "/photo");
+		 } else {
+		        dto.setPhotoUrl(null);
+		}
+		 return dto;
+	 }
+	 
+	 
 	@Transactional //此方式不透過spring JPA操作，所以要Transactional
 	public Stores editStoreById(Integer id,StoresDto storeDto,MultipartFile photo) 
 			throws IOException{
@@ -158,17 +197,6 @@ public class StoresService {
                      .collect(Collectors.toList());
 	}
 	
-//	public List<StoresDto> searchStoreByCategory(Integer categoryId) { 
-		
-//		Optional <StoreCategory> storeCategory =  storeCategoryRepo.findById(categoryId);
-//		
-//		if(storeCategory.isPresent()) {
-			
-//			return storesRepo.searchStoreByCategory(categoryId);
-//		}
-		
-//		return null;
-//	}
 	
 	 public List<StoresDto> searchStoreByCategory(Integer categoryId) {
 	        List<Stores> stores = storesRepo.searchStoreByCategory(categoryId);
@@ -176,5 +204,28 @@ public class StoresService {
 	                     .map(this::convertToDto)
 	                     .collect(Collectors.toList());
 	    }
+	 
+	 public long getTotalStoresCount() {
+	        // 直接呼叫 JpaRepository 內建的 count() 方法
+	        return storesRepo.count();
+	    }
+	 
+	 public DashboardSummaryDto getSummary(Integer storeId) { //店家後台主頁功能顯示
+		 
+		
+		 	
+	        DashboardSummaryDto dto = new DashboardSummaryDto();
+	        
+	        dto.setRevenue(storesRepo.findTodayRevenueByStoreId(storeId));     //今日營業額
+	        dto.setOrders(storesRepo.countTodayOrdersByStoreId(storeId));      //今日訂單
+	        dto.setPendingOrders(storesRepo.countOrdersByStatus(storeId));          //待處理訂單
+	        
+
+
+	        return dto;
+	    }
+	 
+	 
+	 
 	 
 }

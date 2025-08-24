@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.dto;
+package com.ispan.foodmap_final.dto.product;
 
 import lombok.Data;
 

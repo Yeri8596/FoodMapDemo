@@ -139,5 +139,9 @@ public class MembersService {
 //		}
 //		return Optional.empty();
 //	}
-
+	
+	public long getTotalMembersCount() {
+        // 直接呼叫 JpaRepository 內建的 count() 方法
+        return memberRepo.count();
+    }
 }

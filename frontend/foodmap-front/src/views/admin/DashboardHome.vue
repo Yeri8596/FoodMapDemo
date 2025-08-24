@@ -47,9 +47,28 @@
             <div class="card">
             <div class="card-header"><h5 class="mb-0">快速操作</h5></div>
             <div class="list-group list-group-flush">
-                <a href="#" class="list-group-item list-group-item-action">
-                <i class="bi bi-plus-lg me-2"></i> 新增菜單項目
-                </a>
+
+                <button type="button" class="list-group-item list-group-item-action" @click="openAddProductModal">
+                    <i class="bi bi-plus-lg me-2"></i> 新增菜單項目
+                </button>
+
+                <Modal :show="isAddModalVisible" @close="closeAddProductModal">
+                    <template #header>
+                        <h5 class="modal-title">新增菜單項目</h5>
+                    </template>
+                    <template #body>
+                        <AddProductForm
+                            ref="addProductForm"
+                            :categories="productCategories"
+                            @product-added="handleAddProduct"
+                        />
+                        </template>
+                        <template #footer>
+                        <button type="button" class="btn btn-secondary" @click="openAddProductModal = false">取消</button>
+                        <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
+                    </template>
+                </Modal>
+                
                 <a href="#" class="list-group-item list-group-item-action">
                 <i class="bi bi-power me-2"></i> 暫停線上營業
                 </a>
@@ -72,18 +91,90 @@
 </template>
 
 <script>
+import axios from '@/plugins/axios';
+import Swal from 'sweetalert2';
+import Modal from '@/components/Modal.vue'; // 通用 Modal 元件
+import AddProductForm from '@/components/products/AddProductForm.vue';
+
+
+
 export default {
-    name: 'DashboardHome',
-    data() {
-        return {
-        // 這些資料未來應該從後端 API 獲取
-        summary: {
-            revenue: '8,750',
-            orders: 42,
-            pendingOrders: 3,
-            rating: 4.8,
+
+name: 'DashboardHome',
+components: {
+        Modal,
+        AddProductForm,
+},
+
+data() {
+    return {
+        // 資料從後端 API 獲取
+    summary: {
+        revenue: 0,
+        orders: 0,
+        pendingOrders: 0,
+        rating: 4.8,
+    },
+    isAddModalVisible: false,
+    productCategories: [], 
+    isLoading: true,
+    };
+},
+
+mounted() {
+    this.fetchDashboardData();
+    this.getProductCategories();
+},
+
+methods: {
+
+async fetchDashboardData() {
+        this.isLoading = true; // 開始讀取
+        try {
+            const response = await axios.get("/api/stores/dashboard"); //之後這裡要改，等寫完過濾器後要改控制跟邏輯，先暫時寫死了
+            this.summary = response.data;
+        } catch (error) {
+            console.error("載入總覽數據失敗:", error);
+            Swal.fire('錯誤', '無法載入總覽數據，請稍後再試。', 'error');
+        } finally {
+            this.isLoading = false; // 結束讀取
         }
-        };
+    },
+
+openAddProductModal() {
+    this.isAddModalVisible = true;
+},
+
+closeAddProductModal() {
+    this.isAddModalVisible = false;
+},
+
+submitAddForm() {
+    if (this.$refs.addProductForm) {
+        this.$refs.addProductForm.submitForm();
+    }
+},
+
+async getProductCategories() {
+    try {
+        const res = await axios.get("/api/product-categories");
+        this.productCategories = res.data;
+    } catch (error) {
+        console.error("載入產品類別失敗:", error);
+        Swal.fire('錯誤', '無法載入產品類別，新增功能可能無法正常使用。', 'error');
+    }
+},
+
+handleAddProduct() {
+    this.closeAddProductModal();
+    Swal.fire({
+        icon: 'success',
+        title: '新增成功！',
+        text: '新的菜單項目已成功建立。',
+        timer: 1500,
+        showConfirmButton: false,
+        });
+        }
     }
 }
 </script>

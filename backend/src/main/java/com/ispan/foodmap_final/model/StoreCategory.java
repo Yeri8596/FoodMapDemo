@@ -13,8 +13,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor
 @Entity
+@Data
 @Table(name = "store_category")
 
 public class StoreCategory {
@@ -31,33 +35,7 @@ public class StoreCategory {
 	@OneToMany(mappedBy = "storeCategory",cascade = { CascadeType.PERSIST, CascadeType.MERGE },fetch = FetchType.LAZY)
 	private List<Stores> stores;
 
-	public StoreCategory() {// 反射建立物件，把物件建立的主導權給hibernate
-	}
-
-	public Integer getId() {
-		return id;
-	}
-
-	public void setId(Integer id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public List<Stores> getStores() {
-		return stores;
-	}
-
-	public void setStores(List<Stores> stores) {
-		this.stores = stores;
-	}
-
+	
 }
 
 

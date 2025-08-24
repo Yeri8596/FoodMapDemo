@@ -1,6 +1,6 @@
 <template>
-    <div class="mb-4">
-        <label for="category-select" class="form-label">篩選商家類別：</label>
+    <div class="w-100">
+        <label for="category-select" class="form-label">店家類別：</label>
         <select id="category-select" class="form-select" :value="modelValue" @change="onCategoryChange">
         <option :value="null">所有類別</option>
         <option v-for="category in categories" :key="category.id" :value="category.id">

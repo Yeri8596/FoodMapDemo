@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.restful;
+package com.ispan.foodmap_final.controller;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ispan.foodmap_final.dto.StoresDto;
+import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.service.StoreCategoryService;
 import com.ispan.foodmap_final.service.StoresService;
@@ -26,7 +26,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping("/api/store-categories")
 @Tag(name="商家類別管理", description="用來管理商家類別資料")
-public class StoreCategoryRestController {
+public class StoreCategoryController {
 	
 	@Autowired
 	private StoreCategoryService storeCategoryService;

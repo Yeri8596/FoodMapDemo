@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.restful;
+package com.ispan.foodmap_final.controller;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.ispan.foodmap_final.dto.ProductsDto;
+import com.ispan.foodmap_final.dto.product.ProductsDto;
 import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.service.ProductsService;
@@ -31,7 +31,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping("/api/products")
 @Tag(name="菜單管理", description="用來管理菜單資料")
-public class ProductsRestController {
+public class ProductsController {
     
     @Autowired 
     private ProductsService productsService;
@@ -42,11 +42,11 @@ public class ProductsRestController {
 	@GetMapping 
 	@Operation(summary = "顯示所有菜單&關鍵字查詢" ,description = "顯示所有菜單&關鍵字查詢")
 	@ApiResponse(responseCode = "200", description = "顯示所有菜單&關鍵字查詢成功")
-	public List<ProductsDto> getProducts(@RequestParam(required = false) Integer storeId,
+	public List<ProductsDto> getProducts(
 										@RequestParam(required = false) String keyword,
 										@RequestParam(required = false) Integer categoryId
 			) {
-		return productsService.findProductsByStoreId(storeId,categoryId, keyword);
+		return productsService.findProductsByStoreId(categoryId, keyword);
 
 	}
 	
@@ -75,32 +75,24 @@ public class ProductsRestController {
 	}
 	
 
-	@PostMapping("/POST/products/{storeId}") 
+	@PostMapping("/POST/products") 
 	@Operation(summary = "根據店家ID新增商品" ,description = "根據店家ID新增商品")
 	@ApiResponse(responseCode = "200", description = "根據店家ID新增商品成功")
-	public ResponseEntity<ProductsDto> addProductPost(
-												@PathVariable Integer storeId,
-												@RequestPart ProductsDto productDto,
-												@RequestPart(value = "image", required = false)MultipartFile image)throws IOException{
-		
-	    // 將從路徑中得到的 storeId 設定回 DTO 中
-        // 這樣 Service 層才能夠正確地找到店家
-        productDto.setStoresId(storeId);
-
-        // 2. 呼叫 Service 層來執行新增邏輯
+	public ResponseEntity<ProductsDto> addProductPost(@RequestPart("product") ProductsDto productDto,
+													@RequestPart(value = "image", required = false)MultipartFile image)
+			throws IOException{
+	
         Products savedProduct = productsService.addProduct(productDto, image);
-        
-        // 3. 將儲存好的 Entity 轉換回 DTO，再回傳給前端
         ProductsDto responseDto = productsService.convertToDto(savedProduct);
 
-        // 4. 回傳 200 OK 以及新增成功的商品資料
         return ResponseEntity.ok(responseDto);
 	}
 	
 	@PutMapping("/PUT/products/{id}") 
 	@Operation(summary = "根據商品ID修改資料" ,description = "根據商品ID修改資料")
 	@ApiResponse(responseCode = "200", description = "修改產品資料成功")
-	public ResponseEntity<ProductsDto> editProdcutsPost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
+	public ResponseEntity<ProductsDto> editProdcutsPost(
+												@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
 												@RequestPart("product") ProductsDto productDto,
 												@RequestPart(value = "image", required = false) MultipartFile image
 			) throws IOException {
@@ -123,8 +115,9 @@ public class ProductsRestController {
 		
 		if(productsOp.isPresent()) {
 			productsService.deleteProductById(id);
-		
-		return ResponseEntity.noContent().build();
+			
+			  productsService.deleteProductById(id);
+		      return ResponseEntity.noContent().build();
 	
 	}
 		return  ResponseEntity.notFound().build();

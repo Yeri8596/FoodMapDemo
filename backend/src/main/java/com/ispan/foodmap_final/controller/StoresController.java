@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.restful;
+package com.ispan.foodmap_final.controller;
 
 import java.io.IOException;
 import java.util.List;
@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.ispan.foodmap_final.dto.StoresDto;
+import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
+import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
+import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.service.StoresService;
@@ -34,7 +37,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/stores")
 @Tag(name="店家管理", description="用來管理店家資料")
 
-public class StoresRestController {
+public class StoresController {
 
 
 	@Autowired
@@ -54,40 +57,6 @@ public class StoresRestController {
 		
 		return storesService.findStores(categoryId, keyword);
 	}
-	
-
-	
-//	@GetMapping("/{id}")
-//	public String findById(@PathVariable Integer id) {
-//		
-//		JSONArray array = new JSONArray();
-//		
-//		if(id != null) {
-//			
-//			Optional<Stores> store = storesService.findStoresById(id);
-//			
-//			if(store.isPresent()) {
-//				
-//				Stores storeFromDb = store.get();
-//				
-//				JSONObject item = (JSONObject) new JSONObject()
-//							.put("id",storeFromDb.getId())
-//							.put("name",storeFromDb.getName())
-//							.put("phone",storeFromDb.getPhone())
-//							.put("address",storeFromDb.getAddress())
-//							.put("description",storeFromDb.getDescription())
-//							.put("photo",storeFromDb.getPhoto())
-//							.put("dayOff",storeFromDb.getDayOff())
-//							.put("openingTime",storeFromDb.getOpeningTime())
-//							.put("closingTime",storeFromDb.getClosingTime());
-//							 
-//						array = array.put(item);
-//				}
-//			
-//			}
-//		
-//			return array.toString();
-//	}
 	
 	
 	@GetMapping("/GET/stores/{id}") 
@@ -112,9 +81,9 @@ public class StoresRestController {
 	@Operation(summary = "新增店家" ,description = "新增店家")
 	@ApiResponse(responseCode = "200", description = "新增店家成功")
 	public ResponseEntity<StoresDto> addStore(
-	        @RequestPart("store") StoresDto storeDto,
+	        @RequestPart("store") StoreRegisterDto storeRegisterDto,
 	        @RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
-	    Stores stores = storesService.addStore(storeDto, photo); // Service 回傳 Entity
+	    Stores stores = storesService.addStore(storeRegisterDto, photo); // Service 回傳 Entity
 	    StoresDto responseDto = storesService.convertToDto(stores);// Service 回傳 Entity
 
 	    return ResponseEntity.ok(responseDto);
@@ -175,5 +144,20 @@ public class StoresRestController {
 		return  ResponseEntity.notFound().build();
 	}
 	
+	@GetMapping("/dashboard")
+	@Operation(summary = "店家後台首頁顯示數據" ,description = "店家後台首頁顯示數據")
+	@ApiResponse(responseCode = "200", description = "店家後台首頁顯示數據成功")
+    public ResponseEntity<?> getDashboardSummary() {
+		
+		try {
+	        Integer storeId = 80;
+	        DashboardSummaryDto summary = storesService.getSummary(storeId);
+	        return ResponseEntity.ok(summary);
+	    } catch (Exception e) {
+	        e.printStackTrace(); // 印出錯誤
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("伺服器錯誤：" + e.getMessage());
+	    }
+	
+	}
 
 }

@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.ispan.foodmap_final.dto.ProductsDto;
+import com.ispan.foodmap_final.dto.product.ProductsDto;
 import com.ispan.foodmap_final.model.Products;
 
 public interface ProductsRespository extends JpaRepository<Products,Integer>{
@@ -16,20 +16,21 @@ public interface ProductsRespository extends JpaRepository<Products,Integer>{
 	List<Products> searchProductByKeyword(@Param("keyword") String keyword);
 	
 	//查看店家底下有哪些產品 
-	@Query(" SELECT p FROM Products p WHERE p.stores.id = :storeId ")
+	@Query(" SELECT p FROM Products p WHERE p.stores.id = :storeId AND p.isDeleted = false")
 	List<ProductsDto> searchProductByStore(@Param("storeId") Integer storeId);
 	
 	//查看類別底下有哪些商品
 	@Query(" SELECT p FROM Products p WHERE p.productCategory.id = :categoryId ")
 	List<Products> searchProductsByCategory(@Param("categoryId") Integer categoryId);
-	
+
 	//同時查詢類別&關鍵字
 	@Query("SELECT p FROM Products p WHERE p.productCategory.id = :categoryId AND( p.name LIKE %:keyword% OR p.description LIKE %:keyword%)")
 	List<Products> searchByKeywordAndCategory(@Param("categoryId") Integer categoryId, @Param("keyword") String keyword);
 	
 	
 	//查詢店家底下的產品且同時查詢類別&關鍵字
-	@Query("SELECT p FROM Products p WHERE p.stores.id = :storeId " +
+	@Query("SELECT p FROM Products p WHERE p.isDeleted = false " +
+				" AND p.stores.id = :storeId " +
 		       "AND (:categoryId IS NULL OR p.productCategory.id = :categoryId) " +
 		       "AND (:keyword IS NULL OR :keyword = '' OR p.name LIKE %:keyword% OR p.description LIKE %:keyword%)")
 		List<Products> searchInStore(
