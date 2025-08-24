@@ -1,13 +1,21 @@
 package com.ispan.foodmap_final.repository;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.ispan.foodmap_final.model.Reviews;
 
 public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
-	List<Reviews> findByMembers_MemberId(Integer memberId);
-	
-	List<Reviews> findByStores_Id(Integer storeId);
+	// 查詢某會員的所有評論
+	Page<Reviews> findByMembers_MemberIdAndIsActiveTrue(Integer memberId, Pageable pageable);
+
+	// 查詢某店家的所有評論
+	Page<Reviews> findByStores_IdAndIsActiveTrue(Integer storeId, Pageable pageable);
+
+	// 查詢某店家的平均評分（只算有效的評論）
+	@Query("SELECT AVG(r.rating) FROM Reviews r WHERE r.stores.id = :storeId AND r.isActive = true")
+	Double findAverageRatingByStoreId(@Param("storeId") Integer storeId);
 }

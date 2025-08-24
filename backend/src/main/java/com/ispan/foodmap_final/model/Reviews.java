@@ -45,10 +45,10 @@ public class Reviews {
 	private Stores stores;
 
 	@Column(nullable = false)
-	private Integer rating;
+	private Integer rating; // 評分 (1~5)
 
 	@Column(length = 1000)
-	private String content;
+	private String content; // 評論文字
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Temporal(TemporalType.TIMESTAMP)
@@ -58,10 +58,24 @@ public class Reviews {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date updatedAt;
 
+	@Column(nullable = false)
+	private Integer likesCount = 0; // 點讚數
+
+	@Column(nullable = false)
+	private Boolean isActive = true; // 是否有效 (軟刪除用)
+
 	@PrePersist
 	public void onCreate() {
 		if (createdAt == null) {
 			createdAt = new Date();
+		}
+
+		if (likesCount == null) {
+			likesCount = 0;
+		}
+
+		if (isActive == null) {
+			isActive = true;
 		}
 	}
 
