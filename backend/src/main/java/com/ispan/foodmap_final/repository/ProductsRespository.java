@@ -16,8 +16,9 @@ public interface ProductsRespository extends JpaRepository<Products,Integer>{
 	List<Products> searchProductByKeyword(@Param("keyword") String keyword);
 	
 	//查看店家底下有哪些產品 
+	// 將List<ProductsDto> 替換成 List<Products> 
 	@Query(" SELECT p FROM Products p WHERE p.stores.id = :storeId AND p.isDeleted = false")
-	List<ProductsDto> searchProductByStore(@Param("storeId") Integer storeId);
+	List<Products> searchProductByStore(@Param("storeId") Integer storeId);
 	
 	//查看類別底下有哪些商品
 	@Query(" SELECT p FROM Products p WHERE p.productCategory.id = :categoryId ")
@@ -37,6 +38,8 @@ public interface ProductsRespository extends JpaRepository<Products,Integer>{
 				@Param("storeId") Integer storeId, 
 				@Param("categoryId") Integer categoryId, 
 				@Param("keyword") String keyword);
+	
+	
 	
 	
 }

@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import axios from "axios";
 import noImage from "@/assets/images/no_image_logo.png";
+import { RouterLink } from "vue-router";
 
 // 存放店家資料
 const stores = ref([]);
@@ -51,13 +52,15 @@ onMounted(async () => {
             <div class="row g-4">
                 <div class="col-md-3" v-for="store in stores" :key="store.id">
                     <div class="card shadow-sm h-100">
-                        <img :src="store.storeImage ? `data:image/jpeg;base64,${store.storeImage}` : noImage"
-                            class="card-img-top" alt="store image" />
-                        <div class="card-body">
-                            <h5 class="card-title">{{ store.storeName }}</h5>
-                            <p class="card-text">營業時間：{{ store.openingTime }} - {{ store.closingTime }}</p>
-                            <p class="card-text text-muted">地址：{{ store.address }}</p>
-                        </div>
+                        <RouterLink :to="{ name: 'Menu', params: { id: store.id } }">
+                            <img :src="store.storeImage ? `data:image/jpeg;base64,${store.storeImage}` : noImage"
+                                class="card-img-top" alt="store image" />
+                            <div class="card-body">
+                                <h5 class="card-title">{{ store.storeName }}</h5>
+                                <p class="card-text">營業時間：{{ store.openingTime }} - {{ store.closingTime }}</p>
+                                <p class="card-text text-muted">地址：{{ store.address }}</p>
+                            </div>
+                        </RouterLink>
                     </div>
                 </div>
             </div>

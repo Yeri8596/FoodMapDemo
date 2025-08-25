@@ -92,7 +92,7 @@
                 </div>
             </div>
 
-            
+
             <!-- 右上角店家功能 -->
             <div class="d-flex align-items-center me-3 position-relative" @click="goTo('@/UserLogin')"
                 style="cursor: pointer;">
@@ -100,13 +100,23 @@
                 <!-- 店家專區圖示 -->
                 <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/storeplace.jpeg'" width="36"
                     height="36" />
-            
+
                 <!-- 商家專區 -->
                 <!-- <ul class="list-unstyled mb-0 px-2 pb-2">
                     <li><a @click="goTo('user/storeLogin')" class="dropdown-item text-danger">店家登入</a></li> 
                     <li><a @click="goTo('user/storeRegister')" class="dropdown-item text-danger">店家註冊</a></li> 
                 </ul> -->
-            </div>       
+            </div>
+
+            <!-- 購物車 -->
+            <div class="me-3">
+                <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
+                    :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
+                    :class="{ 'has-items': cartStore.memberCartCount > 0 }">
+                    <span class="mynaui--cart"></span>
+
+                </RouterLink>
+            </div>
 
             <!-- 右上角會員頭像 -->
             <div class="d-flex align-items-center me-4 position-relative" @click="toggleDropdown"
@@ -129,12 +139,12 @@
                         </div>
                     </div>
                     <hr class="my-1" />>
-                    
+
 
 
                     <!-- 功能選單連結 -->
                     <ul class="list-unstyled mb-0 px-2 pb-2">
-                        <li><a @click="goTo('login/UserLogin')" class="dropdown-item text-danger">登入</a></li> 
+                        <li><a @click="goTo('login/UserLogin')" class="dropdown-item text-danger">登入</a></li>
                         <!--未登入 才顯示 -->
                         <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
                         <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
@@ -155,6 +165,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia'
+import { useCartStore } from '@/stores/cart';
 
 
 const router = useRouter()
@@ -162,8 +173,10 @@ const showDropdown = ref(false)
 // const avatarUrl = '/src/assets/images/no_image_logo.png'
 const memberStore = useAuthStore();
 // 取 Pinia 狀態
+const auth = useAuthStore();
 
-const auth =useAuthStore();
+const cartStore = useCartStore();
+const { memberCartCount } = storeToRefs(cartStore);
 
 const { avatarUrl } = storeToRefs(memberStore);
 
@@ -188,6 +201,10 @@ function doLogout() {
 // onMounted(() => {
 //     memberStore.fetchMember()
 // })
+
+onMounted(() => {
+    cartStore.findCartByMember(1); //先預設memberId=1
+})
 </script>
 
 <style>
@@ -212,5 +229,37 @@ function doLogout() {
 
 .navbar-brand {
     font-size: 1.3rem;
+}
+
+
+.mynaui--cart {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23676869' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M16.5 21a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3m-8 0a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3M3.71 5.4h15.214c1.378 0 2.373 1.27 1.995 2.548l-1.654 5.6C19.01 14.408 18.196 15 17.27 15H8.112c-.927 0-1.742-.593-1.996-1.452zm0 0L3 3'/%3E%3C/svg%3E");
+}
+
+.cart-icon-wrapper {
+    position: relative;
+    display: inline-block;
+    padding: 0;
+}
+
+/* 購物車數量標籤樣式（使用偽元素） */
+.cart-icon-wrapper.has-items::after {
+    /* 使用 var() 函式來讀取 Vue 動態設定的 CSS 變數 */
+    content: var(--cart-count);
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    background-color: #f04e4e;
+    color: #fff;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
 }
 </style>

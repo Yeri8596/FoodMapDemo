@@ -16,6 +16,7 @@ import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.model.User;
+import com.ispan.foodmap_final.repository.ReviewsRepository;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.repository.UserRepository;
@@ -32,6 +33,9 @@ public class StoresService {
 	
 	@Autowired	
 	private UserRepository userRepo;
+	
+	@Autowired
+	private ReviewsRepository reviewRepo;
 	
 	
 	public Stores saveStore(Stores storesToSave) { // 將參數名稱改為 storeToSave 更清晰
@@ -121,6 +125,18 @@ public class StoresService {
 		 dto.setOpeningTime(stores.getOpeningTime());
 		 dto.setDayOff(stores.getDayOff());
 		 dto.setStoreCategoryId(stores.getStoreCategory().getId());
+		 
+		// 取得該店的平均評分
+			Double rating = reviewRepo.findAverageRatingByStoreId(stores.getId());
+			if(rating!= null) {
+				Double roundRating = Math.round(rating *10.0)/10.0;
+				dto.setRating(roundRating);
+			}else {
+				dto.setRating(0.0);
+			}
+			// 取得該店評論筆數
+			Integer countReviews = reviewRepo.countReviewsByStores_id(stores.getId());
+			dto.setRatingCount(countReviews);
 		 
 		// 如果圖片是存 DB (byte[])，就提供一個下載 API
 		 if (stores.getPhoto() != null) {

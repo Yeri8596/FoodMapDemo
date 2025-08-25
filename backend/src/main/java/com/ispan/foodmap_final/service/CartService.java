@@ -101,6 +101,19 @@ public class CartService {
 		}
 		return null;
 	}
+	@Transactional
+	public Carts updateCartQty(Integer memberId, Integer productId, Integer quantity) {
+		List<Carts> cartList = cartRepo.findByMembersAndProducts(memberId, productId);
+
+		if (!cartList.isEmpty()) {
+			Carts carts = cartList.get(0);
+				carts.setQuantity(quantity);
+				return carts;
+			}
+		
+		return null;
+	}
+	
 
 	// 移除購物車的單一品項
 	public void removeCartItem(Integer memberId, Integer productId) {

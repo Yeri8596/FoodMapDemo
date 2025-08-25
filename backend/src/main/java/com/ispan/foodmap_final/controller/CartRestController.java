@@ -68,7 +68,29 @@ public class CartRestController {
 		}
 
 	}
+	
+	// 只是要取得Cart的數量
+		@GetMapping("/find/quantity")
+		public ResponseEntity<Integer> findCartByMemberAndProduct(@RequestParam Integer memberId,
+				@RequestParam Integer productId) {
 
+			List<Carts> carts = cartService.findCartByMemberAndProduct(memberId, productId);
+
+			if (carts == null || carts.isEmpty()) {
+				return ResponseEntity.ok(null); //找不到該購物車商品(正常)
+			}
+
+			Integer quantity = carts.get(0).getQuantity();
+
+			if (quantity != null) {
+				return ResponseEntity.ok(quantity);
+			} else {
+				return ResponseEntity.notFound().build();
+
+			}
+		};
+
+		
 	// 將商品新增至購物車or 更新購物車單一商品的數量
 	@PostMapping("/add")
 	public ResponseEntity<CartMemberDto> addToCart(
@@ -98,6 +120,22 @@ public class CartRestController {
 
 		Carts updateCart = cartService.minusCartQty(cartDto.getMemberId(), cartDto.getProductId());
 		
+		List<Carts> carts = cartService.findCartByMemberAndStore(cartDto.getMemberId(), updateCart.getStores().getId());
+		CartMemberDto memberCartDto = cartService.convertToCartDto(cartDto.getMemberId(), carts);
+
+		return ResponseEntity.ok(memberCartDto);
+	}
+	
+	@PutMapping("/update")
+	public ResponseEntity<CartMemberDto> updateCartQty(@RequestBody CartRequestDto cartDto) {
+
+		if (cartDto.getMemberId() == null || cartDto.getProductId() == null) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		Carts updateCart = cartService.updateCartQty(cartDto.getMemberId(), cartDto.getProductId(),
+				cartDto.getQuantity());
+
 		List<Carts> carts = cartService.findCartByMemberAndStore(cartDto.getMemberId(), updateCart.getStores().getId());
 		CartMemberDto memberCartDto = cartService.convertToCartDto(cartDto.getMemberId(), carts);
 

@@ -21,6 +21,8 @@ public class ProductsDto {
 	
 	private Integer productCategoryId;
 	
+	private String productCategoryName;
+	
 	private String imageUrl;
 	
 }

@@ -59,22 +59,39 @@ public class StoresController {
 	}
 	
 	
-	@GetMapping("/GET/stores/{id}") 
-	@Operation(summary = "根據ID尋找店家" ,description = "根據ID尋找店家")
-	@ApiResponse(responseCode = "200", description = "根據ID尋找店家成功")
-	public  ResponseEntity<Stores> findById(@PathVariable Integer id) {
-		
-			Optional<Stores> store = storesService.findStoresById(id);
-			if(store.isPresent()) {
+			@GetMapping("/GET/stores/{id}") 
+			@Operation(summary = "根據ID尋找店家" ,description = "根據ID尋找店家")
+			@ApiResponse(responseCode = "200", description = "根據ID尋找店家成功")
+			public  ResponseEntity<Stores> findById(@PathVariable Integer id) {
 				
-				Stores stores = store.get();	
-				
-				return ResponseEntity.ok(stores);
-				
+					Optional<Stores> store = storesService.findStoresById(id);
+					
+					if(store.isPresent()) {
+						Stores stores = store.get();	
+						return ResponseEntity.ok(stores);
+					}
+					
+					return ResponseEntity.notFound().build();
 			}
+	
+	
+	// 0825 新增回傳值為StoresDto
+		@GetMapping("/{stordId}") 
+		@Operation(summary = "根據ID尋找店家" ,description = "根據ID尋找店家")
+		@ApiResponse(responseCode = "200", description = "根據ID尋找店家成功")
+		public  ResponseEntity<StoresDto> findByStoreId(@PathVariable Integer stordId) {
 			
-			return ResponseEntity.notFound().build();
-	}
+				Optional<Stores> store = storesService.findStoresById(stordId);
+				
+				if(store.isPresent()) {
+
+					Stores stores = store.get();	
+					StoresDto responseDto = storesService.convertToDto(stores);// Service 回傳 Entity
+					return ResponseEntity.ok(responseDto);
+				}
+				
+				return ResponseEntity.notFound().build();
+		}
 	
 	
 	@PostMapping("/POST/stores")

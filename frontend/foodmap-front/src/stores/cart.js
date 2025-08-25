@@ -13,14 +13,12 @@ export const useCartStore = defineStore('cart', () => {
     const pickupTime = ref('');
     const orderNotes = ref('');
     const orderId = ref('');
+    const countCart = ref(0);
     //computed
 
     // 計算某會員有幾台購物車
     const memberCartCount = computed(() => {
-        if (!carts.value.storeCarts) {
-            return 0;
-        }
-        return carts.value.storeCarts.length;
+        return carts.value?.storeCarts?.length || 0;
     })
 
 
@@ -35,6 +33,7 @@ export const useCartStore = defineStore('cart', () => {
             } else {
                 carts.value = { storeCarts: [] };
             }
+            countCart.value = carts.value.storeCarts.length; // 將查詢後的資料存入，會員有幾台購物車
         } catch (error) {
             console.log("error", error);
         }
@@ -51,13 +50,43 @@ export const useCartStore = defineStore('cart', () => {
             })
 
             if (response.data && response.data.storeCarts) {
-                console.log("response.data", response.data);
+                console.log("response.cart", response.data);
+                // cart.value = response.data;
                 cart.value = response.data;
             } else {
                 cart.value = { storeCarts: [] };
             }
         } catch (error) {
             console.log("error", error);
+        }
+    }
+
+    async function findQtyByMemberAndProduct(memberId, productId) {
+        try {
+
+            const response = await axiosapi.get(`/api/cart/find/quantity`, {
+                params: {
+                    memberId: memberId,
+                    productId: productId
+                }
+            });
+
+            if (response.data) {
+                console.log("response.qty", response.data);
+
+                return response.data;
+            } else {
+                cart.value = { storeCarts: [] };
+            }
+        } catch (error) {
+            //沒有查到購物車有該品項
+            if (error.response && error.response.status === 404) {
+                return null;
+            } else {
+                console.log("error", error);
+                return null;
+            }
+
         }
     }
 
@@ -69,8 +98,21 @@ export const useCartStore = defineStore('cart', () => {
                 quantity: quantity
             })
             console.log("購物車商品數量加入成功", response.data);
+            Swal.fire({
+                title: "成功！",
+                text: "已成功加入購物車！",
+                icon: "success",
+                timer: 1500,
+                showConfirmButton: false
+            });
+            // cart.value = response.data;
             cart.value = response.data;
         } catch (error) {
+            Swal.fire({
+                title: "錯誤",
+                text: "無法將商品加入購物車：" + error.message,
+                icon: "error"
+            });
             console.log("error", error);
         }
     }
@@ -83,6 +125,39 @@ export const useCartStore = defineStore('cart', () => {
                 quantity: quantity
             })
             console.log("購物車商品數量減少成功", response.data);
+            cart.value = response.data;
+
+        } catch (error) {
+            console.log("error", error);
+        }
+    }
+
+    async function addOrUpdateCartItem(memberId, productId, quantity) {
+
+        try {
+
+            const existingQty = await findQtyByMemberAndProduct(memberId, productId);
+
+            let response;
+
+            if (typeof existingQty === 'number') {
+                response = await axiosapi.put("/api/cart/update", {
+                    memberId: memberId,
+                    productId: productId,
+                    quantity: quantity
+                })
+                console.log("購物車商品數量更新成功", response.data);
+
+            } else {
+                response = await axiosapi.post("/api/cart/add", {
+                    memberId: memberId,
+                    productId: productId,
+                    quantity: quantity
+                })
+                console.log("購物車商品數量加入成功", response.data);
+            }
+
+            // cart.value = response.data;
             cart.value = response.data;
         } catch (error) {
             console.log("error", error);
@@ -100,6 +175,7 @@ export const useCartStore = defineStore('cart', () => {
 
             })
             console.log("購物車商品刪除成功", response.data);
+            // cart.value = response.data;
             cart.value = response.data;
         } catch (error) {
             console.log("error", error);
@@ -146,9 +222,13 @@ export const useCartStore = defineStore('cart', () => {
     // return
     return {
         cart, carts, memberCartCount,
+        pickupDate, pickupTime,
+        orderId, orderNotes, countCart,
+
         findCartByMember, findCartByMemberAndStore,
         addCartItem, minusCartItem, deleteCart,
-        pickupDate, pickupTime, setPickInfo,
-        orderNotes, setNotes, createOrder, orderId
+        setPickInfo, setNotes, createOrder,
+        addOrUpdateCartItem,
+        findQtyByMemberAndProduct
     }
 })

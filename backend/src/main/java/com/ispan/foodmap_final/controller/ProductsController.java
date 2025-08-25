@@ -1,4 +1,5 @@
 package com.ispan.foodmap_final.controller;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -27,119 +28,116 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@CrossOrigin(origins = "http://localhost:5173") 
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/products")
-@Tag(name="菜單管理", description="用來管理菜單資料")
+@Tag(name = "菜單管理", description = "用來管理菜單資料")
 public class ProductsController {
-    
-    @Autowired 
-    private ProductsService productsService;
-    
+
+	@Autowired
+	private ProductsService productsService;
+
 	@Autowired
 	private ProductsRespository productsRepo;
-    
-	@GetMapping 
-	@Operation(summary = "顯示所有菜單&關鍵字查詢" ,description = "顯示所有菜單&關鍵字查詢")
+
+	@GetMapping
+	@Operation(summary = "顯示所有菜單&關鍵字查詢", description = "顯示所有菜單&關鍵字查詢")
 	@ApiResponse(responseCode = "200", description = "顯示所有菜單&關鍵字查詢成功")
-	public List<ProductsDto> getProducts(
-										@RequestParam(required = false) String keyword,
-										@RequestParam(required = false) Integer categoryId
-			) {
+	public List<ProductsDto> getProducts(@RequestParam(required = false) String keyword,
+			@RequestParam(required = false) Integer categoryId) {
 		return productsService.findProductsByStoreId(categoryId, keyword);
 
 	}
-	
 
-	
-	@GetMapping("/GET/products/{id}") 
-	@Operation(summary = "根據商品ID查找商品" ,description = "根據商品ID查找商品")
+	// 0825 新增用店家ID查詢菜單(使用者)
+	@GetMapping("/findByStore")
+	@Operation(summary = "顯示所有菜單&關鍵字查詢", description = "顯示所有菜單&關鍵字查詢")
+	@ApiResponse(responseCode = "200", description = "顯示所有菜單&關鍵字查詢成功")
+	public List<ProductsDto> getProductByStoreId(@RequestParam(required = false) Integer storeId
+//			@RequestParam(required = false) Integer categoryId, @RequestParam(required = false) String keyword
+			) {
+
+		return productsService.findProductsByStoreId2(storeId);
+
+	};
+
+	@GetMapping("/GET/products/{id}")
+	@Operation(summary = "根據商品ID查找商品", description = "根據商品ID查找商品")
 	@ApiResponse(responseCode = "200", description = "根據商品ID查找商品成功")
-	public ResponseEntity<ProductsDto> findByProductId(@PathVariable Integer id) 
-		{
-		
-	    Optional<Products> productOptional = productsService.findProductsById(id);
+	public ResponseEntity<ProductsDto> findByProductId(@PathVariable Integer id) {
+
+		Optional<Products> productOptional = productsService.findProductsById(id);
 
 		if (productOptional.isPresent()) {
-	        //  從資料庫中找到 Entity
-	        Products productEntity = productOptional.get();
-	        //  將 Entity 轉換為 DTO
-	        ProductsDto responseDto = productsService.convertToDto(productEntity);
-	        //  回傳 DTO
-	        return ResponseEntity.ok(responseDto);
-	    } else {
-	        // 如果找不到，回傳 404
-	        return ResponseEntity.notFound().build();
-	    }
-			
-	}
-	
-
-	@PostMapping("/POST/products") 
-	@Operation(summary = "根據店家ID新增商品" ,description = "根據店家ID新增商品")
-	@ApiResponse(responseCode = "200", description = "根據店家ID新增商品成功")
-	public ResponseEntity<ProductsDto> addProductPost(@RequestPart("product") ProductsDto productDto,
-													@RequestPart(value = "image", required = false)MultipartFile image)
-			throws IOException{
-	
-        Products savedProduct = productsService.addProduct(productDto, image);
-        ProductsDto responseDto = productsService.convertToDto(savedProduct);
-
-        return ResponseEntity.ok(responseDto);
-	}
-	
-	@PutMapping("/PUT/products/{id}") 
-	@Operation(summary = "根據商品ID修改資料" ,description = "根據商品ID修改資料")
-	@ApiResponse(responseCode = "200", description = "修改產品資料成功")
-	public ResponseEntity<ProductsDto> editProdcutsPost(
-												@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
-												@RequestPart("product") ProductsDto productDto,
-												@RequestPart(value = "image", required = false) MultipartFile image
-			) throws IOException {
-		
-        Products updatedProductEntity = productsService.editProductById(id, productDto, image);
-
-        ProductsDto responseDto = productsService.convertToDto(updatedProductEntity); 
-
-        return ResponseEntity.ok(responseDto);
+			// 從資料庫中找到 Entity
+			Products productEntity = productOptional.get();
+			// 將 Entity 轉換為 DTO
+			ProductsDto responseDto = productsService.convertToDto(productEntity);
+			// 回傳 DTO
+			return ResponseEntity.ok(responseDto);
+		} else {
+			// 如果找不到，回傳 404
+			return ResponseEntity.notFound().build();
 		}
 
-	
+	}
+
+	@PostMapping("/POST/products")
+	@Operation(summary = "根據店家ID新增商品", description = "根據店家ID新增商品")
+	@ApiResponse(responseCode = "200", description = "根據店家ID新增商品成功")
+	public ResponseEntity<ProductsDto> addProductPost(@RequestPart("product") ProductsDto productDto,
+			@RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
+
+		Products savedProduct = productsService.addProduct(productDto, image);
+		ProductsDto responseDto = productsService.convertToDto(savedProduct);
+
+		return ResponseEntity.ok(responseDto);
+	}
+
+	@PutMapping("/PUT/products/{id}")
+	@Operation(summary = "根據商品ID修改資料", description = "根據商品ID修改資料")
+	@ApiResponse(responseCode = "200", description = "修改產品資料成功")
+	public ResponseEntity<ProductsDto> editProdcutsPost(@PathVariable Integer id, // 以實際ID為準，前端傳進來的ID不一定是實際ID
+			@RequestPart("product") ProductsDto productDto,
+			@RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
+
+		Products updatedProductEntity = productsService.editProductById(id, productDto, image);
+
+		ProductsDto responseDto = productsService.convertToDto(updatedProductEntity);
+
+		return ResponseEntity.ok(responseDto);
+	}
+
 	@DeleteMapping("/DELETE/products/{id}") // 左邊網址上的storeId，不是javabean
-	@Operation(summary = "刪除產品資料" ,description = "刪除產品資料")
+	@Operation(summary = "刪除產品資料", description = "刪除產品資料")
 	@ApiResponse(responseCode = "204", description = "刪除產品資料成功")
 	public ResponseEntity<Void> deleteProdcuts(@PathVariable Integer id) {
-		
-		
+
 		Optional<Products> productsOp = productsService.findProductsById(id);
-		
-		if(productsOp.isPresent()) {
+
+		if (productsOp.isPresent()) {
 			productsService.deleteProductById(id);
-			
-			  productsService.deleteProductById(id);
-		      return ResponseEntity.noContent().build();
-	
+
+			productsService.deleteProductById(id);
+			return ResponseEntity.noContent().build();
+
+		}
+		return ResponseEntity.notFound().build();
 	}
-		return  ResponseEntity.notFound().build();
-	}
-	
-	@GetMapping("/{id}/photo") //讀取照片控制
+
+	@GetMapping("/{id}/photo") // 讀取照片控制
 	public ResponseEntity<byte[]> getProductPhoto(@PathVariable Integer id) {
-	    Products products = productsRepo.findById(id)
-	            .orElseThrow(() -> new RuntimeException("找不到指定的商品 ID " + id));
+		Products products = productsRepo.findById(id).orElseThrow(() -> new RuntimeException("找不到指定的商品 ID " + id));
 
-	    if (products.getImage() == null) {
-	        return ResponseEntity.notFound().build();
-	    }
-	    
-	    Tika tika = new Tika(); //有在pom檔引用Tika，可以根據檔案內容自動判斷檔案類型
-	    String mimeType = tika.detect(products.getImage());
+		if (products.getImage() == null) {
+			return ResponseEntity.notFound().build();
+		}
 
+		Tika tika = new Tika(); // 有在pom檔引用Tika，可以根據檔案內容自動判斷檔案類型
+		String mimeType = tika.detect(products.getImage());
 
-	    return ResponseEntity.ok()
-	            .header("Content-Type", mimeType) // 或改成 image/png
-	            .body(products.getImage());
+		return ResponseEntity.ok().header("Content-Type", mimeType) // 或改成 image/png
+				.body(products.getImage());
 	}
-	
-	
+
 }
