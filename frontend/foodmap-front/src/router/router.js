@@ -20,6 +20,7 @@ import CheckOutOK from "@/views/member/CheckOutOK.vue";
 import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
+import ReviewTest from "@/views/store/ReviewTest.vue";
 
 
 //前台路由
@@ -124,6 +125,11 @@ const routes = [
                 component: AddStoreForm,
                 name: "AddStore"
             },
+            {
+                path: "/store/reviewTest",
+                component: ReviewTest,
+                name: "ReviewTest"
+            },
         ]
     },
 
@@ -169,9 +175,9 @@ const routes = [
         //         next('/Login/UserLogin'); 
         //     }
         // },
-            children: [
+        children: [
             {
-                path: '', 
+                path: '',
                 component: SuperAdminDashboard,
                 name: 'SuperAdminDashboard',
             },

@@ -15,7 +15,7 @@
                         <!-- 愛心切換 -->
                         <i :class="[
                             'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-4',
-                            store.isActive ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
+                            store.isFavorite ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
                         ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
                         </i>
                     </div>
@@ -67,7 +67,7 @@ async function fetchFavorites() {
         // 加上 isActive 狀態
         favoriteStores.value = result.map(item => ({
             ...item,
-            isActive: true // 預設後端傳回來的都已收藏
+            isFavorite: true // 預設後端傳回來的都已收藏
         }))
     } catch (err) {
         errorMsg.value = '取得收藏失敗，請稍後再試'
@@ -81,12 +81,11 @@ async function toggleFavorite(store) {
             memberId: memberId,
             storeId: store.storeId
         })
-        store.isActive = res.data.favorited // 後端回傳 true/false，直接切換
+        store.isFavorite = res.data.favorited // 後端回傳 true/false，直接切換
     } catch (err) {
         console.error('切換收藏失敗', err)
     }
 }
-
 
 // 圖片失敗時替換為預設圖
 function handleImageError(e) {
