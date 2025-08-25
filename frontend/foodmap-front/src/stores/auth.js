@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import api from '@/plugins/axios';
 
+
 function decodeJwtPayload(token) {
     try {
         const base64Url = token.split('.')[1];
@@ -35,6 +36,10 @@ export const useAuthStore = defineStore('auth', {
         isAdmin: (s) => String(s.userType).toLowerCase() === 'admin', // 視你的實際字樣調整
         isMember: (s) => String(s.userType).toLowerCase() === 'member',
         isStore: (s) => String(s.userType).toLowerCase() === 'store',
+
+        // 若 state 沒同步過，也可臨時從 token 解析（保險）
+        memberId: (s) => s.userId || extractClaims(s.token).userId,
+
     },
     actions: {
         setRemember(v) {
@@ -44,7 +49,7 @@ export const useAuthStore = defineStore('auth', {
             if (this.token) {
                 // 依「記住我」把 token 放正確的存放區
                 if (this.remember) { localStorage.setItem('token', this.token); sessionStorage.removeItem('token'); }
-                else { SS.setItem('token', this.token); LS.removeItem('token'); }
+                else { sessionStorage.setItem('token', this.token); localStorage.removeItem('token'); }
             }
         },
 
@@ -88,7 +93,7 @@ export const useAuthStore = defineStore('auth', {
                 await this.logout();
                 return;
             }
-            this._persistClaimsFromToken(this.token);
+            this._persistProfile(this.token);
         },
 
 

@@ -117,7 +117,7 @@ public class UserController {
 	
 	
 	
-	@GetMapping("/userinfo") //跳轉個人頁面
+	@GetMapping("/memberProfile") //跳轉個人頁面
 	public String userInfo(HttpSession session, Model model) {
 		Object loginData = session.getAttribute("LOGIN_USER");
 		if (loginData == null) {

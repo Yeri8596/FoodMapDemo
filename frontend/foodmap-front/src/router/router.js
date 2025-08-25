@@ -83,6 +83,7 @@ const routes = [
                 path: "/store/orders",
                 component: StoreOrders,
                 name: "StoreOrders"
+                
             },
             {
                 path: "/admin/orders",
@@ -97,18 +98,20 @@ const routes = [
             {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
-                name: "Cart"
+                name: "Cart",
+                meta: { requiresAuth: true, requiresMember: true }
             },
             {
                 path: "/cart/outside",
                 component: CartOutside,
                 name: "CartOutside",
-                meta: { requiresAuth: true, requiresStore: true }
+                meta: { requiresAuth: true, requiresMember: true }
             },
             {
                 path: "/cart/checkout/:memberId?/:storeId?",
                 component: Checkout,
-                name: "CartCheckout"
+                name: "CartCheckout",
+                meta: { requiresAuth: true, requiresMember: true }
             }, {
                 path: "/cart/checkoutOK",
                 component: CheckOutOK,
@@ -143,7 +146,8 @@ const routes = [
             {
                 path: "products",
                 component: Products,
-                name: "Products"
+                name: "Products",
+                meta: { requiresAuth: true, requiresStore: true }
             },
         ]
     },
@@ -161,10 +165,17 @@ router.beforeEach((to) => {
     if (to.meta.requiresAuth && !auth.isAuthed) {
         return { path: '/login/UserLogin', query: { redirect: to.fullPath } };
     }
+        if (to.meta.requiresStore && !auth.isStore) {
+        return { path: '/login/UserLogin' };
+    }
+        if (to.meta.requiresMember && !auth.isMember) {
+        return { path: '/login/UserLogin' };
+    }
     if (to.meta.requiresAdmin && !auth.isAdmin) {
         return { path: '/' };
     }
 });
 
+// 先寫跳轉登入 後續在分流角色
 
 export default router;
