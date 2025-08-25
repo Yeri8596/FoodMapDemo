@@ -1,5 +1,7 @@
 package com.ispan.foodmap_final.dto.review;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,8 +28,10 @@ public class ReviewRequestDto {
 
 	private Integer storeId;
 
+	@NotNull
 	private Integer rating;
 
+	@Size(max = 1000)
 	private String content;
 
 }

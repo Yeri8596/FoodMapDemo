@@ -1,17 +1,21 @@
 package com.ispan.foodmap_final.service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ispan.foodmap_final.dto.review.MemberReviewResponseDto;
+import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Reviews;
 import com.ispan.foodmap_final.model.Stores;
@@ -71,6 +75,188 @@ public class ReviewService {
 	}
 
 	/**
+	 * 查詢某會員的所有留言（會員中心用）
+	 * 
+	 * @param memberId 會員 ID
+	 * @param page     第幾頁（從 0 開始）
+	 * @param size     每頁要幾筆
+	 * @return Page<MemberReviewResponseDto> 分頁後的評論資料
+	 */
+	@Transactional(readOnly = true)
+	public Page<MemberReviewResponseDto> findByMemberId(Integer memberId, int page, int size) {
+		// 先定義排序條件：依建立時間新到舊
+		Sort sortByCreatedAt = Sort.by(Sort.Direction.DESC, "createdAt");
+
+		// 再建立分頁物件，帶上排序
+		Pageable pageable = PageRequest.of(page, size, sortByCreatedAt);
+
+		// 查詢該會員的評論（只取 isActive = true 的）
+		Page<Reviews> reviewPage = reviewsRepo.findByMembers_MemberIdAndIsActiveTrue(memberId, pageable);
+
+		// 建立 DTO 清單
+		List<MemberReviewResponseDto> list = new ArrayList<>();
+
+		// 用 for 迴圈逐一轉換
+		for (Reviews r : reviewPage.getContent()) {
+			MemberReviewResponseDto response = new MemberReviewResponseDto();
+
+			response.setReviewId(r.getReviewId());
+			response.setStoreName(r.getStores().getName());
+			response.setRating(r.getRating());
+			response.setContent(r.getContent());
+			response.setCreatedAt(r.getCreatedAt());
+			list.add(response);
+		}
+
+		// 包裝成 Page，保留分頁資訊
+		return new PageImpl<>(list, pageable, reviewPage.getTotalElements());
+	}
+
+	/**
+	 * 查詢某店家的評論（支援分頁 + 排序）
+	 *
+	 * <p>
+	 * 此方法用於店家前台，依照傳入的排序方式（熱門、最新、最高、最低），來決定要用什麼欄位進行排序，最後再轉換成 ReviewResponseDto
+	 * 回傳給前端。
+	 * </p>
+	 *
+	 * @param storeId 店家 ID
+	 * @param page    第幾頁（從 0 開始）
+	 * @param size    每頁要幾筆資料
+	 * @param sort    排序方式（"hot"、"new"、"high"、"low"）
+	 * @return Page<ReviewResponseDto> 包含分頁資訊與評論清單
+	 */
+	@Transactional(readOnly = true)
+	public Page<ReviewResponseDto> findByStoreId(Integer storeId, int page, int size, String sort) {
+		Sort s;
+
+		// 熱門（預設）：按讚數多 → 時間新
+		if (sort == null || "hot".equals(sort)) {
+			Sort sortByLikes = Sort.by(Sort.Direction.DESC, "likesCount");
+			Sort sortByCreatedAt = Sort.by(Sort.Direction.DESC, "createdAt");
+			s = sortByLikes.and(sortByCreatedAt);
+		}
+
+		// 最新：只依建立時間新到舊
+		else if ("new".equals(sort)) {
+			s = Sort.by(Sort.Direction.DESC, "createdAt");
+		}
+
+		// 評分最高：評分高到低 → 時間新
+		else if ("high".equals(sort)) {
+			Sort sortByRating = Sort.by(Sort.Direction.DESC, "rating");
+			Sort sortByCreatedAt = Sort.by(Sort.Direction.DESC, "createdAt");
+			s = sortByRating.and(sortByCreatedAt);
+		}
+
+		// 評分最低：評分低到高 → 時間新
+		else if ("low".equals(sort)) {
+			Sort sortByRating = Sort.by(Sort.Direction.ASC, "rating"); // 評分低到高
+			Sort sortByCreatedAt = Sort.by(Sort.Direction.DESC, "createdAt");
+			s = sortByRating.and(sortByCreatedAt);
+		}
+
+		// 其他未知情況，保險起見也用熱門排序
+		else {
+			Sort sortByLikes = Sort.by(Sort.Direction.DESC, "likesCount");
+			Sort sortByCreatedAt = Sort.by(Sort.Direction.DESC, "createdAt");
+			s = sortByLikes.and(sortByCreatedAt);
+		}
+
+		// 建立分頁條件
+		Pageable pageable = PageRequest.of(page, size, s);
+
+		// 撈出資料
+		Page<Reviews> reviewPage = reviewsRepo.findByStores_IdAndIsActiveTrue(storeId, pageable);
+
+		// 轉換成 DTO
+		List<ReviewResponseDto> list = new ArrayList<>();
+
+		for (Reviews r : reviewPage.getContent()) {
+			ReviewResponseDto response = new ReviewResponseDto();
+
+			response.setReviewId(r.getReviewId());
+			response.setUserName(r.getMembers().getName());
+			response.setRating(r.getRating());
+			response.setContent(r.getContent());
+			response.setCreatedAt(r.getCreatedAt());
+			response.setLikesCount(r.getLikesCount());
+			list.add(response);
+		}
+		// 把 DTO 清單、分頁設定、總筆數組合起來，回傳一個完整的分頁物件 Page<ReviewResponseDto> 給前端
+		return new PageImpl<>(list, pageable, reviewPage.getTotalElements());
+	}
+
+	/**
+	 * 查詢最新一筆留言（按建立時間排序）
+	 * 
+	 * @return 最新的 Reviews 物件，若沒有資料則回 null
+	 */
+	@Transactional(readOnly = true)
+	public ReviewResponseDto findLatestReview() {
+		// 先定義排序條件：依建立時間新到舊
+		Sort sortByCreatedAt = Sort.by(Sort.Direction.DESC, "createdAt");
+
+		// 再建立分頁物件，只取第 1 筆
+		Pageable pageable = PageRequest.of(0, 1, sortByCreatedAt);
+
+		// 從資料庫查詢
+		Page<Reviews> page = reviewsRepo.findAll(pageable);
+		List<Reviews> list = page.getContent();
+
+		if (list.isEmpty()) {
+			return null;
+		}
+
+		// 轉換成 DTO
+		Reviews r = list.get(0);
+		ReviewResponseDto response = new ReviewResponseDto();
+		response.setReviewId(r.getReviewId());
+		response.setUserName(r.getMembers().getName());
+		response.setRating(r.getRating());
+		response.setContent(r.getContent());
+		response.setCreatedAt(r.getCreatedAt());
+		response.setLikesCount(r.getLikesCount());
+
+		return response;
+	}
+
+	/**
+	 * 分頁查詢留言（每頁固定 5 筆，按建立時間由新到舊排序）
+	 * 
+	 * @param pageNumber 頁碼（從 1 開始）
+	 * @return 分頁物件 Page<Reviews>
+	 */
+	@Transactional(readOnly = true)
+	public Page<ReviewResponseDto> findByPage(Integer pageNumber) {
+		// 先定義排序條件：依建立時間新到舊
+		Sort sortByCreatedAt = Sort.by(Sort.Direction.DESC, "createdAt");
+
+		// 再建立分頁物件
+		Pageable pageable = PageRequest.of(pageNumber - 1, 5, sortByCreatedAt);
+
+		// 查詢資料
+		Page<Reviews> reviewPage = reviewsRepo.findAll(pageable);
+
+		// 建立 DTO 清單
+		List<ReviewResponseDto> list = new ArrayList<>();
+
+		for (Reviews r : reviewPage.getContent()) {
+			ReviewResponseDto reponse = new ReviewResponseDto();
+			reponse.setReviewId(r.getReviewId());
+			reponse.setUserName(r.getMembers().getName());
+			reponse.setRating(r.getRating());
+			reponse.setContent(r.getContent());
+			reponse.setCreatedAt(r.getCreatedAt());
+			reponse.setLikesCount(r.getLikesCount());
+			list.add(reponse);
+		}
+
+		// 包裝成 Page 回傳
+		return new PageImpl<>(list, pageable, reviewPage.getTotalElements());
+	}
+
+	/**
 	 * 更新留言內容與評分
 	 * 
 	 * @param reviewId 要更新的留言 ID
@@ -104,63 +290,38 @@ public class ReviewService {
 	}
 
 	/**
-	 * 刪除留言
+	 * 軟刪除留言（把 isActive 設為 false）
 	 * 
 	 * @param id 留言 ID
 	 */
-	public void deleteById(Integer id) {
-		reviewsRepo.deleteById(id);
+	@Transactional
+	public boolean deleteById(Integer id) {
+		Optional<Reviews> op = reviewsRepo.findById(id);
+
+		if (op.isPresent()) {
+			Reviews review = op.get();
+			review.setIsActive(false);
+			reviewsRepo.save(review);
+			return true;
+		}
+		return false;
 	}
 
 	/**
-	 * 查詢某會員的所有留言
-	 * 
-	 * @param memberId 會員 ID
-	 * @return 該會員的所有留言列表
-	 */
-	@Transactional(readOnly = true)
-	public List<Reviews> findByMemberId(Integer memberId) {
-		return reviewsRepo.findByMembers_MemberId(memberId);
-	}
-
-	/**
-	 * 查詢某店家的所有留言
-	 * 
+	 * 查詢某店家的平均評分
+	 *
+	 * <p>
+	 * 此方法會計算指定店家所有有效留言（isActive = true）的平均評分，若該店家目前沒有任何評分，則回傳 0.0。
+	 * </p>
+	 *
 	 * @param storeId 店家 ID
-	 * @return 該店家的所有留言列表
+	 * @return 平均評分（小數點一位，例如 4.8；若無評分則回傳 0.0）
 	 */
 	@Transactional(readOnly = true)
-	public List<Reviews> findByStoreId(Integer storeId) {
-		return reviewsRepo.findByStores_Id(storeId);
-	}
-
-	/**
-	 * 查詢最新一筆留言（按建立時間排序）
-	 * 
-	 * @return 最新的 Reviews 物件，若沒有資料則回 null
-	 */
-	@Transactional(readOnly = true)
-	public Reviews findLatestReview() {
-		Pageable pageable = PageRequest.of(0, 1, Sort.Direction.DESC, "createdAt");
-
-		// 使用分頁查詢（只取 1 筆最新的）
-		Page<Reviews> page = reviewsRepo.findAll(pageable);
-		List<Reviews> list = page.getContent();
-
-		return list.isEmpty() ? null : list.get(0);
-	}
-
-	/**
-	 * 分頁查詢留言（每頁固定 5 筆，按建立時間由新到舊排序）
-	 * 
-	 * @param pageNumber 頁碼（從 1 開始）
-	 * @return 分頁物件 Page<Reviews>
-	 */
-	@Transactional(readOnly = true)
-	public Page<Reviews> findByPage(Integer pageNumber) {
-		Pageable pageable = PageRequest.of(pageNumber - 1, 5, Sort.Direction.DESC, "createdAt");
-
-		return reviewsRepo.findAll(pageable);
+	public double getAverageRating(Integer storeId) {
+		Double avg = reviewsRepo.findAverageRatingByStoreId(storeId);
+		// 如果沒有評論，avg 會是 null → 回傳 0.0
+		return avg != null ? Math.round(avg * 10.0) / 10.0 : 0.0;
 	}
 
 }

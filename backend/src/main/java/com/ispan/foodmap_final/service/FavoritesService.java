@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,7 +39,16 @@ public class FavoritesService {
 		Optional<Favorites> op = favoritesRepo.findByMembers_MemberIdAndStores_Id(memberId, storeId);
 
 		if (op.isPresent()) {
-			return op.get();
+			Favorites exist = op.get();
+
+			// 如果存在但被取消收藏 → 恢復啟用
+			if (!exist.getIsActive()) {
+				exist.setIsActive(true);
+				exist.setCreatedAt(new Date());
+				return favoritesRepo.save(exist);
+			}
+			// 已經收藏中 → 直接回傳
+			return exist;
 		}
 
 		Members member = memberRepo.findById(memberId).orElse(null);
@@ -49,8 +59,12 @@ public class FavoritesService {
 		}
 
 		Favorites favorites = new Favorites();
+
 		favorites.setMembers(member);
 		favorites.setStores(store);
+		favorites.setIsActive(true);
+		favorites.setCreatedAt(new Date()); // 第一次收藏時間
+		favorites.setUpdatedAt(new Date()); // 同步第一次收藏時間
 
 		return favoritesRepo.save(favorites);
 	}
@@ -67,15 +81,25 @@ public class FavoritesService {
 	}
 
 	/**
-	 * 取消收藏
+	 * 取消收藏(軟刪除)
+	 *
+	 * 將 isActive 改為 false
 	 *
 	 * @param memberId 會員 ID
 	 * @param storeId  店家 ID
 	 * @return true = 有刪到資料；false = 原本就沒有這筆收藏
 	 */
 	public boolean removeFavorite(Integer memberId, Integer storeId) {
-		long fav = favoritesRepo.deleteByMembers_MemberIdAndStores_Id(memberId, storeId);
-		return fav > 0;
+		Optional<Favorites> op = favoritesRepo.findByMembers_MemberIdAndStores_Id(memberId, storeId);
+		if (op.isPresent() && op.get().getIsActive()) {
+			Favorites favorite = op.get();
+
+			favorite.setIsActive(false);
+			favorite.setUpdatedAt(new Date());
+			favoritesRepo.save(favorite);
+			return true;
+		}
+		return false;
 	}
 
 	/**
@@ -87,7 +111,7 @@ public class FavoritesService {
 	 */
 	@Transactional(readOnly = true)
 	public boolean isFavorited(Integer memberId, Integer storeId) {
-		return favoritesRepo.existsByMembers_MemberIdAndStores_Id(memberId, storeId);
+		return favoritesRepo.existsByMembers_MemberIdAndStores_IdAndIsActiveTrue(memberId, storeId);
 	}
 
 	/**
@@ -98,7 +122,7 @@ public class FavoritesService {
 	 */
 	@Transactional(readOnly = true)
 	public List<Favorites> findByMemberId(Integer memberId) {
-		return favoritesRepo.findAllByMembers_MemberIdOrderByCreatedAtDesc(memberId);
+		return favoritesRepo.findAllByMembers_MemberIdAndIsActiveTrueOrderByCreatedAtDesc(memberId);
 	}
 
 	/**
@@ -109,7 +133,7 @@ public class FavoritesService {
 	 */
 	@Transactional(readOnly = true)
 	public long countByStoreId(Integer storeId) {
-		return favoritesRepo.countByStores_Id(storeId);
+		return favoritesRepo.countByStores_IdAndIsActiveTrue(storeId);
 	}
 
 	/**
@@ -126,16 +150,28 @@ public class FavoritesService {
 	 * @return 切換後的狀態：true=已收藏 / false=未收藏
 	 */
 	public boolean changeFavorite(Integer memberId, Integer storeId) {
-		// 目前是否已收藏
-		boolean exists = favoritesRepo.existsByMembers_MemberIdAndStores_Id(memberId, storeId);
+		Optional<Favorites> op = favoritesRepo.findByMembers_MemberIdAndStores_Id(memberId, storeId);
+		if (op.isPresent()) {
+			Favorites favorite = op.get();
 
-		if (exists) {
-			// 已收藏 -> 取消收藏
-			favoritesRepo.deleteByMembers_MemberIdAndStores_Id(memberId, storeId);
-			return false;// 切換後狀態：未收藏
+			if (favorite.getIsActive()) {
+				// 已收藏 → 取消收藏
+				favorite.setIsActive(false);
+				favorite.setUpdatedAt(new Date());
+				favoritesRepo.save(favorite);
+
+				return false; // 現在狀態：未收藏
+			} else {
+				// 已存在但被取消 → 恢復收藏
+				favorite.setIsActive(true);
+				favorite.setUpdatedAt(new Date());
+				favoritesRepo.save(favorite);
+
+				return true; // 現在狀態：已收藏
+			}
 		} else {
-			// 未收藏 -> 新增收藏（成功才是已收藏）
-			return addFavorite(memberId, storeId) != null;// true=新增成功(已收藏)
+			// 從未收藏 → 新增收藏
+			return addFavorite(memberId, storeId) != null;
 		}
 	}
 
@@ -146,6 +182,6 @@ public class FavoritesService {
 	 * @return 此店家的收藏列表
 	 */
 	public List<Favorites> findByStoreId(Integer storeId) {
-		return favoritesRepo.findAllByStores_IdOrderByCreatedAtDesc(storeId);
+		return favoritesRepo.findAllByStores_IdAndIsActiveTrueOrderByCreatedAtDesc(storeId);
 	}
 }

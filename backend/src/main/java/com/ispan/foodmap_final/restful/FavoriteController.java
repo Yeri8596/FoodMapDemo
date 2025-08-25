@@ -39,9 +39,14 @@ public class FavoriteController {
 			response.setSuccess(true);
 			response.setMessage("新增收藏成功");
 			response.setFavorited(true);
+			response.setFavoriteId(favorite.getFavoriteId());
 			response.setMemberId(request.getMemberId());
 			response.setStoreId(request.getStoreId());
+			response.setStoreName(favorite.getStores().getName());
+			response.setStoreImage(favorite.getStores().getPhoto());
 			response.setCreatedAt(favorite.getCreatedAt());
+			response.setUpdatedAt(favorite.getUpdatedAt());
+			response.setFavorited(favorite.getIsActive());
 
 			return ResponseEntity.ok(response);
 		} else {
@@ -65,11 +70,14 @@ public class FavoriteController {
 			Favorites favorites = op.get();
 			response.setSuccess(true);
 			response.setMessage("查詢成功");
-			response.setFavorited(true);
+			response.setFavorited(favorites.getIsActive());
 			response.setFavoriteId(favorites.getFavoriteId());
 			response.setMemberId(favorites.getMembers().getMemberId());
 			response.setStoreId(favorites.getStores().getId());
+			response.setStoreName(favorites.getStores().getName());
+			response.setStoreImage(favorites.getStores().getPhoto());
 			response.setCreatedAt(favorites.getCreatedAt());
+			response.setUpdatedAt(favorites.getUpdatedAt());
 
 			return ResponseEntity.ok(response);
 		} else {
@@ -136,18 +144,20 @@ public class FavoriteController {
 		List<FavoriteResponseDto> result = new ArrayList<>();
 
 		for (Favorites favorite : list) {
-			FavoriteResponseDto resonse = new FavoriteResponseDto();
+			FavoriteResponseDto response = new FavoriteResponseDto();
 
-			resonse.setSuccess(true);
-			resonse.setMessage("OK");
-			resonse.setFavorited(true);
-			resonse.setFavoriteId(favorite.getFavoriteId());
-			resonse.setMemberId(favorite.getMembers().getMemberId());
-			resonse.setStoreId(favorite.getStores().getId());
-			resonse.setStoreName(favorite.getStores().getName());
-			resonse.setStoreImage(favorite.getStores().getPhoto());
-			resonse.setCreatedAt(favorite.getCreatedAt());
-			result.add(resonse);
+			response.setSuccess(true);
+			response.setMessage("OK");
+			response.setFavorited(favorite.getIsActive());
+			response.setFavoriteId(favorite.getFavoriteId());
+			response.setMemberId(favorite.getMembers().getMemberId());
+			response.setStoreId(favorite.getStores().getId());
+			response.setStoreName(favorite.getStores().getName());
+			response.setStoreImage(favorite.getStores().getPhoto());
+			response.setCreatedAt(favorite.getCreatedAt());
+			response.setUpdatedAt(favorite.getUpdatedAt());
+
+			result.add(response);
 		}
 		return result;
 	}
@@ -185,8 +195,11 @@ public class FavoriteController {
 			response.setFavoriteId(favorite.getFavoriteId());
 			response.setMemberId(request.getMemberId());
 			response.setStoreId(request.getStoreId());
+			response.setStoreName(favorite.getStores().getName());
+			response.setStoreImage(favorite.getStores().getPhoto());
 			response.setCreatedAt(favorite.getCreatedAt());
-
+			response.setUpdatedAt(favorite.getUpdatedAt());
+			
 			return ResponseEntity.ok(response);
 		} else {
 			// 切換後是「取消收藏」的狀態

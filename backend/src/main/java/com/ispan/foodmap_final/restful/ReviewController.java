@@ -1,13 +1,15 @@
 package com.ispan.foodmap_final.restful;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ispan.foodmap_final.dto.review.ApiResponse;
+import com.ispan.foodmap_final.dto.review.MemberReviewResponseDto;
 import com.ispan.foodmap_final.dto.review.ReviewRequestDto;
 import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
 import com.ispan.foodmap_final.model.Reviews;
@@ -34,35 +36,26 @@ public class ReviewController {
 	 * 新增留言
 	 */
 	@PostMapping
-	public ResponseEntity<ReviewResponseDto> createReview(@RequestBody ReviewRequestDto request) {
-		// 1. 呼叫 Service 新增評論
+	public ApiResponse<ReviewResponseDto> createReview(@RequestBody ReviewRequestDto request) {
+		// 呼叫 Service 新增評論
 		Reviews review = reviewService.addReview(request.getMemberId(), request.getStoreId(), request.getRating(),
 				request.getContent());
 
-		// 2. 建立回傳物件
-		ReviewResponseDto response = new ReviewResponseDto();
-
-		// 3. 判斷是否新增成功
+		// 判斷是否新增成功
 		if (review != null) {
-			response.setSuccess(true);
-			response.setMessage("新增成功");
+			// 建立回傳物件
+			ReviewResponseDto response = new ReviewResponseDto();
+
 			response.setReviewId(review.getReviewId());
-			response.setMemberId(review.getMembers().getMemberId());
-			response.setStoreId(review.getStores().getId());
+			response.setUserName(review.getMembers().getName());
 			response.setRating(review.getRating());
 			response.setContent(review.getContent());
 			response.setCreatedAt(review.getCreatedAt());
-			response.setUpdatedAt(review.getUpdatedAt());
+			response.setLikesCount(review.getLikesCount());
 
-			// 4. 回傳 HTTP 200 OK
-			return ResponseEntity.ok(response);
+			return ApiResponse.success("新增成功", response);
 		} else {
-			// 3-2. 失敗：設定回傳狀態
-			response.setSuccess(false);
-			response.setMessage("新增失敗，會員或店家不存在");
-
-			// 5. 回傳 HTTP 400（Bad Request），並附帶 response 資料
-			return ResponseEntity.badRequest().body(response);
+			return ApiResponse.fail("新增失敗，會員或店家不存在");
 		}
 	}
 
@@ -70,37 +63,23 @@ public class ReviewController {
 	 * 查詢單筆留言
 	 */
 	@GetMapping("/{id}")
-	public ResponseEntity<ReviewResponseDto> getReviewById(@PathVariable Integer id) {
-		// 1. 呼叫 Service 查詢評論
+	public ApiResponse<ReviewResponseDto> getReviewById(@PathVariable Integer id) {
 		Optional<Reviews> reviewOpt = reviewService.findById(id);
 
-		// 2. 建立回傳物件
-		ReviewResponseDto response = new ReviewResponseDto();
-
-		// 3. 判斷是否查詢成功
 		if (reviewOpt.isPresent()) {
-			// 3-1. 成功：設定回傳狀態
 			Reviews review = reviewOpt.get();
+			ReviewResponseDto response = new ReviewResponseDto();
 
-			response.setSuccess(true);
-			response.setMessage("查詢成功");
 			response.setReviewId(review.getReviewId());
-			response.setMemberId(review.getMembers().getMemberId());
-			response.setStoreId(review.getStores().getId());
+			response.setUserName(review.getMembers().getName());
 			response.setRating(review.getRating());
 			response.setContent(review.getContent());
 			response.setCreatedAt(review.getCreatedAt());
-			response.setUpdatedAt(review.getUpdatedAt());
+			response.setLikesCount(review.getLikesCount());
 
-			// 4. 回傳 HTTP 200 OK
-			return ResponseEntity.ok(response);
+			return ApiResponse.success("查詢成功", response);
 		} else {
-			// 3-2. 失敗：設定回傳狀態
-			response.setSuccess(false);
-			response.setMessage("查無此留言");
-
-			// 5. 回傳 HTTP 404 Not Found
-			return ResponseEntity.status(404).body(response);
+			return ApiResponse.fail("查無此留言");
 		}
 	}
 
@@ -108,119 +87,90 @@ public class ReviewController {
 	 * 更新留言
 	 */
 	@PutMapping("/{id}")
-	public ResponseEntity<ReviewResponseDto> updateReview(@PathVariable Integer id,
+	public ApiResponse<ReviewResponseDto> updateReview(@PathVariable Integer id,
 			@RequestBody ReviewRequestDto request) {
-		// 1. 呼叫 Service 更新評論
+
 		Optional<Reviews> updateReview = reviewService.updateReview(id, request.getRating(), request.getContent());
 
-		// 2. 建立回傳物件
-		ReviewResponseDto response = new ReviewResponseDto();
-
-		// 3. 判斷是否更新成功
 		if (updateReview.isPresent()) {
-			// 3-1. 成功：設定回傳狀態
 			Reviews review = updateReview.get();
+			ReviewResponseDto response = new ReviewResponseDto();
 
-			response.setSuccess(true);
-			response.setMessage("更新成功");
 			response.setReviewId(review.getReviewId());
-			response.setMemberId(review.getMembers().getMemberId());
-			response.setStoreId(review.getStores().getId());
+			response.setUserName(review.getMembers().getName());
 			response.setRating(review.getRating());
 			response.setContent(review.getContent());
 			response.setCreatedAt(review.getCreatedAt());
-			response.setUpdatedAt(review.getUpdatedAt());
+			response.setLikesCount(review.getLikesCount());
 
-			// 4. 回傳 HTTP 200 OK
-			return ResponseEntity.ok(response);
+			return ApiResponse.success("更新成功", response);
 		} else {
-			// 3-2. 失敗：設定回傳狀態
-			response.setSuccess(false);
-			response.setMessage("更新失敗，留言不存在");
+			return ApiResponse.fail("更新失敗，留言不存在");
 		}
-
-		// 5. 回傳 HTTP 404 Not Found
-		return ResponseEntity.status(404).body(response);
 	}
 
 	/**
-	 * 刪除留言
+	 * 刪除留言（軟刪除）
 	 */
 	@DeleteMapping("/{id}")
-	public ResponseEntity<ReviewResponseDto> deleteReview(@PathVariable Integer id) {
-		// 1. 呼叫 Service 查詢評論
-		Optional<Reviews> reviewOpt = reviewService.findById(id);
+	public ApiResponse<Void> deleteReview(@PathVariable Integer id) {
+		boolean deleted = reviewService.deleteById(id);
 
-		// 2. 建立回傳物件
-		ReviewResponseDto response = new ReviewResponseDto();
-
-		// 3. 判斷評論是否存在
-		if (reviewOpt.isPresent()) {
-			// 3-1. 存在 → 呼叫 Service 刪除
-			reviewService.deleteById(id);
-
-			// 4. 設定成功狀態
-			response.setSuccess(true);
-			response.setMessage("刪除成功");
-
-			// 5. 回傳 HTTP 200 OK
-			return ResponseEntity.ok(response);
+		if (deleted) {
+			return ApiResponse.success("刪除成功", null);
 		} else {
-			// 3-2. 不存在 → 設定失敗狀態
-			response.setSuccess(false);
-			response.setMessage("刪除失敗，留言不存在");
+			return ApiResponse.fail("刪除失敗，留言不存在");
 		}
-		// 6. 回傳 HTTP 404 Not Found
-		return ResponseEntity.status(404).body(response);
 	}
 
 	/**
-	 * 查詢某會員的所有留言
+	 * 查詢某會員的所有留言（會員中心用，分頁）
+	 *
+	 * @param memberId 會員 ID
+	 * @param page     第幾頁（從 0 開始）
+	 * @param size     每頁幾筆
+	 * @return Page<MemberReviewResponseDto>
 	 */
-	@GetMapping("member/{memberId}")
-	public ResponseEntity<ReviewResponseDto> getReviewsByMember(@PathVariable Integer memberId) {
-		// 1. 呼叫 Service 查詢會員所有評論
-		List<Reviews> reviews = reviewService.findByMemberId(memberId);
+	@GetMapping("/member/{memberId}")
+	public Page<MemberReviewResponseDto> getReviewsByMember(@PathVariable Integer memberId,
+			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
 
-		// 2. 建立回傳物件
-		ReviewResponseDto response = new ReviewResponseDto();
-
-		// 3. 判斷是否有留言
-		if (!reviews.isEmpty()) {
-			response.setSuccess(true);
-			response.setMessage("查詢成功");
-			response.setReviewList(reviews);
-		} else {
-			// 3-2. 沒有留言
-			response.setSuccess(false);
-			response.setMessage("該會員尚無留言");
-		}
-		// 4. 回傳 HTTP 200 OK
-		return ResponseEntity.ok(response);
+		// 直接呼叫 Service，回傳 Page<MemberReviewResponseDto>
+		return reviewService.findByMemberId(memberId, page, size);
 	}
 
 	/**
-	 * 查詢某店家的所有留言
+	 * 查詢某店家的所有留言（店家頁面用，分頁 + 排序）
+	 *
+	 * @param storeId 店家 ID
+	 * @param page    第幾頁（從 0 開始）
+	 * @param size    每頁幾筆
+	 * @param sort    排序方式（hot/new/high/low）
+	 * @return Page<ReviewResponseDto>
 	 */
-	@GetMapping("store/{storeId}")
-	public ResponseEntity<ReviewResponseDto> getReviewsByStore(@PathVariable Integer storeId) {
-		// 1. 呼叫 Service 查詢店家所有評論
-		List<Reviews> reviews = reviewService.findByStoreId(storeId);
+	@GetMapping("/store/{storeId}")
+	public Page<ReviewResponseDto> getReviewsByStore(@PathVariable Integer storeId,
+			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
+			@RequestParam(defaultValue = "hot") String sort) {
 
-		// 2. 建立回傳物件
-		ReviewResponseDto response = new ReviewResponseDto();
-		// 3. 判斷是否有留言
-		if (!reviews.isEmpty()) {
-			response.setSuccess(true);
-			response.setMessage("查詢成功");
-			response.setReviewList(reviews);
-		} else {
-			// 3-2. 沒有留言
-			response.setSuccess(false);
-			response.setMessage("該店家尚無留言");
-		}
-		// 4. 回傳 HTTP 200（空資料）
-		return ResponseEntity.ok(response);
+		// 直接呼叫 Service，回傳 Page<ReviewResponseDto>
+		return reviewService.findByStoreId(storeId, page, size, sort);
 	}
 
+	/**
+	 * 查詢某店家的平均評分
+	 *
+	 * @param storeId 店家 ID
+	 * @return 平均評分（小數點一位）
+	 */
+	@GetMapping("/store/{storeId}/average-rating")
+	public ApiResponse<Double> getAverageRating(@PathVariable Integer storeId) {
+		double avg = reviewService.getAverageRating(storeId);
+
+		if (avg > 0) {
+			return ApiResponse.success("查詢成功", avg);
+		} else {
+			return ApiResponse.fail("目前尚無評分");
+		}
+	}
 }
