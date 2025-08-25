@@ -47,25 +47,25 @@ public class MembersController {
 	/**
 	 * 用 email 去找對應會員回傳會員的基本資料（不含密碼）
 	 */
-//	@GetMapping("/profile")
-//	public ResponseEntity<MemberResponseDto> getProfile(HttpServletRequest request) {
-//		// 1. 從 Interceptor 中取得 authUser
-//		JSONObject authUser = (JSONObject) request.getAttribute("authUser");
-//		if (authUser == null) {
-//			return ResponseEntity.status(401).build(); // 未登入
-//		}
-//
-//		// 2. 從 authUser 拿 email → 查詢會員資料
-//		String email = authUser.getString("email");
-//		Optional<MemberResponseDto> optionalDto = membersService.findByEmail(email);
-//
-//		if (optionalDto.isEmpty()) {
-//			return ResponseEntity.status(404).build(); // 找不到會員
-//		}
-//
-//		// 3. 成功 → 直接回 DTO，不包任何東西
-//		return ResponseEntity.ok(optionalDto.get());
-//	}
+	@GetMapping("/profile")
+	public ResponseEntity<MemberResponseDto> getProfile(HttpServletRequest request) {
+		// 1. 從 Interceptor 中取得 authUser
+		JSONObject authUser = (JSONObject) request.getAttribute("authUser");
+		if (authUser == null) {
+			return ResponseEntity.status(401).build(); // 未登入
+		}
+
+		// 2. 從 authUser 拿 email → 查詢會員資料
+		String email = authUser.getString("email");
+		Optional<MemberResponseDto> optionalDto = membersService.findByEmail(email);
+
+		if (optionalDto.isEmpty()) {
+			return ResponseEntity.status(404).build(); // 找不到會員
+		}
+
+		// 3. 成功 → 直接回 DTO，不包任何東西
+		return ResponseEntity.ok(optionalDto.get());
+	}
 
 	/**
 	 * 修改會員密碼

@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.jwt;
+package com.ispan.foodmap_final.utils;
 
 import java.security.SecureRandom;
 import java.time.Instant;

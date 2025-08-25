@@ -10,7 +10,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import com.ispan.foodmap_final.jwt.JwtInterCeptor;
+import com.ispan.foodmap_final.utils.JwtInterCeptor;
 
 @Configuration
 @EnableTransactionManagement

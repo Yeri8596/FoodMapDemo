@@ -11,14 +11,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ispan.foodmap_final.jwt.JwtUtil;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.service.UserService;
+import com.ispan.foodmap_final.utils.JwtUtil;
 
 import jakarta.servlet.http.HttpSession;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api")
 public class UserController {
 
 	@Autowired
@@ -66,10 +66,10 @@ public class UserController {
 			// JWT begin
 			JSONObject subject = new JSONObject()
 					.put("userId", bean.getUserId())
-					.put("email", bean.getEmail());
+					.put("userType", bean.getUserType());
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
-			responseJson.put("user", bean.getEmail());
+			responseJson.put("userType", bean.getUserType());
 
 			// JWT end
 
@@ -122,12 +122,12 @@ public class UserController {
 		Object loginData = session.getAttribute("LOGIN_USER");
 		if (loginData == null) {
 			model.addAttribute("loginFirst", "請先登入");
-		    model.addAttribute("redirect", "/user/userinfo");
-		    return "user/userLoginView";
+		    model.addAttribute("redirect", "/api/userinfo");
+		    return "/api/MemberProfile";
 		    }
 		    model.addAttribute("loginUser", loginData);		
 		
-		return "/userInfoView"; 
+		return "/MemberProfile"; 
 		
 	}
 	
@@ -135,7 +135,7 @@ public class UserController {
     @PostMapping("/logoutPost")
     public String logout(HttpSession session) {
         session.invalidate();
-        return "redirect:/";
+        return null;
     }
 	
 

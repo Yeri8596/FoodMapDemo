@@ -18,7 +18,7 @@ import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import UserLogin from "@/views/login/UserLogin.vue";
 import CheckOutOK from "@/views/member/CheckOutOK.vue";
-
+import { useAuthStore } from '@/stores/auth';
 
 //前台路由
 const routes = [
@@ -76,7 +76,8 @@ const routes = [
             {
                 path: "/member/orders",
                 component: MyOrders,
-                name: "MyOrders"
+                name: "MyOrders",
+                meta: { requiresAuth: true, requiresMember: true, requiresStore: false }
             },
             {
                 path: "/store/orders",
@@ -101,7 +102,8 @@ const routes = [
             {
                 path: "/cart/outside",
                 component: CartOutside,
-                name: "CartOutside"
+                name: "CartOutside",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "/cart/checkout/:memberId?/:storeId?",
@@ -135,7 +137,8 @@ const routes = [
             {
                 path: "stores",
                 component: Stores,
-                name: "Stores"
+                name: "Stores",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "products",
@@ -151,5 +154,17 @@ const router = createRouter({
     history: createWebHistory(),
     routes
 });
+
+
+router.beforeEach((to) => {
+    const auth = useAuthStore();
+    if (to.meta.requiresAuth && !auth.isAuthed) {
+        return { path: '/login/UserLogin', query: { redirect: to.fullPath } };
+    }
+    if (to.meta.requiresAdmin && !auth.isAdmin) {
+        return { path: '/' };
+    }
+});
+
 
 export default router;
