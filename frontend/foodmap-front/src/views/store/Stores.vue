@@ -99,8 +99,8 @@
                                 <strong class="text-muted text-ellipsis">{{ store.name }}</strong>
                                 </div>
                             </td>
-                                <td class="text-muted text-ellipsis cell-max-desc" :title="store.description">{{ store.description }}</td>
-                                <td class="text-muted text-ellipsis cell-max-addr" :title="store.address">{{ store.address}}</td>
+                                <td class="text-muted  cell-max-desc" :title="store.description">{{ store.description }}</td>
+                                <td class="text-muted  cell-max-addr" :title="store.address">{{ store.address}}</td>
                                 <td class="text-muted text-ellipsis">{{ store.phone }}</td>
                                 <td class="text-muted text-ellipsis">{{ store.openingTime }}</td>
                                 <td class="text-muted text-ellipsis">{{ store.closingTime }}</td>
@@ -427,6 +427,8 @@ form .btn + .btn {
     align-items: center;
     gap: 12px; 
     min-height: 80px; 
+      min-width: 250px;
+  max-width: 300px;
 }
 
 
