@@ -20,6 +20,8 @@ import CheckOutOK from "@/views/member/CheckOutOK.vue";
 import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
+import ProductsAvailable from "@/views/products/ProductsAvailable.vue";
+import DeletedProducts from "@/views/products/DeletedProducts.vue";
 
 
 //前台路由
@@ -149,6 +151,16 @@ const routes = [
                 path: "products",
                 component: Products,
                 name: "Products"
+            },
+            {
+                path: "productsunavailable",
+                component: ProductsAvailable,
+                name: "ProductsAvailable"
+            },
+            {
+                path: "deletedproducts",
+                component: DeletedProducts,
+                name: "DeletedProducts"
             },
         ]
     },

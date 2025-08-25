@@ -27,12 +27,6 @@
             </li>
             </ul>
         </li>
-
-        <li class="nav-item">
-            <RouterLink to="/business-management" class="nav-link">
-            商家管理
-            </RouterLink>
-        </li>
         
         <li class="nav-item">
             <RouterLink to="/admin/stores" class="nav-link">
@@ -50,10 +44,10 @@
                 <RouterLink to="/admin/products" class="nav-link">總覽</RouterLink>
             </li>
             <li class="nav-item">
-                <RouterLink to="/menu-management/categories" class="nav-link">已停賣或下架產品</RouterLink>
+                <RouterLink to="/admin/productsunavailable" class="nav-link">已停賣或下架產品</RouterLink>
             </li>
             <li class="nav-item">
-                <RouterLink to="/menu-management/categories" class="nav-link">已刪除產品</RouterLink>
+                <RouterLink to="/admin/deletedproducts" class="nav-link">已刪除產品</RouterLink>
             </li>
             </ul>
         </li>

@@ -1,18 +1,22 @@
 <template>
-    <div class="container my-5">
-        <div class="d-flex align-items-center mb-3">
-            <div class="d-flex align-items-center">
-                <i class="bi bi-card-checklist me-2" style="font-size: 2rem; color: var(--bs-primary);"></i>
-                <h1 class="h2 mb-0">店家管理</h1>
-            </div>
-        </div>
-    </div>
+   <div class="container-fluid my-5">
+  <div class="mb-4 text-start">
+    <h1 class="h2 d-flex align-items-center">
+      <i class="bi bi-card-checklist me-2 text-primary" style="font-size: 1.8rem;"></i>
+      店家管理
+    </h1>
+  </div>
+
+  <div class="mb-4 text-start">
+    <h3 class="h4 d-flex align-items-center">
+      <i class="bi bi-table me-2 text-secondary" style="font-size: 1.2rem;"></i>
+      現有店家列表
+    </h3>
+  </div>
+</div>
     
     <div class="mt-5">
-        <div class="d-flex align-items-center mb-3">
-            <i class="bi bi-table me-2" style="font-size: 1.25rem; color: var(--bs-secondary);"></i>
-            <h3 class="h4 mb-0">現有店家列表</h3>
-        </div>
+        
 
             <Modal :show="isEditModalVisible" @close="closeEditModal">
                 <template #header><h5>編輯店家資訊</h5></template>

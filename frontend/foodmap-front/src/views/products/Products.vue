@@ -66,7 +66,7 @@
                 style="border-radius: 6px;"
                 type="text"
                 class="form-control me-2"
-                placeholder="輸入店家名稱、介紹等關鍵字..."
+                placeholder="輸入商品名稱、介紹等關鍵字..."
                 v-model="searchKeyword"
             />
             <button style="border-radius: 6px; margin-right: 7px;" type="submit" class="btn btn-primary">
@@ -129,8 +129,11 @@
                             <button class="btn btn-outline-primary btn-sm me-2" @click="openEditModal(product)">
                                 <i class="bi bi-pencil-square"></i> 編輯
                             </button>
-                            <button class="btn btn-outline-danger btn-sm" @click="confirmDeleteProduct(product)">
-                            <i class="bi bi-trash"></i> 刪除
+                            <button class="btn btn-outline-secondary btn-sm me-2" @click="setProductUnavailable(product)">
+                                <i class="bi bi-eye-slash"></i> 下架
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm me-2" @click="confirmDeleteProduct(product)">
+                                <i class="bi bi-trash"></i> 刪除
                             </button>
                         </td>
                     </tr>
@@ -232,7 +235,7 @@ async getCategories() {
         this.errorMessage = "無法載入商品類別。";
     }
 },
-    // [新增] 控制 Modal 的方法
+
 openAddModal() {
     this.isAddModalVisible = true;
 },
@@ -246,7 +249,6 @@ closeEditModal() {
     this.productToEdit = null;
 },
         
-    // [新增] 觸發子元件提交的方法
 submitAddForm() {
     if (this.$refs.addProductForm) {
         this.$refs.addProductForm.submitForm();
@@ -259,12 +261,10 @@ submitEditForm() {
     }
 },
 
-        // [新增] 處理新增 API 呼叫的方法
 async handleAddProduct(formData) {
     this.isLoading = true;
     this.errorMessage = "";
     try {
-        // TODO: 請確認「新增商品」的後端 API 路徑
         const apiUrl = `/api/products/POST/products`;
 
         await axios.post(apiUrl, formData, {
@@ -296,7 +296,6 @@ async handleAddProduct(formData) {
 async openEditModal(product) {
     this.errorMessage = "";
         try {
-            // TODO: 請確認您「獲取單筆產品詳細資料」的 API 路徑
             const response = await axios.get(`/api/products/GET/products/${product.id}`);
                 
             // 將從 API 獲取到的「完整」產品資料存起來
@@ -314,7 +313,6 @@ async openEditModal(product) {
 async handleUpdateProduct(formData) {
     this.isLoading = true;
     try {
-        // TODO: 請確認您「更新/修改產品」的後端 API 路徑 (通常是 PUT /api/products/{id})
         const productId = this.productToEdit.id;
         const apiUrl = `/api/products/PUT/products/${productId}`;
 
@@ -399,7 +397,45 @@ async confirmDeleteProduct(product) {
         },
     
 
+async setProductUnavailable(product) {
+    if (!product || !product.id) return;
 
+    // 二次確認
+    const confirm = await Swal.fire({
+        title: `確定要下架「${product.name}」嗎？`,
+        text: "此商品將無法再被顧客看到。",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: '下架',
+        cancelButtonText: '取消',
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+    });
+
+    if (confirm.isConfirmed) {
+        try {
+        this.isLoading = true;
+        await axios.put(`/api/products/PUT/${product.id}/unavailability`);
+        await this.getProducts(); // 重新載入商品清單
+
+        Swal.fire({
+            icon: 'success',
+            title: '商品已下架',
+            timer: 1500,
+            showConfirmButton: false,
+        });
+        } catch (error) {
+        console.error("下架失敗:", error);
+        Swal.fire({
+            icon: 'error',
+            title: '下架失敗',
+            text: error.response?.data?.message || '請稍後再試。',
+        });
+        } finally {
+        this.isLoading = false;
+        }
+    }
+},
 
 
 
