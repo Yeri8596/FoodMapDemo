@@ -50,7 +50,10 @@
                 <RouterLink to="/admin/products" class="nav-link">總覽</RouterLink>
             </li>
             <li class="nav-item">
-                <RouterLink to="/menu-management/categories" class="nav-link">餐點分類</RouterLink>
+                <RouterLink to="/menu-management/categories" class="nav-link">已停賣或下架產品</RouterLink>
+            </li>
+            <li class="nav-item">
+                <RouterLink to="/menu-management/categories" class="nav-link">已刪除產品</RouterLink>
             </li>
             </ul>
         </li>
@@ -80,68 +83,79 @@ export default {
 };
 </script>
 
-<style scoped>
-
+<style>
 :root {
-  --sidebar-bg-color: #FDFBF5; /* 主要暖色背景 */
-  --sidebar-border-color: #EFEBE5; /* 邊框顏色 */
-  --text-color-primary: #3D3D3D; /* 主要文字顏色 */
-  --text-color-secondary: #757575; /* 次要文字顏色 */
-  --hover-bg-color: #F5F1E9; /* 滑鼠懸停背景色 */
-  --active-bg-color: #FFF0F5; /* 活躍連結背景 (維持粉色系) */
-  --active-text-color: #D63384; /* 活躍連結文字 (維持粉色系) */
+    --sidebar-bg-color: #fff9e6; /* 柔和米黃色 */
+    --sidebar-border-color: #f0e5d8; /* 溫和邊框 */
+    --text-color-primary: #3D3D3D;
+    --text-color-secondary: #757575;
+    --hover-bg-color: #fef5dc;
+    --active-bg-color: #f7ccda; /* 活躍連結背景 */
+    --active-text-color: #d63384; /* 活躍連結文字 */
+    --submenu-bg-color: #fffdf6;
 }
+</style>
 
+
+
+
+
+<style scoped>
 .sidebar {
-    width: 250px; /* 側邊欄寬度 */
-    height: 100vh; /* 佔滿整個螢幕高度 */
-    position: fixed; /* 固定在畫面上 */
+    width: 250px;
+    height: 100vh;
+    position: fixed;
     top: 0;
     left: 0;
-    background-color: var(--sidebar-bg-color); /* [修改] 使用新的背景色 */
-     border-right: 1px solid var(--sidebar-border-color); /* [修改] 使用新的邊框色 */
-    border-right: 1px solid #e0e0e0;
-    padding: 1rem;
-    overflow-y: auto; /* 當內容過多時顯示滾動條 */
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--sidebar-bg-color);
+    border-right: 1px solid var(--sidebar-border-color);
+    padding: 1.5rem 1rem;
+    overflow-y: auto;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05);
 }
 
 .sidebar-header {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--sidebar-border-color);
     padding-bottom: 1rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid #e0e0e0;
 }
 
 .sidebar-brand {
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     font-weight: bold;
-    color: #333;
+    color: #444;
     text-decoration: none;
+    display: block;
+    transition: color 0.3s;
+}
+
+.sidebar-brand:hover {
+    color: var(--active-text-color);
 }
 
 .nav-link {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     padding: 0.75rem 1rem;
-    color: #555;
+    color: var(--text-color-primary);
     font-weight: 500;
     border-radius: 6px;
     transition: background-color 0.2s, color 0.2s;
 }
 
 .nav-link:hover {
-    background-color: #f5f5f5;
+    background-color: var(--hover-bg-color);
     color: #000;
 }
 
-/* Vue Router 會為當前活躍的連結自動加上這個 class */
 .router-link-exact-active {
-    background-color: #fff0f5; /* 粉色背景 */
-    color: #d63384; /* 粉色文字 */
+    background-color: var(--active-bg-color);
+    color: var(--active-text-color);
     position: relative;
 }
 
-/* 用偽元素來製作左邊的粉色指示條 */
 .router-link-exact-active::before {
     content: '';
     position: absolute;
@@ -150,29 +164,104 @@ export default {
     transform: translateY(-50%);
     width: 4px;
     height: 24px;
-    background-color: #d63384;
+    background-color: var(--active-text-color);
     border-radius: 0 4px 4px 0;
 }
 
 .submenu {
     padding-left: 1.5rem;
-    background-color: #fafafa;
-    margin: 0.5rem 0;
+    background-color: var(--submenu-bg-color);
+    margin-top: 0.5rem;
     border-radius: 6px;
+    transition: all 0.3s ease-in-out;
+    overflow: hidden;
 }
 
 .submenu .nav-link {
     padding: 0.5rem 1rem;
     font-size: 0.9rem;
+    color: var(--text-color-secondary);
 }
 
-/* 讓箭頭旋轉 */
+.submenu .nav-link:hover {
+    background-color: var(--hover-bg-color);
+    color: #000;
+}
+
 .nav-link .bi-chevron-down {
+    margin-left: auto;
     transition: transform 0.3s ease;
 }
 
-.submenu.show ~ .nav-link .bi-chevron-down {
+.nav-item.open > .nav-link .bi-chevron-down {
     transform: rotate(180deg);
 }
 
+.table > tbody > tr {
+    vertical-align: middle;
+    transition: background-color 0.2s ease;
+}
+
+.table-hover > tbody > tr:hover {
+    background-color: #fef6e9;
+}
+
+/* ✅ 商品圖片加陰影與動畫 */
+.product-image-wrapper {
+    width: 80px;
+    height: 80px;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s;
+}
+
+.product-image-wrapper:hover {
+    transform: scale(1.05);
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* ✅ 名稱加上字重與陰影 */
+.product-name strong {
+    font-weight: 600;
+    color: #333;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+/* ✅ 按鈕樣式微調（更圓滑） */
+.btn {
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-primary:hover {
+    background-color: #0d6efd;
+    color: #fff;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+/* ✅ 搜尋框統一大小與間距 */
+form input.form-control {
+    height: 42px;
+}
+
+form .btn {
+    height: 42px;
+}
+
+/* ✅ 篩選器與搜尋條上下間距一致 */
+.row.g-3.mb-4.align-items-end {
+    margin-bottom: 1.5rem;
+}
 </style>

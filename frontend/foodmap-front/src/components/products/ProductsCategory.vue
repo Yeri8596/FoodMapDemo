@@ -1,6 +1,6 @@
 <template>
-    <div class="mb-4">
-        <label for="category-select" class="form-label">篩選商品類別：</label>
+    <div class="mb-0">
+        <label for="category-select" class="form-label mb-1">篩選商品類別：</label>
         <select id="category-select" class="form-select" :value="modelValue" @change="onCategoryChange">
         <option :value="null">所有類別</option>
         <option v-for="category in categories" :key="category.id" :value="category.id">
@@ -42,6 +42,8 @@ export default {
 
 <style scoped> /* scoped 確保樣式只作用於此元件 */
 .form-select {
-    max-width: 300px;
+    height: 42px;
+    font-size: 0.95rem;
+    padding: 0.375rem 0.75rem;
 }
 </style>

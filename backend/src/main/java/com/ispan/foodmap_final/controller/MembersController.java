@@ -1,4 +1,4 @@
-package com.ispan.foodmap_final.restful;
+package com.ispan.foodmap_final.controller;
 
 import java.util.Map;
 import java.util.Optional;

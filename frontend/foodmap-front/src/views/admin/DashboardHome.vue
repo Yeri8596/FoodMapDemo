@@ -50,15 +50,34 @@
         </div>
 
         <div class="row g-4 mt-4">
+
+            <!-- 左側快速操作 -->
             <div class="col-lg-4">
                 <div class="card">
                     <div class="card-header">
                         <h5 class="mb-0">快速操作</h5>
                     </div>
                     <div class="list-group list-group-flush">
-                        <a href="#" class="list-group-item list-group-item-action">
+                        <button type="button" class="list-group-item list-group-item-action"
+                            @click="openAddProductModal">
                             <i class="bi bi-plus-lg me-2"></i> 新增菜單項目
-                        </a>
+                        </button>
+
+                        <Modal :show="isAddModalVisible" @close="closeAddProductModal">
+                            <template #header>
+                                <h5 class="modal-title">新增菜單項目</h5>
+                            </template>
+                            <template #body>
+                                <AddProductForm ref="addProductForm" :categories="productCategories"
+                                    @product-added="handleAddProduct" />
+                            </template>
+                            <template #footer>
+                                <button type="button" class="btn btn-secondary"
+                                    @click="openAddProductModal = false">取消</button>
+                                <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
+                            </template>
+                        </Modal>
+
                         <a href="#" class="list-group-item list-group-item-action">
                             <i class="bi bi-power me-2"></i> 暫停線上營業
                         </a>
@@ -68,6 +87,8 @@
                     </div>
                 </div>
             </div>
+
+            <!-- 右側銷售趨勢 -->
             <div class="col-lg-8">
                 <div class="card">
                     <div class="card-header">
@@ -78,40 +99,104 @@
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </template>
 
 <script>
 import api from '@/plugins/axios'
+import Swal from 'sweetalert2'
+import Modal from '@/components/Modal.vue'
+import AddProductForm from '@/components/products/AddProductForm.vue'
 
 export default {
     name: 'DashboardHome',
+    components: {
+        Modal,
+        AddProductForm,
+    },
+
     data() {
         return {
             summary: {
-                revenue: '8,750',
-                orders: 42,
-                pendingOrders: 3,
-                rating: 0.0, // 一開始設為 0.0
-            }
+                revenue: 0,
+                orders: 0,
+                pendingOrders: 0,
+                rating: 0.0, // 初始為 0.0
+            },
+            isAddModalVisible: false,
+            productCategories: [],
+            isLoading: true,
         };
     },
-    mounted() {
-        const storeId = 1; // 實際上要用登入店家的 ID
 
-        api.get(`/api/reviews/store/${storeId}/average-rating`)
-            .then(res => {
-                if (res.data.success) {
-                    this.summary.rating = res.data.data;
-                } else {
-                    this.summary.rating = 0.0; // 沒有評分就顯示 0.0
-                }
-            })
-            .catch(err => {
-                console.error('取得平均評分失敗', err);
+    mounted() {
+        this.fetchDashboardData();
+        this.getAverageRating();
+        this.getProductCategories();
+    },
+
+    methods: {
+        // 總覽數據
+        async fetchDashboardData() {
+            this.isLoading = true;
+            try {
+                const response = await api.get("/api/stores/dashboard");
+                this.summary = { ...this.summary, ...response.data };
+            } catch (error) {
+                console.error("載入總覽數據失敗:", error);
+                Swal.fire('錯誤', '無法載入總覽數據，請稍後再試。', 'error');
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        // 平均評分
+        async getAverageRating() {
+            try {
+                const storeId = 1; // TODO: 之後改成登入店家的 ID
+                const res = await api.get(`/api/reviews/store/${storeId}/average-rating`);
+                this.summary.rating = res.data.success ? res.data.data : 0.0;
+            } catch (err) {
+                console.error("取得平均評分失敗", err);
                 this.summary.rating = 0.0;
+            }
+        },
+
+        // 產品分類
+        async getProductCategories() {
+            try {
+                const res = await api.get("/api/product-categories");
+                this.productCategories = res.data;
+            } catch (error) {
+                console.error("載入產品類別失敗:", error);
+                Swal.fire('錯誤', '無法載入產品類別，新增功能可能無法正常使用。', 'error');
+            }
+        },
+
+        // Modal 操作
+        openAddProductModal() {
+            this.isAddModalVisible = true;
+        },
+        closeAddProductModal() {
+            this.isAddModalVisible = false;
+        },
+        submitAddForm() {
+            if (this.$refs.addProductForm) {
+                this.$refs.addProductForm.submitForm();
+            }
+        },
+        handleAddProduct() {
+            this.closeAddProductModal();
+            Swal.fire({
+                icon: 'success',
+                title: '新增成功！',
+                text: '新的菜單項目已成功建立。',
+                timer: 1500,
+                showConfirmButton: false,
             });
+        }
     }
 }
 </script>

@@ -11,13 +11,15 @@ import Products from "@/views/products/Products.vue";
 import Stores from "@/views/store/Stores.vue";
 import DashboardHome from "@/views/admin/DashboardHome.vue";
 import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
-import Navigationbar from "@/views/Navigationbar.vue";
 import PublicLayout from "@/components/layout/PublicLayout.vue";
 import Checkout from "@/views/member/Checkout.vue";
 import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import UserLogin from "@/views/login/UserLogin.vue";
 import CheckOutOK from "@/views/member/CheckOutOK.vue";
+import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
+import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
+import AddStoreForm from "@/components/stores/AddStoreForm.vue";
 
 
 //前台路由
@@ -117,6 +119,11 @@ const routes = [
                 component: UserLogin,
                 name: "UserLogin"
             },
+            {
+                path: "/AddStore",
+                component: AddStoreForm,
+                name: "AddStore"
+            },
         ]
     },
 
@@ -129,13 +136,14 @@ const routes = [
         children: [ // 巢狀路由，這些元件會被渲染到 DashboardLayout 的 <RouterView /> 中
             {
                 path: '', // 對應 /admin，顯示後台首頁
-                name: 'DashboardHome',
                 component: DashboardHome,
+                name: 'DashboardHome',
+
             },
             {
                 path: "stores",
                 component: Stores,
-                name: "Stores"
+                name: "Stores",
             },
             {
                 path: "products",
@@ -145,6 +153,35 @@ const routes = [
         ]
     },
 
+
+    {
+        path: '/super-admin',        // 所有超級後台路徑前綴
+        component: SuperAdminLayout, // 這一整組都使用 SuperAdminLayout 版面
+        // [重要] 使用路由守衛來保護此區塊
+        // beforeEnter: (to, from, next) => {
+        //  TODO: 這裡需要您自己的驗證邏輯
+        //  例如，檢查 sessionStorage 或 Pinia 中是否有「超級管理員」的 token 或角色
+        // const isSuperAdmin = localStorage.getItem('user-role') === 'SUPER_ADMIN';
+        // if (isSuperAdmin) {
+        //     next(); // 身份符合，允許進入
+        // }else {
+        // [修正] 加上 else，確保身份不符時有地方去
+        //         next('/Login/UserLogin'); 
+        //     }
+        // },
+            children: [
+            {
+                path: '', 
+                component: SuperAdminDashboard,
+                name: 'SuperAdminDashboard',
+            },
+            {
+                path: "/super-admin/store-management",
+                component: Stores,
+                name: "SuperAdminStores"
+            },
+        ]
+    },
 
 ]
 const router = createRouter({

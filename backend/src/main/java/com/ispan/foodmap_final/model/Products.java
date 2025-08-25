@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.model;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
@@ -20,8 +21,12 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
+@NoArgsConstructor
+@Data
 @Table(name = "products")
 public class Products {
 
@@ -50,6 +55,12 @@ public class Products {
 	@Column(name = "product_is_available")
 	private Boolean available;
 	
+	@Column(name = "is_deleted") //軟刪除
+	private Boolean isDeleted = false;
+	
+	@Column(name = "deleted_at")
+	private LocalDateTime deletedAt;
+	
 	@ManyToOne
 	@JsonIgnore
 	@JoinColumn(name = "product_category_id")
@@ -63,98 +74,7 @@ public class Products {
 	@OneToMany(mappedBy = "products", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<Carts> carts;
 
-	public Products() {
-	}
-
-	public Integer getId() {
-		return id;
-	}
-
-	public void setId(Integer id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public Stores getStores() {
-		return stores;
-	}
-
-	public void setStores(Stores stores) {
-		this.stores = stores;
-	}
-
-	public String getDescription() {
-		return description;
-	}
-
-	public void setDescription(String description) {
-		this.description = description;
-	}
-
-	public Integer getPrice() {
-		return price;
-	}
-
-	public void setPrice(Integer price) {
-		this.price = price;
-	}
-
-	public byte[] getImage() {
-		return image;
-	}
-
-	public void setImage(byte[] image) {
-		this.image = image;
-	}
-
-	public Boolean getAvailable() {
-		return available;
-	}
-
-	public void setAvailable(Boolean available) {
-		this.available = available;
-	}
-
 	
-	public ProductCategory getProductCategory() {
-		return productCategory;
-	}
-
-	public void setProductCategory(ProductCategory productCategory) {
-		this.productCategory = productCategory;
-	}
-
-	public List<Carts> getCarts() {
-		return carts;
-	}
-
-	public void setCarts(List<Carts> carts) {
-		this.carts = carts;
-	}
-
-	public List<OrderDetails> getOrderdetails() {
-		return orderdetails;
-	}
-
-	public void setOrderdetails(List<OrderDetails> orderdetails) {
-		this.orderdetails = orderdetails;
-	}
-
-	public List<Carts> getCart() {
-		return carts;
-	}
-
-	public void setCart(List<Carts> carts) {
-		this.carts = carts;
-	}
-
 	@Override
 	public String toString() {
 		return "Products [id=" + id + ", name=" + name + ", stores=" + stores + ", description=" + description

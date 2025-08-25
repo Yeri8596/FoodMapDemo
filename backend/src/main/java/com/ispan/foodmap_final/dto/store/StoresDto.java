@@ -1,7 +1,6 @@
-package com.ispan.foodmap_final.dto;
+package com.ispan.foodmap_final.dto.store;
 
 import java.time.LocalTime;
-
 import lombok.Data;
 
 @Data

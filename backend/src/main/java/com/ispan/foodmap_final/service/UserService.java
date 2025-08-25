@@ -95,5 +95,10 @@ public class UserService {
 //		Optional<User> optional = userRepo.findByEmail(email);
 //		return optional.orElse(null);
 //	}
+	
+	public long getTotalUsersCount() {
+        // 直接呼叫 JpaRepository 內建的 count() 方法
+        return userRepo.count();
+    }
 
 }
