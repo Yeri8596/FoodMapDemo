@@ -19,6 +19,7 @@ import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import UserLogin from "@/views/login/UserLogin.vue";
 import CheckOutOK from "@/views/member/CheckOutOK.vue";
 import { useAuthStore } from '@/stores/auth';
+import UserRegister from "@/views/login/UserRegister.vue";
 
 //前台路由
 const routes = [
@@ -121,6 +122,11 @@ const routes = [
                 path: "/login/UserLogin",
                 component: UserLogin,
                 name: "UserLogin"
+            },
+            {
+                path: "/login/UserRegister",
+                component: UserRegister,
+                name: "UserRegister",
             },
         ]
     },
