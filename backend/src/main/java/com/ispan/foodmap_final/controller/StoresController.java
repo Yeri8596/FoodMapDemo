@@ -30,157 +30,167 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-
-
-
 @RestController
 @RequestMapping("/api/stores")
-@Tag(name="店家管理", description="用來管理店家資料")
+@Tag(name = "店家管理", description = "用來管理店家資料")
 
 public class StoresController {
 
-
 	@Autowired
 	private StoresService storesService;
-	
+
 	@Autowired
-	
 	private StoresRepository storesRepo;
-	
-	//TODO 分頁查詢尚未實作
-	@GetMapping 
-	@Operation(summary = "顯示所有店家&關鍵字查詢&類別查詢" ,description = "顯示所有店家&關鍵字查詢&類別查詢")
+
+	// TODO 分頁查詢尚未實作
+	@GetMapping
+	@Operation(summary = "顯示所有店家&關鍵字查詢&類別查詢", description = "顯示所有店家&關鍵字查詢&類別查詢")
 	@ApiResponse(responseCode = "200", description = "查詢成功")
-	public List<StoresDto> getStores (@RequestParam(required = false) String keyword,
-									@RequestParam(required = false) Integer categoryId
-		) {
-		
+	public List<StoresDto> getStores(@RequestParam(required = false) String keyword,
+			@RequestParam(required = false) Integer categoryId) {
+
 		return storesService.findStores(categoryId, keyword);
 	}
-	
-	
-	@GetMapping("/GET/stores/{id}") 
-	@Operation(summary = "根據ID尋找店家" ,description = "根據ID尋找店家")
+
+	@GetMapping("/GET/stores/{id}")
+	@Operation(summary = "根據ID尋找店家", description = "根據ID尋找店家")
 	@ApiResponse(responseCode = "200", description = "根據ID尋找店家成功")
-	public  ResponseEntity<Stores> findById(@PathVariable Integer id) {
-		
-			Optional<Stores> store = storesService.findStoresById(id);
-			if(store.isPresent()) {
-				
-				Stores stores = store.get();	
-				
-				return ResponseEntity.ok(stores);
-				
-			}
-			
-			return ResponseEntity.notFound().build();
+	public ResponseEntity<Stores> findById(@PathVariable Integer id) {
+
+		Optional<Stores> store = storesService.findStoresById(id);
+		if (store.isPresent()) {
+
+			Stores stores = store.get();
+
+			return ResponseEntity.ok(stores);
+
+		}
+
+		return ResponseEntity.notFound().build();
 	}
-	
-	@GetMapping("/GET/admin/stores") 
-	@Operation(summary = "查看自家店家資料" ,description = "查看自家店家資料")
+
+	@GetMapping("/GET/admin/stores")
+	@Operation(summary = "查看自家店家資料", description = "查看自家店家資料")
 	@ApiResponse(responseCode = "200", description = "查看自家店家資料成功")
-	public  ResponseEntity<StoresDto> adminFindById() {
-		
-		 	StoresDto dto = storesService.adminFindStoresById();
-		    return ResponseEntity.ok(dto);
+	public ResponseEntity<StoresDto> adminFindById() {
+
+		StoresDto dto = storesService.adminFindStoresById();
+		return ResponseEntity.ok(dto);
 	}
-	
-	
+
 	@PostMapping("/POST/stores")
-	@Operation(summary = "新增店家" ,description = "新增店家")
+	@Operation(summary = "新增店家", description = "新增店家")
 	@ApiResponse(responseCode = "200", description = "新增店家成功")
-	public ResponseEntity<StoresDto> addStore(
-	        @RequestPart("store") StoreRegisterDto storeRegisterDto,
-	        @RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
-	    Stores stores = storesService.addStore(storeRegisterDto, photo); // Service 回傳 Entity
-	    StoresDto responseDto = storesService.convertToDto(stores);// Service 回傳 Entity
+	public ResponseEntity<StoresDto> addStore(@RequestPart("store") StoreRegisterDto storeRegisterDto,
+			@RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
+		Stores stores = storesService.addStore(storeRegisterDto, photo); // Service 回傳 Entity
+		StoresDto responseDto = storesService.convertToDto(stores);// Service 回傳 Entity
 
-	    return ResponseEntity.ok(responseDto);
+		return ResponseEntity.ok(responseDto);
 	}
-	
 
-	@GetMapping("/{id}/photo") //讀取照片控制
+	@GetMapping("/{id}/photo") // 讀取照片控制
 	public ResponseEntity<byte[]> getStorePhoto(@PathVariable Integer id) {
-	    Stores store = storesRepo.findById(id)
-	            .orElseThrow(() -> new RuntimeException("找不到指定的店家 ID " + id));
+		Stores store = storesRepo.findById(id).orElseThrow(() -> new RuntimeException("找不到指定的店家 ID " + id));
 
-	    if (store.getPhoto() == null) {
-	        return ResponseEntity.notFound().build();
-	    }
-	    
-	    Tika tika = new Tika(); //有在pom檔引用Tika，可以根據檔案內容自動判斷檔案類型
-	    String mimeType = tika.detect(store.getPhoto());
+		if (store.getPhoto() == null) {
+			return ResponseEntity.notFound().build();
+		}
 
+		Tika tika = new Tika(); // 有在pom檔引用Tika，可以根據檔案內容自動判斷檔案類型
+		String mimeType = tika.detect(store.getPhoto());
 
-	    return ResponseEntity.ok()
-	            .header("Content-Type", mimeType) // 或改成 image/png
-	            .body(store.getPhoto());
+		return ResponseEntity.ok().header("Content-Type", mimeType) // 或改成 image/png
+				.body(store.getPhoto());
 	}
-	
-	
-	
-	@PutMapping("/PUT/super/store/{id}") 
-	@Operation(summary = "超管使用根據ID修改店家資料" ,description = "超管使用根據ID修改店家資料")
+
+	@PutMapping("/PUT/super/store/{id}")
+	@Operation(summary = "超管使用根據ID修改店家資料", description = "超管使用根據ID修改店家資料")
 	@ApiResponse(responseCode = "200", description = "超管使用根據ID修改店家資料成功")
-	public ResponseEntity<StoresDto> superEditStorePost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
-												@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
-												@RequestPart(value = "photo", required = false) MultipartFile photo
-			) throws IOException {
-		
+	public ResponseEntity<StoresDto> superEditStorePost(@PathVariable Integer id, // 以實際ID為準，前端傳進來的ID不一定是實際ID
+			@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
+			@RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
+
 		Stores updatedStore = storesService.superAdminEditStoreById(id, storesDto, photo);
-        StoresDto responseDto = storesService.convertToDto(updatedStore);
-	    return ResponseEntity.ok(responseDto);
-				
-		}
-	
-	@PutMapping("/PUT/store") 
-	@Operation(summary = "根據ID修改店家資料" ,description = "根據ID修改店家資料")
+		StoresDto responseDto = storesService.convertToDto(updatedStore);
+		return ResponseEntity.ok(responseDto);
+
+	}
+
+	@PutMapping("/PUT/store")
+	@Operation(summary = "根據ID修改店家資料", description = "根據ID修改店家資料")
 	@ApiResponse(responseCode = "200", description = "根據ID修改店家資料成功")
-	public ResponseEntity<StoresDto> editStorePost(
-												@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
-												@RequestPart(value = "photo", required = false) MultipartFile photo
-			) throws IOException {
-		
+	public ResponseEntity<StoresDto> editStorePost(@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
+			@RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
+
 		Stores updatedStore = storesService.editStoreById(storesDto, photo);
-        StoresDto responseDto = storesService.convertToDto(updatedStore);
-	    return ResponseEntity.ok(responseDto);
-				
+		StoresDto responseDto = storesService.convertToDto(updatedStore);
+		return ResponseEntity.ok(responseDto);
+	}
+
+	// 0825 新增回傳值為StoresDto
+	@GetMapping("/{stordId}")
+	@Operation(summary = "根據ID尋找店家", description = "根據ID尋找店家")
+	@ApiResponse(responseCode = "200", description = "根據ID尋找店家成功")
+	public ResponseEntity<StoresDto> findByStoreId(@PathVariable Integer stordId) {
+
+		Optional<Stores> store = storesService.findStoresById(stordId);
+
+		if (store.isPresent()) {
+
+			Stores stores = store.get();
+			StoresDto responseDto = storesService.convertToDto(stores);// Service 回傳 Entity
+			return ResponseEntity.ok(responseDto);
 		}
 
-	
+		return ResponseEntity.notFound().build();
+	}
+
+	// 待確認(亭雅/苔英)
+//	@PutMapping("/PUT/store/{id}")
+//	@Operation(summary = "根據ID修改店家資料", description = "根據ID修改店家資料")
+//	@ApiResponse(responseCode = "200", description = "根據ID修改店家資料成功")
+//	public ResponseEntity<StoresDto> editStorePost(@PathVariable Integer id, // 以實際ID為準，前端傳進來的ID不一定是實際ID
+//			@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
+//			@RequestPart(value = "photo", required = false) MultipartFile photo) throws IOException {
+//
+//		Stores updatedStore = storesService.editStoreById(id, storesDto, photo);
+//		StoresDto responseDto = storesService.convertToDto(updatedStore);
+//		return ResponseEntity.ok(responseDto);
+//
+//	}
 
 	@DeleteMapping("/DELETE/stores/{id}") // 左邊網址上的storeId，不是javabean
-	@Operation(summary = "根據ID刪除店家資料" ,description = "根據ID刪除店家資料")
+	@Operation(summary = "根據ID刪除店家資料", description = "根據ID刪除店家資料")
 	@ApiResponse(responseCode = "204", description = "根據ID刪除店家資料成功")
-	public ResponseEntity<Void>  deleteStore(@PathVariable Integer id) {
-		
-		
+	public ResponseEntity<Void> deleteStore(@PathVariable Integer id) {
+
 		Optional<Stores> storesOp = storesService.findStoresById(id);
-		
-		if(storesOp.isPresent()) {
-		storesService.deleteStoresById(id);
-		
-		return ResponseEntity.noContent().build();
-	
+
+		if (storesOp.isPresent()) {
+			storesService.deleteStoresById(id);
+
+			return ResponseEntity.noContent().build();
+
+		}
+
+		return ResponseEntity.notFound().build();
 	}
-	
-		return  ResponseEntity.notFound().build();
-	}
-	
+
 	@GetMapping("/dashboard")
-	@Operation(summary = "店家後台首頁顯示數據" ,description = "店家後台首頁顯示數據")
+	@Operation(summary = "店家後台首頁顯示數據", description = "店家後台首頁顯示數據")
 	@ApiResponse(responseCode = "200", description = "店家後台首頁顯示數據成功")
-    public ResponseEntity<?> getDashboardSummary() {
-		
+	public ResponseEntity<?> getDashboardSummary() {
+
 		try {
-	        Integer storeId = 1;
-	        DashboardSummaryDto summary = storesService.getSummary(storeId);
-	        return ResponseEntity.ok(summary);
-	    } catch (Exception e) {
-	        e.printStackTrace(); // 印出錯誤
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("伺服器錯誤：" + e.getMessage());
-	    }
-	
+			Integer storeId = 1;
+			DashboardSummaryDto summary = storesService.getSummary(storeId);
+			return ResponseEntity.ok(summary);
+		} catch (Exception e) {
+			e.printStackTrace(); // 印出錯誤
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("伺服器錯誤：" + e.getMessage());
+		}
+
 	}
 
 }

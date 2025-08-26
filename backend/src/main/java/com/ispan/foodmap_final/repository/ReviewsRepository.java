@@ -18,4 +18,7 @@ public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
 	// 查詢某店家的平均評分（只算有效的評論）
 	@Query("SELECT AVG(r.rating) FROM Reviews r WHERE r.stores.id = :storeId AND r.isActive = true")
 	Double findAverageRatingByStoreId(@Param("storeId") Integer storeId);
+
+	// 計算該店有幾筆評分
+	Integer countReviewsByStores_id(Integer storeId);
 }

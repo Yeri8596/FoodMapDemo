@@ -4,22 +4,25 @@ import { storeToRefs } from "pinia";
 import { onMounted, ref } from "vue";
 
 
-const memberId = ref('');
+const memberId = ref(1); //先寫死
 const cartStore = useCartStore();
 const { carts } = storeToRefs(cartStore);
 
-const searchCart = () => {
+onMounted(() => {
     if (memberId.value) {
         cartStore.findCartByMember(memberId.value);
     }
+})
+// const searchCart = () => {
+// }
 
-}
+
 </script>
 
 <template>
     <h2>購物車</h2>
-    請輸入會員ID： <input type="number" v-model="memberId">
-    <button @click="searchCart">查詢</button>
+    <!-- 請輸入會員ID： <input type="number" v-model="memberId">
+    <button @click="searchCart">查詢</button> -->
     <hr>
     <br>
     <div class="card-container">
@@ -47,7 +50,8 @@ const searchCart = () => {
                         <RouterLink class="btn btn-primary"
                             :to="{ name: 'Cart', params: { memberId: memberId, storeId: store.storeId } }">查看購物車
                         </RouterLink>
-                        <button class="btn btn-secondary">刪除</button>
+                        <button class="btn btn-secondary"
+                            @click="cartStore.deleteCartByStore(memberId, store.storeId)">刪除</button>
                     </div>
                 </div>
             </div>

@@ -15,6 +15,22 @@
         </div>
     </div>
 
+    <!-- 苔英寫的先留著，看起來是版面不同，討論後再看要用誰的(By錦鴻) -->
+    <!-- <div class="container my-5">
+        <div class="d-flex align-items-center mb-3">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-card-checklist me-2" style="font-size: 2rem; color: var(--bs-primary);"></i>
+                <h1 class="h2 mb-0">店家管理</h1>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-5">
+        <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-table me-2" style="font-size: 1.25rem; color: var(--bs-secondary);"></i>
+            <h3 class="h4 mb-0">現有店家列表</h3>
+        </div> -->
+
     <div class="mt-5">
         <Modal :show="isEditModalVisible" @close="closeEditModal">
             <template #header>
@@ -75,14 +91,12 @@
                                 <p class="mt-2 text-muted">正在載入店家...</p>
                             </td>
                         </tr>
-
                         <tr v-else-if="stores.length === 0">
                             <td colspan="12" class="text-center p-4 text-muted">
                                 <i class="bi bi-cup-straw fs-4"></i>
                                 <p class="mt-2 mb-0">目前沒有任何店家資訊</p>
                             </td>
                         </tr>
-
                         <tr v-for="(store, index) in stores" :key="store.id">
                             <th scope="row">{{ index + 1 }}</th>
                             <td class="store-name-cell">
@@ -98,7 +112,7 @@
                             <td class="text-muted text-ellipsis cell-max-desc" :title="store.description">{{
                                 store.description }}</td>
                             <td class="text-muted text-ellipsis cell-max-addr" :title="store.address">{{ store.address
-                                }}
+                            }}
                             </td>
                             <td class="text-muted text-ellipsis">{{ store.phone }}</td>
                             <td class="text-muted text-ellipsis">{{ store.openingTime }}</td>

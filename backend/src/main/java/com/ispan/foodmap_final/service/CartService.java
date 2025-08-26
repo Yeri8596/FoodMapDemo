@@ -101,6 +101,19 @@ public class CartService {
 		}
 		return null;
 	}
+	@Transactional
+	public Carts updateCartQty(Integer memberId, Integer productId, Integer quantity) {
+		List<Carts> cartList = cartRepo.findByMembersAndProducts(memberId, productId);
+
+		if (!cartList.isEmpty()) {
+			Carts carts = cartList.get(0);
+				carts.setQuantity(quantity);
+				return carts;
+			}
+		
+		return null;
+	}
+	
 
 	// 移除購物車的單一品項
 	public void removeCartItem(Integer memberId, Integer productId) {
@@ -108,6 +121,18 @@ public class CartService {
 		if (!cartList.isEmpty()) {
 			Carts carts = cartList.get(0);
 			cartRepo.delete(carts);
+		}
+
+	}
+	
+	//移除該商店的所有商品
+	public void removeCart(Integer memberId, Integer storeId) {
+		List<Carts> cartList = cartRepo.findByMemberAndStore(memberId, storeId);
+		if (!cartList.isEmpty()) {
+			for(Carts cart:cartList) {
+				cartRepo.delete(cart);
+			}
+			
 		}
 
 	}

@@ -24,6 +24,7 @@ import ReviewTest from "@/views/store/ReviewTest.vue";
 import ProductsAvailable from "@/views/products/ProductsAvailable.vue";
 import DeletedProducts from "@/views/products/DeletedProducts.vue";
 import EditStore from "@/views/admin/EditStore.vue";
+import Menu from "@/views/products/Menu.vue";
 
 
 //前台路由
@@ -53,6 +54,12 @@ const routes = [
                 path: "stores",
                 component: Stores,
                 name: "Stores"
+            },
+
+            {
+                path: "/stores/menu/:id?",
+                component: Menu,
+                name: "Menu"
             },
             {
                 path: '/member/profile',

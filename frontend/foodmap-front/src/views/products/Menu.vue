@@ -1,0 +1,531 @@
+<script setup>
+import { useProductStore } from '@/stores/product';
+import { useStoreStore } from '@/stores/store';
+import { RouterLink, useRoute } from 'vue-router';
+import { computed, onMounted, ref } from "vue";
+import { useCartStore } from '@/stores/cart';
+
+import { useFavoriteStore } from '@/stores/favorite';
+import { storeToRefs } from 'pinia';
+import ProductModal from './ProductModal.vue';
+
+
+
+const route = useRoute();
+const storeId = Number(route.params.id);
+
+const productStore = useProductStore();
+const storeStore = useStoreStore();
+const cartStore = useCartStore();
+const favoriteStore = useFavoriteStore();
+const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解構並保持響應性
+
+const memberId = 1;
+
+//控制彈出視窗的狀態
+const isModalVisible = ref(false);
+const selectedProduct = ref(null);
+
+//打開彈出視窗，傳入被點選的商品
+const openModal = (product) => {
+    selectedProduct.value = product;
+    isModalVisible.value = true;
+
+}
+// 關閉彈出視窗
+const closeModal = () => {
+    selectedProduct.value = null;
+    isModalVisible.value = false;
+}
+
+
+
+onMounted(async () => {
+    await productStore.findProduct(storeId);
+    await storeStore.findStore(storeId);
+    await cartStore.findCartByMemberAndStore(memberId, storeId);
+    await favoriteStore.findStoreIsFavorite(memberId, storeId);
+});
+
+const storeDetail = computed(() => {
+    return storeStore.store;
+})
+
+const productDetail = computed(() => {
+    return productStore.product;
+})
+
+
+
+// 判斷是否會員有收藏該店
+
+
+const toggleFavorite = () => {
+    // const currentStatus = isFavorite.value;
+    // favoriteStore.isFavorite = !currentStatus;
+    favoriteStore.toggleFavorite(memberId, storeId);
+}
+
+
+
+// 判斷商品是否存在在購物車中的數量
+const getCartQuantity = (productId) => {
+    // 檢查購物車是否有載入
+    if (!cartStore.cart || !cartStore.cart.storeCarts) {
+        return 0;
+    }
+    // 在storeCarts找該店家的購物車
+    const currentCart = cartStore.cart.storeCarts.find(item => item.storeId = storeId)
+    // 如果找到店家的購物車，判斷items陣列是否有商品
+    if (currentCart && currentCart.items) {
+        const cartItem = currentCart.items.find(item => item.productId === productId);
+        return cartItem ? cartItem.quantity : 0;
+    }
+    return 0;
+}
+
+
+
+//將商品分類
+const group = computed(() => {
+    const categories = {};
+    if (Array.isArray(productDetail.value)) {
+        productDetail.value.forEach(item => {
+            const categoryName = item.productCategoryName;
+
+            if (!categories[categoryName]) {
+                categories[categoryName] = [];
+            }
+
+            categories[categoryName].push(item);
+        });
+    }
+    return categories;
+})
+</script>
+
+<template>
+    <div class="block text-center">
+        <img src="https://marketplace.canva.com/EAFxrPcRELM/2/0/1600w/canva-black-orange-vibrant-and-dynamic-business-retractable-exhibition-banner-rwuAXUylWyY.jpg"
+            class="img-fluid" alt="..."></img>
+    </div>
+    <div class="spacer">
+
+    </div>
+    <div>
+        <h3>商店資訊</h3>
+        <div class="store-info-container">
+            <div class="store-header">
+                <div class="store-logo">
+                    <span class="map--food"></span>
+                </div>
+                <div class="store-main-info">
+                    <div class="store-name-row">
+                        <span class="store-name">{{ storeDetail.name }}</span>
+                        <button class="favorite-button" @click="toggleFavorite">
+                            <span class="mdi--heart" :class="{ 'favorited': isFavorite }"></span>
+                        </button>
+                    </div>
+                    <div class="store-info-line">
+                        <span class="fluent-color--star-32"></span>
+                        <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
+                        <span class="tdesign--time-filled"></span>
+                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
+                    </div>
+                    <div class="store-info-line">
+                        <span class="bxs--map"></span>
+                        <a :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeDetail.address)}`"
+                            target="_blank">{{ storeDetail.address }}</a>
+                        <span class="streamline-plump--phone-solid"></span>
+                        <span>{{ storeDetail.phone }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="spacer">
+
+    </div>
+    <div>
+        <h3>商品資訊</h3>
+
+        <div class="category-grid">
+            <div v-for="(products, category) in group" :key="category" class="category-card">
+                <div class="category-title">
+                    <h4> {{ category }}</h4>
+                </div>
+
+                <div class="product-list">
+                    <div v-for="item in products" :key="item.id" class="product-item" @click="openModal(item)">
+                        <img class="product-image"
+                            src="https://shadow.elemecdn.com/app/element/hamburger.9cf7b091-55e9-11e9-a976-7f4d0b07eef6.png" />
+                        <div class="product-info-details">
+                            <div class="product-name-and-quantity">
+                                <span class="product-name">{{ item.name }}</span>
+                                <span v-if="getCartQuantity(item.id) > 0" class="mingcute--square-fill">
+                                    <div class="text-white">{{ getCartQuantity(item.id) }}</div>
+                                </span>
+                            </div>
+                            <div class="product-price">
+                                <span>$ {{ item.price }}</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <ProductModal :visible="isModalVisible" :product="selectedProduct" :member-id="memberId"
+                @close="closeModal" />
+
+        </div>
+
+    </div>
+</template>
+
+<style scoped>
+.spacer {
+    width: 20px;
+    height: 20px;
+}
+
+.img-fluid {
+    max-width: 80%;
+    height: 400px;
+}
+
+
+.map--food {
+    display: inline-block;
+    width: 100px;
+    height: 100px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath fill='%231880de' d='M48.894 15.154L44.959 46H31.668l-3.919-31h16.226l3.207-11.077L49 4.471l-3.077 10.66zM25.87 33s.497-4-6.395-4H8.499c-6.882 0-6.395 4-6.395 4zM2.104 42s-.487 4 6.395 4h10.977c6.892 0 6.395-4 6.395-4zm22.735-2c1.128 0 2.039-1.114 2.039-2.499c0-1.393-.911-2.501-2.039-2.501H3.04C1.917 35 1 36.108 1 37.501C1 38.886 1.917 40 3.04 40z'/%3E%3C/svg%3E");
+}
+
+.text-white {
+    color: #fff;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    font-size: 12px;
+}
+
+.mingcute--square-fill {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-color: rgb(0, 132, 255);
+    border-radius: 50%;
+    margin-left: 10px;
+}
+
+.mdi--heart {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23918e8e' d='m12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5C2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53z'/%3E%3C/svg%3E");
+}
+
+.favorited {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF69B4' d='m12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5C2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53z'/%3E%3C/svg%3E");
+    /* 粉紅色愛心 */
+}
+
+.category-container {
+    border: 1px solid #d3dce6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.streamline-plump--phone-solid {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23918e8e' d='M46.483 14.556C45.925 32.293 31.372 46.5 13.5 46.5c-6.833 0-12-5.335-12-12.069a4.5 4.5 0 0 1 2.829-4.178l6.165-2.466a5.5 5.5 0 0 1 5.932 1.217l3.076 3.077c.136.136.289.152.382.124a18.55 18.55 0 0 0 12.32-12.32c.029-.094.013-.247-.123-.383l-3.077-3.076a5.5 5.5 0 0 1-1.217-5.932l2.466-6.165A4.5 4.5 0 0 1 34.431 1.5c7.365 0 12.166 5.861 12.052 13.056'/%3E%3C/svg%3E");
+}
+
+.bxs--map {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23918e8e' d='M12 2C7.589 2 4 5.589 4 9.995C3.971 16.44 11.696 21.784 12 22c0 0 8.029-5.56 8-12c0-4.411-3.589-8-8-8m0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4s4 1.79 4 4s-1.79 4-4 4'/%3E%3C/svg%3E");
+}
+
+.tdesign--time-filled {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23918e8e' d='M12 23C5.925 23 1 18.075 1 12S5.925 1 12 1s11 4.925 11 11s-4.925 11-11 11m1-17.5h-2v6.914l4 4L16.414 15L13 11.586z'/%3E%3C/svg%3E");
+}
+
+.fluent-color--star-32 {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none'%3E%3Cpath fill='url(%23SVGzvcjbbhY)' d='M14.655 3.84c.549-1.12 2.144-1.12 2.693 0l3.199 6.52l7.17 1.05c1.228.179 1.72 1.686.834 2.555l-5.195 5.096l1.224 7.183c.21 1.227-1.08 2.16-2.18 1.578l-6.399-3.385l-6.399 3.385c-1.1.582-2.389-.351-2.18-1.578l1.225-7.183l-5.196-5.096c-.885-.87-.394-2.376.834-2.556l7.17-1.048z'/%3E%3Cdefs%3E%3ClinearGradient id='SVGzvcjbbhY' x1='28.999' x2='2.157' y1='28.557' y2='3.34' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23ff6f47'/%3E%3Cstop offset='1' stop-color='%23ffcd0f'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/g%3E%3C/svg%3E");
+}
+
+.demonstration {
+    color: var(--el-text-color-secondary);
+}
+
+.el-carousel__item h3 {
+    display: flex;
+    color: #475669;
+    opacity: 0.75;
+    line-height: 300px;
+    margin: 0;
+}
+
+.el-carousel__item:nth-child(2n) {
+    background-color: #99a9bf;
+}
+
+.el-carousel__item:nth-child(2n + 1) {
+    background-color: #d3dce6;
+}
+
+/* 頁面整體容器 */
+.store-page-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+}
+
+/* 商店資訊區塊 - 這是第一張圖的樣式 */
+.store-info-container {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.store-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.store-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 80px;
+    height: 80px;
+}
+
+.store-main-info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.store-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.favorite-button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.store-stats {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #666;
+    font-size: 14px;
+}
+
+.store-rating,
+.store-opening-time {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.store-contact-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 14px;
+}
+
+.store-address,
+.store-phone {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #666;
+}
+
+.store-address a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.store-address a:hover {
+    text-decoration: underline;
+}
+
+.rating-time {
+    font-size: 14px;
+    color: #666;
+}
+
+/* 促銷活動區塊 */
+.promotion-section {
+    background-color: #fff8e1;
+    border: 1px solid #ffecb3;
+    padding: 10px 15px;
+    margin-top: 20px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.badge {
+    background-color: #ff5722;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    position: absolute;
+    top: -10px;
+    left: 10px;
+}
+
+.promotion-date {
+    font-size: 12px;
+    color: #999;
+    margin-top: 5px;
+}
+
+/* 菜單主體區塊 */
+.menu-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.menu-category {
+    background-color: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    flex: 1 1 300px;
+    /* 讓每個分類區塊可以彈性排列 */
+}
+
+/* category-title 新樣式 */
+.category-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    /* 新增：底部紅色線條 */
+    border-bottom: 2px solid #ff5722;
+    padding-bottom: 10px;
+    /* 新增：增加與商品列表的間距 */
+    margin-bottom: 15px;
+}
+
+.product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* 商品項目新樣式 */
+.product-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    /* 新增：底部灰色線條 */
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+}
+
+.product-item:last-child {
+    border-bottom: none;
+}
+
+.product-info-details {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.product-name-and-quantity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.product-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product-name {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.product-price {
+    font-size: 16px;
+    color: #e60026;
+    font-weight: bold;
+    text-align: right;
+    margin-top: auto;
+}
+
+/* 新增的 CSS 樣式 */
+.category-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.category-card {
+    flex: 1 1 calc(33.333% - 14px);
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.category-card .category-title h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+</style>

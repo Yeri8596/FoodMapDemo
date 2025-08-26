@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import axios from "@/plugins/axios";
 import noImage from "@/assets/images/no_image_logo.png";
+import { RouterLink } from "vue-router";
 
 // 存放店家資料
 const stores = ref([]);
@@ -94,13 +95,16 @@ function formatTime(time) {
         <div class="container my-5">
             <h3 class="fw-bold mb-4 text-start">所有餐廳</h3>
             <div class="row g-4">
+
                 <div class="col-md-3 col-sm-6" v-for="store in stores" :key="store.id">
                     <div class="card store-card h-100 shadow-sm">
                         <div class="position-relative">
 
-                            <!-- 固定高度，讓圖片裁切一致 -->
-                            <img :src="store.photoUrl ? store.photoUrl : noImage" class="card-img-top store-img"
-                                alt="store image" />
+                            <RouterLink :to="{ name: 'Menu', params: { id: store.id } }">
+                                <!-- 固定高度，讓圖片裁切一致 -->
+                                <img :src="store.photoUrl ? store.photoUrl : noImage" class="card-img-top store-img"
+                                    alt="store image" />
+                            </RouterLink>
 
                             <!-- 收藏按鈕 -->
                             <i :class="[
@@ -111,30 +115,33 @@ function formatTime(time) {
                         </div>
 
                         <div class="card-body text-center">
-                            <!-- 店名 -->
-                            <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
+                            <RouterLink :to="{ name: 'Menu', params: { id: store.id } }"
+                                class="text-decoration-none text-dark">
+                                <!-- 店名 -->
+                                <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
 
-                            <!-- 評分 + 營業時間 -->
-                            <div class="d-flex align-items-center justify-content-start info-text">
-                                <!-- 評分 -->
-                                <span class="me-3 d-flex align-items-center">
-                                    <i class="bi bi-star-fill text-warning me-1"></i>
-                                    {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
-                                </span>
+                                <!-- 評分 + 營業時間 -->
+                                <div class="d-flex align-items-center justify-content-start info-text">
+                                    <!-- 評分 -->
+                                    <span class="me-3 d-flex align-items-center">
+                                        <i class="bi bi-star-fill text-warning me-1"></i>
+                                        {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
+                                    </span>
 
-                                <!-- 營業時間 -->
-                                <span>
-                                    <i class="bi bi-clock text-primary me-1"></i>
-                                    {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
-                                </span>
-                            </div>
-
+                                    <!-- 營業時間 -->
+                                    <span>
+                                        <i class="bi bi-clock text-primary me-1"></i>
+                                        {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
+                                    </span>
+                                </div>
+                            </RouterLink>
                             <!-- 地址之後放在店家詳細資訊 -->
                             <!-- <p class="card-text text-muted small">
                                 <i class="bi bi-geo-alt text-danger"></i>
                                 地址：{{ store.address }}
                             </p> -->
                         </div>
+
                     </div>
                 </div>
             </div>

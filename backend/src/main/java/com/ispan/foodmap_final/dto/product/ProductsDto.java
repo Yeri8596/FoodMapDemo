@@ -25,6 +25,8 @@ public class ProductsDto {
 	
 	private Integer productCategoryId;
 	
+	private String productCategoryName;
+	
 	private String imageUrl;
 	
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Taipei")
