@@ -94,7 +94,7 @@
 
             
             <!-- 右上角店家功能 -->
-            <RouterLink class="d-flex align-items-center me-3 position-relative" :to="{ name: 'UserLogin' }" 
+            <RouterLink class="d-flex align-items-center me-3 position-relative" :to="{ name: 'StoreLogin' }" 
                 style="cursor: pointer;">
 
                 <!-- 店家專區圖示 -->
@@ -134,7 +134,11 @@
 
                     <!-- 功能選單連結 -->
                     <ul class="list-unstyled mb-0 px-2 pb-2">
-                        <li><a @click="goTo('login/UserLogin')" class="dropdown-item text-danger">登入</a></li> 
+                        <li><RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }">登入</RouterLink></li> 
+                        <li><RouterLink class="dropdown-item" :to="{ name: 'MemberRegister' }">用戶註冊</RouterLink></li>
+                        <li><RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家登入</RouterLink></li> 
+                        <li><RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }">店家註冊</RouterLink></li>
+
                         <!--未登入 才顯示 -->
                         <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
                         <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
@@ -165,6 +169,11 @@ const memberStore = useAuthStore();
 
 const auth =useAuthStore();
 
+//開始取得token資訊
+// onMounted(() => {
+//     token.value = localStorage.getItem("token");
+// });
+
 const { avatarUrl } = storeToRefs(memberStore);
 
 // 點擊頭像時切換 dropdown 顯示狀態
@@ -181,7 +190,7 @@ function goTo(path) {
 // 登出（之後可改為清除登入狀態）
 function doLogout() {
     auth.logout();              // 清掉 token / 狀態
-    router.push({ name: 'UserLogin' });  // 轉回登入頁
+    router.push({ name: 'Home' });  // 轉回首頁
 }
 
 // 頁面載入時載入會員資料

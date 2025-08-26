@@ -32,6 +32,11 @@ public class UserService {
 
 		return userId;
 	}
+	
+	public String findUsertypeByID(User userId, String userType) {
+
+		return userType;
+	}
 
 	// 註冊
 	public User registerUser(String email, String pwd, String userType) {

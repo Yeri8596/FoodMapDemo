@@ -28,7 +28,7 @@ export const useAuthStore = defineStore('auth', {
         token: localStorage.getItem('token') || sessionStorage.getItem('token') || '',
         userId: localStorage.getItem('userId') || '',
         userType: localStorage.getItem('userType') || '',
-        remember: true, // 記住我
+        remember: false, // 記住我
     }),
     getters: {
         isAuthed: (s) => !!s.token,
@@ -72,8 +72,8 @@ export const useAuthStore = defineStore('auth', {
             localStorage.setItem('userType', this.userType);
         },
 
-        async login(identifier, password) {
-            const { data } = await api.post('/api/loginpost', { email: identifier, password });
+        async login(identifier, password, userType) {
+            const { data } = await api.post('/api/loginPost', { email: identifier, password ,userType});
 
             if (!data?.success || !data?.token) {
                 throw new Error(data?.message || '登入失敗');
@@ -82,7 +82,7 @@ export const useAuthStore = defineStore('auth', {
                 throw new Error('收到的 Token 已過期');
             }
             this._persistToken(data.token);
-            this._persistProfile({ email: data.user || identifier, userType: data.userType });
+            this._persistProfile({ userId: data.user || identifier, userType: data.userType });
             return data;
         },
 

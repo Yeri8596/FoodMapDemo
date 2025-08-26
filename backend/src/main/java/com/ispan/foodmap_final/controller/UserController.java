@@ -27,6 +27,9 @@ public class UserController {
 	@Autowired
 	private JwtUtil jwtUtil;
 	
+
+//	private User user;
+	
 	@GetMapping("/login")
 	public String userLogin(@RequestParam(value = "redirect", required = false) String redirect,
             Model model) {
@@ -37,7 +40,7 @@ public class UserController {
 		
 	}
 	
-	@PostMapping("/loginpost")
+	@PostMapping("/loginPost")
 	public String login(HttpSession session, @RequestBody String json) {
 		JSONObject responseJson = new JSONObject();
 		// 接收資料
@@ -77,6 +80,55 @@ public class UserController {
 		return responseJson.toString();
 	}
 		
+//	@PostMapping("/memberLoginPost")
+//	public String memberLogin(HttpSession session, @RequestBody String json) {
+//		JSONObject responseJson = new JSONObject();
+//		// 接收資料
+//		JSONObject obj = new JSONObject(json);
+//		String email = obj.isNull("email") ? null : obj.getString("email");
+//		String password = obj.isNull("password") ? null : obj.getString("password");
+//
+//		// 驗證資料
+//		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
+//			responseJson.put("success", false);
+//			responseJson.put("message", "請輸入帳號與密碼");
+//			return responseJson.toString();
+//		}
+//
+//		// 呼叫model
+//		User bean = userService.LoginUser(email, password);
+//
+//		// 回傳執行結果
+//		if (bean == null) {
+//			responseJson.put("success", false);
+//			responseJson.put("message", "登入失敗");
+//		} else {
+//			session.setAttribute("user", bean);
+//			responseJson.put("success", true);
+//			responseJson.put("message", "登入成功");
+//			
+//	        // 2) 只信 DB 的 userType
+//	        String userType = user.getUserType().trim();
+//	        if (!"member".equalsIgnoreCase(userType)) {
+//	            String msg = "此入口僅限會員（member）登入";
+//	            return null;
+//	            
+//	        }
+//			
+//			// JWT begin
+//			JSONObject subject = new JSONObject()
+//					.put("userId", bean.getUserId())
+//					.put("userType", bean.getUserType());
+//			String token = jwtUtil.createToken(subject.toString());
+//			responseJson.put("token", token);
+//			responseJson.put("userType", bean.getUserType());
+//
+//			// JWT end
+//
+//		}
+//		return responseJson.toString();
+//	}
+	
 	@GetMapping("/register") //註冊
 	public String userReg() {
 	
@@ -108,7 +160,7 @@ public class UserController {
 	          
 	        responseJson .put("success", true);
 	        responseJson .put("message", "註冊成功，請登入");
-	        responseJson .put("redirect", "/login");  // 前端可依此跳頁
+	        responseJson .put("redirect", "/");  // 前端可依此跳頁
 	        return  responseJson.toString();
 	}
 	

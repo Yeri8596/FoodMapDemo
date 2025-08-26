@@ -20,6 +20,10 @@ import UserLogin from "@/views/login/UserLogin.vue";
 import CheckOutOK from "@/views/member/CheckOutOK.vue";
 import { useAuthStore } from '@/stores/auth';
 import UserRegister from "@/views/login/UserRegister.vue";
+import MemberLogin from "@/views/login/MemberLogin.vue";
+import MemberRegister from "@/views/login/MemberRegister.vue";
+import StoreLogin from "@/views/login/StoreLogin.vue";
+import StoreRegister from "@/views/login/StoreRegister.vue";
 
 //前台路由
 const routes = [
@@ -127,6 +131,26 @@ const routes = [
                 path: "/login/UserRegister",
                 component: UserRegister,
                 name: "UserRegister",
+            },
+            {
+                path: "/login/MemberLogin",
+                component: MemberLogin,
+                name: "MemberLogin"
+            },
+            {
+                path: "/login/MemberRegister",
+                component: MemberRegister,
+                name: "MemberRegister",
+            },
+            {
+                path: "/login/StoreLogin",
+                component: StoreLogin,
+                name: "StoreLogin"
+            },
+            {
+                path: "/login/StoreRegister",
+                component:  StoreRegister,
+                name: "StoreRegister",
             },
         ]
     },

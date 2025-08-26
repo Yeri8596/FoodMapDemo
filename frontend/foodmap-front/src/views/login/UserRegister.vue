@@ -1,3 +1,35 @@
+<script setup>
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import axiosapi from "@/plugins/axios";
+
+const router = useRouter();
+
+const email = ref("");
+const password = ref("");
+const member =ref("member");
+const errorMessage = ref("");
+
+const handleRegister = async () => {
+  try {
+    const response = await axiosapi.post("/api/registerPost", {
+        email: email.value,
+        password: password.value,
+        userType:member.value
+    });
+
+    if (response.data.success) {
+      alert("註冊成功！請登入");
+      router.push("/UserLogin"); // 註冊成功後導向登入頁
+    } else {
+      errorMessage.value = response.data.message || "註冊失敗";
+    }
+  } catch (error) {
+    errorMessage.value = error.response?.data?.message || "伺服器錯誤";
+  }
+};
+</script>
+
 <template>
   <div class="register-container">
     <h2>會員註冊</h2>
@@ -36,37 +68,7 @@
   </div>
 </template>
 
-<script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
-import axiosapi from "@/plugins/axios";
 
-const router = useRouter();
-
-const email = ref("");
-const password = ref("");
-const userType = ref("member")
-const errorMessage = ref("");
-
-const handleRegister = async () => {
-  try {
-    const response = await api.post("/api/registerPost", {
-        email: email.value,
-        password: password.value,
-        userType:userType
-    });
-
-    if (response.data.success) {
-      alert("註冊成功！請登入");
-      router.push("/UserLogin"); // 註冊成功後導向登入頁
-    } else {
-      errorMessage.value = response.data.message || "註冊失敗";
-    }
-  } catch (error) {
-    errorMessage.value = error.response?.data?.message || "伺服器錯誤";
-  }
-};
-</script>
 
 <style scoped>
 .register-container {
