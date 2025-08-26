@@ -6,11 +6,13 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
+import com.ispan.foodmap_final.dto.order.OrderQueryDto;
 import com.ispan.foodmap_final.dto.order.OrderRequestDto;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.order.OrderStatusUpdateDto;
@@ -60,6 +62,28 @@ public class OrdersRestController {
 		return ResponseEntity.ok(orderService.findAllOrder());
 	}
 
+	// 多層次查詢(admin)
+	@PostMapping("/search/combined")
+	// ResponseEntity<List<OrderResponseDto>>
+	public ResponseEntity<Page<OrderResponseDto>> getOrders(
+			@RequestBody OrderQueryDto dto) {
+		
+		System.out.println(dto.getPage());
+		System.out.println(dto.getSize());
+		
+		
+		
+		Page<OrderResponseDto> result = orderService.findOrderCombined(
+				dto.getOrderId(), dto.getStoreNameLike(),
+				dto.getProductNameLike(), dto.getStatus(), 
+				dto.getStartDate(), dto.getEndDate(),
+				dto.getPage(), dto.getSize());
+		
+		System.out.println(result);
+		
+		return ResponseEntity.ok(result);
+	}
+
 	// 根據orderId查詢order
 	@GetMapping("/{orderId}")
 	public ResponseEntity<OrderResponseDto> getOrderById(@PathVariable Integer orderId) {
@@ -72,39 +96,35 @@ public class OrdersRestController {
 		// 沒找到回傳404 Not Found
 		return ResponseEntity.notFound().build();
 	}
-	
+
 	// 根據訂單狀態查詢order(admin)
 	@GetMapping("/status/{status}")
 	public ResponseEntity<List<OrderResponseDto>> getOrderByStatus(@PathVariable Orders.orderStatus status) {
-		
+
 		return ResponseEntity.ok(orderService.findOrderByState(status));
 	}
-	
+
 	@GetMapping("/search")
 	public ResponseEntity<List<OrderResponseDto>> getOrderByIdOrStoreName(
-			@RequestParam(required = false) Integer orderId,
-			@RequestParam(required = false) String storeNameLike,
+			@RequestParam(required = false) Integer orderId, @RequestParam(required = false) String storeNameLike,
 			@RequestParam(required = false) String productNameLike) {
-		
+
 		List<OrderResponseDto> orders = orderService.findOrderByIdOrStoreName(orderId, storeNameLike, productNameLike);
-		
-		if(orders.isEmpty()) {
+
+		if (orders.isEmpty()) {
 			return ResponseEntity.notFound().build();
 		}
-		
+
 		return ResponseEntity.ok(orders);
 	}
-	
+
 	@GetMapping("/search/date")
 	public ResponseEntity<List<OrderResponseDto>> getOrderByDate(
-			@RequestParam(required = false) LocalDateTime startDate, 
+			@RequestParam(required = false) LocalDateTime startDate,
 			@RequestParam(required = false) LocalDateTime endDate) {
 		List<OrderResponseDto> orders = orderService.findOrderByDate(startDate, endDate);
 		return ResponseEntity.ok(orders);
 	}
-	
-	
-	
 
 	// 根據orderId查詢orderdetail
 //	@GetMapping("/details/{orderId}")
@@ -133,10 +153,8 @@ public class OrdersRestController {
 	// 更新訂單狀態(其他)
 	// 後台更新使用
 	@PutMapping("/{orderId}/status")
-	public ResponseEntity<Orders> updateOrderStatus(
-			@PathVariable Integer orderId,
-			@RequestBody OrderStatusUpdateDto updateDto
-			) {
+	public ResponseEntity<Orders> updateOrderStatus(@PathVariable Integer orderId,
+			@RequestBody OrderStatusUpdateDto updateDto) {
 
 		return ResponseEntity.ok(orderService.updateStatus(orderId, updateDto));
 	}

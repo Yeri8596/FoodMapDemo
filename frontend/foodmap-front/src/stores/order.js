@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import axiosapi from "@/plugins/axios";
 import Swal from "sweetalert2";
+import { dayjs } from "element-plus";
 
 
 export const useOrderStore = defineStore('order', () => {
@@ -13,6 +14,14 @@ export const useOrderStore = defineStore('order', () => {
     const loading = ref(false);
     const error = ref(null);
     const adminNotes = ref('');
+    const selectStatus = ref('');
+    const searchDate = ref(null);
+
+    //處理頁數
+    const totalOrders = ref(0);
+    function setTotalOrders(count) {
+        totalOrders.value = count;
+    }
 
     //computed
 
@@ -214,6 +223,65 @@ export const useOrderStore = defineStore('order', () => {
         }
     }
 
+    // 模糊查詢2(多條件查詢)
+    async function findOrderCombined({ searchText, searchDate, selectStatus, page, size }) {
+        try {
+            Swal.fire({
+                text: "Loading...",
+                allowOutsideClick: false,
+                showConfirmButton: false,
+            });
+
+            console.log("searchText", searchText);
+            console.log("selectStatus", selectStatus);
+            console.log("searchDate", searchDate);
+            //1. 處理搜尋文字(searchText)
+            let requestBody = {};
+
+            if (!isNaN(parseInt(searchText)) && isFinite(searchText)) {
+                //如果是數字，只傳給orderId
+                requestBody.orderId = parseInt(searchText);
+
+            } else {
+                //如果是字串
+                requestBody.storeNameLike = searchText,
+                    requestBody.productNameLike = searchText
+
+            }
+            //2. 處理日期範圍
+            if (searchDate && searchDate.length === 2) {
+                requestBody.startDate = dayjs(searchDate[0]).format("YYYY-MM-DD HH:mm:ss");
+                requestBody.endDate = dayjs(searchDate[1]).format("YYYY-MM-DD HH:mm:ss");
+                console.log("startDate", requestBody.startDate);
+            }
+
+            // 3.處理訂單狀態
+            if (selectStatus === 'All') {
+                requestBody.status = null;
+            } else if (selectStatus) {
+                requestBody.status = selectStatus;
+            }
+
+            // 4.處理頁數
+            requestBody.page = page - 1;
+            requestBody.size = size;
+
+            const url = `/api/orders/search/combined`;
+            const response = await axiosapi.post(url, requestBody);
+            console.log("response", response.data);
+            if (response.data) {
+                orders.value = response.data;
+            } else {
+                orders.value = [];
+            }
+            Swal.close();
+        } catch (error) {
+            console.log("查詢失敗", error);
+            orders.value = [];
+            Swal.close();
+        }
+    }
+
     // 根據特定訂單時間找訂單
     async function findOrderByDate(startDate, endDate) {
         try {
@@ -270,6 +338,7 @@ export const useOrderStore = defineStore('order', () => {
     return {
         orders, order, loading,
         error, details, adminNotes,
+        searchDate, selectStatus, totalOrders,
         findAllOrders,
         findOrderByOrderId,
         findMemberOrders,
@@ -277,7 +346,9 @@ export const useOrderStore = defineStore('order', () => {
         updateOrderStatus,
         findOrderByStatus,
         findOrderByOrderIdOrStoreName,
-        findOrderByDate
+        findOrderByDate,
+        findOrderCombined, setTotalOrders,
+
         // setAdminNotes
 
     }

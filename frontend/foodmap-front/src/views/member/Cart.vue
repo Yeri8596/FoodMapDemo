@@ -2,6 +2,7 @@
 
 import Picktime from "@/components/cart/picktime.vue";
 import { useCartStore } from "@/stores/cart";
+import { useStoreStore } from "@/stores/store";
 import { storeToRefs } from "pinia";
 import Swal from "sweetalert2";
 import { computed, onMounted, ref } from "vue";
@@ -9,32 +10,36 @@ import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute(); //負責讀取當前路由的資訊(網址)，查詢機
 const router = useRouter(); //負責控制路由的行為，導航機
+
 const memberId = Number(route.params.memberId);
 const storeId = Number(route.params.storeId);
+
 const cartStore = useCartStore();
+const storeStore = useStoreStore();
+const { store } = storeToRefs(storeStore);
 
 const radioPickup = ref('1');
 
 const detail = computed(() => {
-    return cartStore.cart.storeCarts?.[0]; //加上?避免畫面未載入時無資料報錯
+    // return cartStore.cart.storeCarts?.[0]; //加上?避免畫面未載入時無資料報錯
+    return cartStore.carts?.storeCarts?.find(c => c.storeId === storeId); //加上?避免畫面未載入時無資料報錯
 });
 
 // 計算某商店的商品數量
 const totalQty = computed(() => {
-    if (!detail.value) {
-        return 0;
+
+    if (detail.value?.items?.length) {
+        return detail.value.items.reduce((sum, item) => sum + item.quantity, 0);
     }
-    let count = 0;
-    // 從detail物件取得items陣列
-    detail.value.items.forEach(
-        obj => {
-            count += obj.quantity;
-        });
-    return count;
+    return 0;
+
+
 });
 
 onMounted(async () => {
-    await cartStore.findCartByMemberAndStore(memberId, storeId);
+    await cartStore.findCartByMember(memberId);
+    // cartStore.cart.storeCarts = cartStore.carts.storeCarts.filter(c => c.storeId === storeId);
+    await storeStore.findStore(storeId);
 
 });
 
@@ -68,7 +73,7 @@ function checkTime() {
         </h2>
 
         <br>
-        <div v-if="detail">
+        <div>
             <div>
                 <el-steps style="max-width: 500px; align-items: flex-start" :active="1" align-center>
                     <el-step title="Step 1" description="確認明細" />
@@ -76,9 +81,9 @@ function checkTime() {
                 </el-steps>
             </div>
             <div class="div1">
-                <h5>商店：{{ detail.storeName }}</h5>
+                <h5>商店：{{ store?.name }}</h5>
                 <span class="streamline-plump--phone-solid"></span>
-                {{ detail.phone }}
+                {{ store?.phone }}
             </div>
             <div class="div1">
                 <h5>取餐方式</h5>
@@ -92,8 +97,8 @@ function checkTime() {
                             <MapLocation />
                         </el-icon>
                         取貨地址 <a
-                            :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(detail.storeAddress)}`"
-                            target="_blank" class="map-button">{{ detail.storeAddress }}</a>
+                            :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`"
+                            target="_blank" class="map-button">{{ store?.address }}</a>
 
                     </div>
                 </div>
@@ -102,13 +107,13 @@ function checkTime() {
                 <Picktime />
 
             </div>
-            <div class="div1" v-if="detail.items">
+            <div class="div1">
                 <h5>餐點內容</h5>
-                <div class="div2" v-for="item in detail.items" :key="item.productId">
+                <div v-if="totalQty > 0" class="div2" v-for="item in detail.items" :key="item.productId">
                     <p>{{ item.productName }}</p>
                     <p>$ {{ item.unitPrice }} 元 </p>
                     <div class="quantity-control">
-                        <el-button @click="cartStore.minusCartItem(memberId, item.productId, -1)">
+                        <el-button @click="cartStore.minusCartItem(memberId, item.productId, detail.storeId, -1)">
                             <el-icon>
                                 <Remove />
                             </el-icon>
@@ -119,15 +124,21 @@ function checkTime() {
                                 <CirclePlus />
                             </el-icon>
                         </el-button>
-                        <el-button @click="cartStore.deleteCart(memberId, item.productId, storeId)">
+                        <el-button @click="cartStore.deleteCartByProduct(memberId, item.productId, detail.storeId)">
                             <el-icon :size="20" color="#FF7575">
                                 <Delete />
                             </el-icon></el-button>
                     </div>
                 </div>
-
+                <div v-else>
+                    <h5>您的購物車是空的</h5>
+                </div>
 
             </div>
+
+
+
+
 
             <div class="div1">
                 <h5>結帳明細</h5>
@@ -137,7 +148,7 @@ function checkTime() {
                 </div>
                 <hr>
                 </hr>
-                <h5 style="color: red;">總金額：$ {{ detail.totalAmount }} 元</h5>
+                <h5 style="color: red;">總金額：$ {{ detail?.totalAmount ?? 0 }} 元</h5>
             </div>
 
             <div class="div1">

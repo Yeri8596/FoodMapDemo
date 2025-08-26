@@ -1,6 +1,7 @@
 <script setup>
 import { useOrderStore } from "@/stores/order";
 import { dayjs } from "element-plus";
+import { storeToRefs } from "pinia";
 import { onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 
@@ -8,12 +9,26 @@ const orderStore = useOrderStore();
 const updateStatus = (orderId, newStatus) => {
     orderStore.updateOrderStatus(orderId, newStatus);
 }
-const selectedStatus = ref(''); // 下拉式選單綁定的變數
+const selectStatus = ref('All'); // 下拉式選單綁定的變數
 const searchText = ref('');
 const searchDate = ref(null);
+const { totalOrders } = storeToRefs(orderStore);
+
+
+//頁碼
+const size = ref(10);
+const page = ref(1);
+
+// 處理頁碼變更
+const handlePageChange = (newPage) => {
+    page.value = newPage;
+    handleCombineSearch();
+}
+
 
 onMounted(() => {
-    orderStore.findAllOrders();
+    // orderStore.findAllOrders();
+    handleCombineSearch();
 });
 
 const options = [
@@ -43,26 +58,53 @@ const options = [
     }];
 
 // 當selectedStatus改變時，觸發搜尋
-watch(selectedStatus, (newValue) => {
-    if (newValue === 'All') {
-        orderStore.findAllOrders();
-    } else {
-        orderStore.findOrderByStatus(newValue);
-    }
-})
+// watch(selectedStatus, (newValue) => {
+//     if (newValue === 'All') {
+//         orderStore.findAllOrders();
+//     } else {
+//         orderStore.findOrderByStatus(newValue);
+//     }
+// })
+
+
+
 
 // 當日期改變時，觸發搜尋
-watch(searchDate, (newDate) => {
-    if (newDate && newDate.length === 2) {
-        const startDate = dayjs(newDate[0]).format('YYYY-MM-DDTHH:mm:ss');
-        const endDate = dayjs(newDate[1]).format('YYYY-MM-DDTHH:mm:ss');
-        orderStore.findOrderByDate(startDate, endDate);
+// watch(searchDate, (newDate) => {
+//     if (newDate && newDate.length === 2) {
+//         const startDate = dayjs(newDate[0]).format('YYYY-MM-DDTHH:mm:ss');
+//         const endDate = dayjs(newDate[1]).format('YYYY-MM-DDTHH:mm:ss');
+//         orderStore.findOrderByDate(startDate, endDate);
+//     }
+// })
+
+// 統一搜尋方式
+const handleCombineSearch = async () => {
+    // 若沒有輸入找全部orders
+
+    if (searchText.value.trim() === '' &&
+        (!searchDate.value || searchDate.value.length === 0) &&
+        selectStatus.value === 'All') {
+        orderStore.findAllOrders();
+        return;
     }
-})
+
+    try {
+        await orderStore.findOrderCombined({
+            searchText: searchText.value.trim(),
+            searchDate: searchDate.value,
+            selectStatus: selectStatus.value,
+            page: page.value,
+            size: size.value
+        })
+    } catch (error) {
+        console.error('執行多條件搜尋時發生錯誤:', error);
+    }
+}
 
 // 清除搜尋
 function clearSearch() {
-    selectedStatus.value = 'All';
+    selectStatus.value = 'All';
     searchText.value = '';
     searchDate.value = null;
     //重新載入
@@ -83,12 +125,14 @@ function clearSearch() {
         </el-input>
 
         <el-date-picker v-model="searchDate" type="daterange" range-separator="到" start-placeholder="起始日"
-            end-placeholder="結束日" :size="size" format="YYYY-MM-DD" />
+            end-placeholder="結束日" format="YYYY-MM-DD" />
 
-        <el-select v-model="selectedStatus" placeholder="訂單狀態" style="width: 200px">
+        <el-select v-model="selectStatus" placeholder="訂單狀態" style="width: 200px">
             <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+
         </el-select>
-        <el-button type="primary" plain @click="clearSearch">清除</el-button>
+        <el-button type="primary" plain @click="handleCombineSearch">搜尋</el-button>
+        <el-button type="secondary" plain @click="clearSearch">清除</el-button>
     </div>
     <hr>
     <div v-if="orderStore.orders && orderStore.orders.length > 0">
@@ -130,7 +174,8 @@ function clearSearch() {
     <div v-else>
         <h5>查無資料</h5>
     </div>
-    <el-pagination background layout="prev, pager, next" :total="30" />
+    <el-pagination background layout="prev, pager, next" :total="totalOrders" :current-page="page" :page-size="size"
+        @current-change="handlePageChange" />
 
 
 </template>

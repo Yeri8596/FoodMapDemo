@@ -2,19 +2,21 @@ package com.ispan.foodmap_final.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.ispan.foodmap_final.controller.CartRestController;
 import com.ispan.foodmap_final.dto.order.OrderDetailDto;
 import com.ispan.foodmap_final.dto.order.OrderRequestDto;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
@@ -35,6 +37,8 @@ import com.ispan.foodmap_final.repository.StoresRepository;
 @Service
 public class OrderService {
 
+    private final CartRestController cartRestController;
+
 	// 放商業邏輯，不對資料庫下指令(DAO)
 
 	@Autowired
@@ -51,6 +55,10 @@ public class OrderService {
 
 	@Autowired
 	private ProductsRespository productRepo;
+
+    OrderService(CartRestController cartRestController) {
+        this.cartRestController = cartRestController;
+    }
 
 	// 1. 新增訂單
 	// 價格計算、庫存檢查、建立實體並儲存到資料庫
@@ -161,6 +169,35 @@ public class OrderService {
 	// 根據會員 ID 查詢該會員的所有訂單。
 	// 根據訂單狀態（例如「待付款」、「已完成」）查詢訂單列表。
 	// 支持分頁查詢，以處理大量資料。
+	
+	// 多條件查詢
+	public Page<OrderResponseDto> findOrderCombined(
+			Integer orderId,String storeNameLike,String productNameLike
+			,Orders.orderStatus status,LocalDateTime startDate, LocalDateTime endDate,
+			Integer page, Integer size) {
+		
+		
+		if(storeNameLike != null && storeNameLike.trim().isEmpty()) {
+			storeNameLike = null;
+		};
+		if(productNameLike != null && productNameLike.trim().isEmpty()) {
+			productNameLike = null;
+		};
+		
+		// 創建 Pageable 物件
+	    // page: 頁碼 (從0開始), size: 每頁筆數
+		Pageable pgb = PageRequest.of(page, size);
+
+		
+		Page<Orders> orders = orderRepo.findOrdersCombind(
+				orderId, storeNameLike, productNameLike, 
+				status, startDate, endDate,
+				pgb);
+//		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+		
+		
+		return orders.map(OrderResponseDto::new);
+	}
 
 	// 查詢所有訂單(admin)
 	public List<OrderResponseDto> findAllOrder() {

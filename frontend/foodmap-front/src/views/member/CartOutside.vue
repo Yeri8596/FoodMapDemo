@@ -50,7 +50,8 @@ onMounted(() => {
                         <RouterLink class="btn btn-primary"
                             :to="{ name: 'Cart', params: { memberId: memberId, storeId: store.storeId } }">查看購物車
                         </RouterLink>
-                        <button class="btn btn-secondary">刪除</button>
+                        <button class="btn btn-secondary"
+                            @click="cartStore.deleteCartByStore(memberId, store.storeId)">刪除</button>
                     </div>
                 </div>
             </div>

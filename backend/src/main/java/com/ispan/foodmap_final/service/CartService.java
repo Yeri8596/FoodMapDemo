@@ -124,6 +124,18 @@ public class CartService {
 		}
 
 	}
+	
+	//移除該商店的所有商品
+	public void removeCart(Integer memberId, Integer storeId) {
+		List<Carts> cartList = cartRepo.findByMemberAndStore(memberId, storeId);
+		if (!cartList.isEmpty()) {
+			for(Carts cart:cartList) {
+				cartRepo.delete(cart);
+			}
+			
+		}
+
+	}
 
 	// 計算 購物車總金額
 	public Integer calTotalAmount(Integer memberId) {
