@@ -60,7 +60,7 @@
         </div>
     <!-- 關鍵字搜尋 -->
         <div class="col-md-9">
-            <form @submit.prevent="getStores">
+            <form @submit.prevent="getProducts">
             <div class="input-group align-items-stretch">
             <input
                 style="border-radius: 6px;"
@@ -204,8 +204,9 @@ async getProducts() {
         // 4. 檢查是否有輸入關鍵字，如果有，就加入參數陣列
         //    encodeURIComponent 可以確保特殊字元 (如空格) 被正確編碼
         if (this.searchKeyword && this.searchKeyword.trim() !== '') {
+            const trimmedKeyword = this.searchKeyword.trim();
             params.push(`keyword=${encodeURIComponent(this.searchKeyword.trim())}`);
-            console.log();
+            console.log('搜尋關鍵字為：', trimmedKeyword);
         }
         
         // 5. 如果有任何查詢參數，就將它們用 '&' 組合起來並附加到 URL 後面

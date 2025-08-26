@@ -29,7 +29,7 @@
         </li>
         
         <li class="nav-item">
-            <RouterLink to="/admin/stores" class="nav-link">
+            <RouterLink to="/admin/editstore" class="nav-link">
             商家資訊
             </RouterLink>
         </li>

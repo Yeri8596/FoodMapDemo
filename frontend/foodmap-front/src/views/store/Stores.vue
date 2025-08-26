@@ -1,19 +1,19 @@
 <template>
-   <div class="container-fluid my-5">
-  <div class="mb-4 text-start">
-    <h1 class="h2 d-flex align-items-center">
-      <i class="bi bi-card-checklist me-2 text-primary" style="font-size: 1.8rem;"></i>
-      店家管理
-    </h1>
-  </div>
+    <div class="container-fluid my-5">
+    <div class="mb-4 text-start">
+        <h1 class="h2 d-flex align-items-center">
+        <i class="bi bi-card-checklist me-2 text-primary" style="font-size: 1.8rem;"></i>
+        店家管理
+        </h1>
+    </div>
 
-  <div class="mb-4 text-start">
-    <h3 class="h4 d-flex align-items-center">
-      <i class="bi bi-table me-2 text-secondary" style="font-size: 1.2rem;"></i>
-      現有店家列表
-    </h3>
-  </div>
-</div>
+    <div class="mb-4 text-start">
+        <h3 class="h4 d-flex align-items-center">
+        <i class="bi bi-table me-2 text-secondary" style="font-size: 1.2rem;"></i>
+        現有店家列表
+        </h3>
+    </div>
+    </div>
     
     <div class="mt-5">
         
@@ -106,8 +106,8 @@
                                 <td class="text-muted  cell-max-desc" :title="store.description">{{ store.description }}</td>
                                 <td class="text-muted  cell-max-addr" :title="store.address">{{ store.address}}</td>
                                 <td class="text-muted text-ellipsis">{{ store.phone }}</td>
-                                <td class="text-muted text-ellipsis">{{ store.openingTime }}</td>
-                                <td class="text-muted text-ellipsis">{{ store.closingTime }}</td>
+                                <td class="text-muted text-ellipsis">{{ formatHHmm(store.openingTime) }}</td>
+                                <td class="text-muted text-ellipsis">{{ formatHHmm(store.closingTime) }}</td>
                                 <td class="text-muted text-ellipsis">{{ store.dayOff }}</td>
                                 <td class="text-muted text-ellipsis">
                                     <td class="text-center">
@@ -221,6 +221,14 @@ closeEditModal() {
     this.storeToEdit = null;
         },
 
+formatHHmm(t) {
+  if (!t) return '-';
+  // 後端多半回 HH:mm:ss，畫面只要前 5 碼
+  if (typeof t === 'string') return t.slice(0, 5);
+  const s = String(t);
+  return s.length >= 5 ? s.slice(0, 5) : s;
+},
+
 async handleStoreUpdate(formData) {
     console.log('準備更新的店家資料:', formData);
     this.isLoading = true; 
@@ -234,7 +242,7 @@ async handleStoreUpdate(formData) {
             return;
             }
                 
-            const apiUrl = `/api/stores/PUT/store/${storeId}`;
+            const apiUrl = `/api/stores/PUT/super/store/${storeId}`;
             const updatedStoreName = this.storeToEdit.name;
 
             // axios 會自動處理 FormData 的 Content-Type，您不需要手動設定
@@ -319,7 +327,6 @@ submitEditForm() {
         },
 
     },
-
 
 mounted() {
 this.getStores();

@@ -19,6 +19,7 @@ import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.repository.UserRepository;
+import com.ispan.foodmap_final.utils.AuthUtils;
 
 
 @Service
@@ -37,7 +38,8 @@ public class StoresService {
 	public Stores saveStore(Stores storesToSave) { // 將參數名稱改為 storeToSave 更清晰
 		return storesRepo.save(storesToSave); // 直接呼叫 JpaRepository 的 save 方法
 	}
-
+	
+	//新增店家，會跟註冊綁在一起
 	public Stores addStore(StoreRegisterDto storeRegisterDto,MultipartFile photo) {
 		
 		if (storeRegisterDto.getUserId() == null) {
@@ -76,11 +78,22 @@ public class StoresService {
 
 	}
 
+	//根據ID找到店家
 	public Optional<Stores> findStoresById(Integer id) {
 		
 		return storesRepo.findById(id);
 	}
 	
+	//店家只能看到自己的資料
+	public StoresDto adminFindStoresById() {
+		
+		Integer storeId = AuthUtils.getCurrentStoreId();
+		 Stores dto = storesRepo.findById(storeId)
+			        .orElseThrow(() -> new RuntimeException("查無此店家"));
+			    return convertToDto(dto); 
+	}
+	
+	//顯示所有店家及根據類別&關鍵字搜尋店家
 	 public List<StoresDto> findStores(Integer categoryId, String keyword) {
 	        
 		 	List<Stores> result;
@@ -131,7 +144,7 @@ public class StoresService {
 		 return dto;
 	 }
 	 
-	 
+	 //註冊DTO
 	 public StoreRegisterDto convertStoreRegisterToDto(Stores stores) {
 		 
 		 StoreRegisterDto dto = new StoreRegisterDto();
@@ -156,8 +169,9 @@ public class StoresService {
 	 }
 	 
 	 
-	@Transactional //此方式不透過spring JPA操作，所以要Transactional
-	public Stores editStoreById(Integer id,StoresDto storeDto,MultipartFile photo) 
+	//編輯店家 超級管理員使用 
+	@Transactional 
+	public Stores superAdminEditStoreById(Integer id,StoresDto storeDto,MultipartFile photo) 
 			throws IOException{
 		
 		// 根據 ID 從資料庫找出要更新的店家 Entity
@@ -185,6 +199,39 @@ public class StoresService {
 		}
 			return storesRepo.save(storesToDb);
 	}
+	
+	//只能編輯自己店家資料 
+	@Transactional 
+	public Stores editStoreById(StoresDto storeDto,MultipartFile photo) 
+				throws IOException{
+			
+			Integer storeId = AuthUtils.getCurrentStoreId();
+			
+			// 根據 ID 從資料庫找出要更新的店家 Entity
+		    // .orElseThrow 會在找不到店家時直接拋出例外，讓後續程式碼不會執行，更安全
+			Stores storesToDb = storesRepo.findById(storeId)
+		            .orElseThrow(() -> new RuntimeException("找不到要更新的店家，ID: " + storeId));
+
+		    // 用 DTO 傳來的 categoryId，從資料庫找出對應的 StoreCategory Entity
+		    StoreCategory category = storeCategoryRepo.findById(storeDto.getStoreCategoryId())
+		            .orElseThrow(() -> new RuntimeException("找不到對應的店家類別，ID: " + storeDto.getStoreCategoryId()));
+			
+			    storesToDb.setName(storeDto.getName());
+			    storesToDb.setDescription(storeDto.getDescription());
+			    storesToDb.setAddress(storeDto.getAddress());
+			    storesToDb.setPhone(storeDto.getPhone());
+			    storesToDb.setOpeningTime(storeDto.getOpeningTime());
+			    storesToDb.setClosingTime(storeDto.getClosingTime());
+			    storesToDb.setDayOff(storeDto.getDayOff());
+				storesToDb.setStoreCategory(category);
+
+				    // 如果使用者有上傳「新的」照片，才更新照片欄位
+				if (photo != null && !photo.isEmpty()) {
+				  storesToDb.setPhoto(photo.getBytes());
+				
+			}
+				return storesRepo.save(storesToDb);
+		}
 	
 	public void deleteStoresById(Integer id)  {//不用回傳值，執行刪除動作後，不需要回傳任何物件
 		storesRepo.deleteById(id);

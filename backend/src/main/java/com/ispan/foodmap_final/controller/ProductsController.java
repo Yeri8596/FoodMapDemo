@@ -48,6 +48,7 @@ public class ProductsController {
 										@RequestParam(required = false) String keyword,
 										@RequestParam(required = false) Integer categoryId
 			) {
+		System.out.println(keyword);
 		return productsService.findProductsByStoreId(categoryId, keyword);
 
 	}
