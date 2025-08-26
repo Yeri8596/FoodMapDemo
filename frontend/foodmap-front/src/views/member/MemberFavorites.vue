@@ -4,29 +4,42 @@
 
         <!-- 有收藏資料 -->
         <div v-if="favoriteStores.length" class="row g-4">
-            <div class="col-md-4" v-for="store in favoriteStores" :key="store.favoriteId || store.storeId">
-                <div class="card shadow-sm">
+            <div class="col-md-3 col-sm-6" v-for="store in favoriteStores" :key="store.favoriteId || store.storeId">
+                <div class="card store-card h-100 shadow-sm">
 
                     <!-- 圖片與愛心 -->
                     <div class="position-relative">
                         <img :src="store.storeImage ? `data:image/jpeg;base64,${store.storeImage}` : noImage"
-                            @error="handleImageError" class="card-img-top" alt="store image" />
+                            @error="handleImageError" class="card-img-top store-img" alt="store image" />
 
                         <!-- 愛心切換 -->
                         <i :class="[
                             'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-4',
-                            store.isActive ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
+                            store.isFavorite ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
                         ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
                         </i>
                     </div>
-
                     <!-- 店家內容 -->
-                    <div class="card-body">
-                        <h5 class="card-title fw-bold">{{ store.storeName }}</h5>
-                        <p class="card-text text-muted mb-1">
-                            <i class="bi bi-clock"></i> 收藏時間：{{ store.createdAt }}
-                        </p>
+                    <div class="card-body small">
+                        <!-- 店名 -->
+                        <h6 class="card-title fw-bold">{{ store.storeName }}</h6>
+
+                        <!-- 時間 + 評分 -->
+                        <div class="info-row">
+                            <i class="bi bi-clock text-primary icon"></i>
+                            <span>{{ formatRelativeTime(store.createdAt) }}</span>
+
+                            <i class="bi bi-star-fill text-warning icon"></i>
+                            <span>{{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}</span>
+                        </div>
+
+                        <!-- 地址 -->
+                        <div class="info-row">
+                            <i class="bi bi-geo-alt text-danger icon"></i>
+                            <span>{{ store.storeAddress }}</span>
+                        </div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -45,10 +58,23 @@
 import { ref, onMounted } from 'vue'
 import api from '@/plugins/axios'
 import noImage from '@/assets/images/no_image_logo.png'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
+import 'dayjs/locale/zh-tw'
+
+// 啟用相對時間插件 + 設定中文
+dayjs.extend(relativeTime)
+dayjs.locale('zh-tw')
 
 const favoriteStores = ref([]);
 const errorMsg = ref('');
 const memberId = 1; // TODO: 後面換成 JWT 解析出來的 userId
+
+// 轉換成「x 天前」
+function formatRelativeTime(time) {
+    if (!time) return ''
+    return dayjs(time).fromNow()
+}
 
 // 撈收藏清單
 async function fetchFavorites() {
@@ -67,7 +93,7 @@ async function fetchFavorites() {
         // 加上 isActive 狀態
         favoriteStores.value = result.map(item => ({
             ...item,
-            isActive: true // 預設後端傳回來的都已收藏
+            isFavorite: true // 預設後端傳回來的都已收藏
         }))
     } catch (err) {
         errorMsg.value = '取得收藏失敗，請稍後再試'
@@ -81,12 +107,11 @@ async function toggleFavorite(store) {
             memberId: memberId,
             storeId: store.storeId
         })
-        store.isActive = res.data.favorited // 後端回傳 true/false，直接切換
+        store.isFavorite = res.data.favorited // 後端回傳 true/false，直接切換
     } catch (err) {
         console.error('切換收藏失敗', err)
     }
 }
-
 
 // 圖片失敗時替換為預設圖
 function handleImageError(e) {
@@ -98,4 +123,66 @@ onMounted(() => {
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+/* 卡片 */
+.store-card {
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.store-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* 圖片固定高度 */
+.store-img {
+    height: 160px;
+    width: 100%;
+    object-fit: cover;
+}
+
+/* 愛心 */
+.bi-heart,
+.bi-heart-fill {
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.bi-heart:hover,
+.bi-heart-fill:hover {
+    transform: scale(1.2);
+}
+
+.card-body.small {
+    font-size: 0.8rem;
+    padding: 0.75rem 1rem;
+    color: #777;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.4rem;
+}
+
+/* 每一行資料 */
+.info-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin-bottom: 0.25rem;
+    flex-wrap: wrap;
+}
+
+/* icon 樣式 */
+.icon {
+    font-size: 0.75rem;
+    width: 1.2rem;
+    text-align: center;
+    display: inline-block;
+}
+</style>

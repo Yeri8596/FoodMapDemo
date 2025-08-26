@@ -50,6 +50,8 @@ public class FavoriteResponseDto {
 
 	private String storeName;
 
+	private String storeAddress;
+
 	private byte[] storeImage;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Taipei")
