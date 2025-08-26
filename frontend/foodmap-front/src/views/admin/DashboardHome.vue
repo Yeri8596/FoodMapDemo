@@ -131,13 +131,24 @@ export default {
         };
     },
 
+    // 第一次進入會跑 mounted
     mounted() {
-        this.fetchDashboardData();
-        this.getAverageRating();
-        this.getProductCategories();
+        this.initDashboard();
+    },
+
+    // 切頁回來（keep-alive）會跑 activated
+    activated() {
+        this.initDashboard();
     },
 
     methods: {
+        // 把初始化流程整合
+        async initDashboard() {
+            await this.fetchDashboardData();
+            await this.getAverageRating();
+            await this.getProductCategories();
+        },
+
         // 總覽數據
         async fetchDashboardData() {
             this.isLoading = true;
@@ -157,7 +168,15 @@ export default {
             try {
                 const storeId = 1; // TODO: 之後改成登入店家的 ID
                 const res = await api.get(`/api/reviews/store/${storeId}/average-rating`);
-                this.summary.rating = res.data.success ? res.data.data : 0.0;
+
+                // 支援兩種格式：純數字 or { success, data }
+                if (typeof res.data === "number") {
+                    this.summary.rating = res.data;
+                } else if (res.data.success) {
+                    this.summary.rating = res.data.data;
+                } else {
+                    this.summary.rating = 0.0;
+                }
             } catch (err) {
                 console.error("取得平均評分失敗", err);
                 this.summary.rating = 0.0;

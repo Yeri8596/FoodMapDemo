@@ -1,19 +1,21 @@
 <template>
-    <div class="container my-5">
-        <div class="d-flex align-items-center mb-3">
-            <div class="d-flex align-items-center">
-                <i class="bi bi-card-checklist me-2" style="font-size: 2rem; color: var(--bs-primary);"></i>
-                <h1 class="h2 mb-0">店家管理</h1>
-            </div>
+    <div class="container-fluid my-5">
+        <div class="mb-4 text-start">
+            <h1 class="h2 d-flex align-items-center">
+                <i class="bi bi-card-checklist me-2 text-primary" style="font-size: 1.8rem;"></i>
+                店家管理
+            </h1>
+        </div>
+
+        <div class="mb-4 text-start">
+            <h3 class="h4 d-flex align-items-center">
+                <i class="bi bi-table me-2 text-secondary" style="font-size: 1.2rem;"></i>
+                現有店家列表
+            </h3>
         </div>
     </div>
 
     <div class="mt-5">
-        <div class="d-flex align-items-center mb-3">
-            <i class="bi bi-table me-2" style="font-size: 1.25rem; color: var(--bs-secondary);"></i>
-            <h3 class="h4 mb-0">現有店家列表</h3>
-        </div>
-
         <Modal :show="isEditModalVisible" @close="closeEditModal">
             <template #header>
                 <h5>編輯店家資訊</h5>
@@ -73,12 +75,14 @@
                                 <p class="mt-2 text-muted">正在載入店家...</p>
                             </td>
                         </tr>
+
                         <tr v-else-if="stores.length === 0">
                             <td colspan="12" class="text-center p-4 text-muted">
                                 <i class="bi bi-cup-straw fs-4"></i>
                                 <p class="mt-2 mb-0">目前沒有任何店家資訊</p>
                             </td>
                         </tr>
+
                         <tr v-for="(store, index) in stores" :key="store.id">
                             <th scope="row">{{ index + 1 }}</th>
                             <td class="store-name-cell">
@@ -90,10 +94,11 @@
                                     <strong class="text-muted text-ellipsis">{{ store.name }}</strong>
                                 </div>
                             </td>
+
                             <td class="text-muted text-ellipsis cell-max-desc" :title="store.description">{{
                                 store.description }}</td>
                             <td class="text-muted text-ellipsis cell-max-addr" :title="store.address">{{ store.address
-                            }}
+                                }}
                             </td>
                             <td class="text-muted text-ellipsis">{{ store.phone }}</td>
                             <td class="text-muted text-ellipsis">{{ store.openingTime }}</td>
@@ -130,7 +135,6 @@ import EditStoreForm from '@/components/stores/EditStoreForm.vue';
 import 'sweetalert2/dist/sweetalert2.min.css';
 import Swal from 'sweetalert2';
 
-
 export default {
     components: {
         StoresCategory,
@@ -160,6 +164,7 @@ export default {
     },
 
     methods: {
+        // 取得店家
         async getStores() {
             this.isLoading = true; // 開始載入
             this.errorMessage = "";
@@ -190,7 +195,7 @@ export default {
             }
         },
 
-
+        // 取得分類
         async getCategories() {
             try {
                 const res = await axios.get("/api/store-categories");
@@ -202,16 +207,28 @@ export default {
             }
         },
 
+        // 打開編輯 Modal
         openEditModal(store) {
             this.storeToEdit = store;
             this.isEditModalVisible = true;
         },
 
+        // 格式化時間
+        formatHHmm(t) {
+            if (!t) return '-';
+            // 後端多半回 HH:mm:ss，畫面只要前 5 碼
+            if (typeof t === 'string') return t.slice(0, 5);
+            const s = String(t);
+            return s.length >= 5 ? s.slice(0, 5) : s;
+        },
+
+        // 關閉編輯 Modal（搬出來）
         closeEditModal() {
             this.isEditModalVisible = false;
             this.storeToEdit = null;
         },
 
+        // 更新店家資料（保留一份）
         async handleStoreUpdate(formData) {
             console.log('準備更新的店家資料:', formData);
             this.isLoading = true;
@@ -254,13 +271,13 @@ export default {
             }
         },
 
+        // 刪除店家
         async confirmDelete(store) {
             if (!store) return;
 
             // [修改] 刪除前的確認視窗
             Swal.fire({
-                title: `您確定要刪除
-        「${store.name}」？`,
+                title: `您確定要刪除「${store.name}」？`,
                 text: "這個操作無法復原！",
                 icon: 'warning',
                 showCancelButton: true,
@@ -303,6 +320,7 @@ export default {
             })
         },
 
+        // 提交表單
         submitEditForm() {
             if (this.$refs.editStoreForm) {
                 this.$refs.editStoreForm.submitForm();
@@ -456,6 +474,8 @@ form .btn+.btn {
     align-items: center;
     gap: 12px;
     min-height: 80px;
+    min-width: 250px;
+    max-width: 300px;
 }
 
 

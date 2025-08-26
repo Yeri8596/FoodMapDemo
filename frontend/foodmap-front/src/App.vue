@@ -12,14 +12,10 @@ import Navigationbar from "./views/Navigationbar.vue";
 <template>
 
   <div>
-
-    <div>
+    <keep-alive include="DashboardHome">
       <RouterView />
-    </div>
-
+    </keep-alive>
   </div>
-
-
 
 </template>
 

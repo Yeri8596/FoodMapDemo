@@ -76,6 +76,15 @@ public class StoresController {
 			return ResponseEntity.notFound().build();
 	}
 	
+	@GetMapping("/GET/admin/stores") 
+	@Operation(summary = "查看自家店家資料" ,description = "查看自家店家資料")
+	@ApiResponse(responseCode = "200", description = "查看自家店家資料成功")
+	public  ResponseEntity<StoresDto> adminFindById() {
+		
+		 	StoresDto dto = storesService.adminFindStoresById();
+		    return ResponseEntity.ok(dto);
+	}
+	
 	
 	@PostMapping("/POST/stores")
 	@Operation(summary = "新增店家" ,description = "新增店家")
@@ -110,15 +119,29 @@ public class StoresController {
 	
 	
 	
-	@PutMapping("/PUT/store/{id}") 
-	@Operation(summary = "根據ID修改店家資料" ,description = "根據ID修改店家資料")
-	@ApiResponse(responseCode = "200", description = "根據ID修改店家資料成功")
-	public ResponseEntity<StoresDto> editStorePost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
+	@PutMapping("/PUT/super/store/{id}") 
+	@Operation(summary = "超管使用根據ID修改店家資料" ,description = "超管使用根據ID修改店家資料")
+	@ApiResponse(responseCode = "200", description = "超管使用根據ID修改店家資料成功")
+	public ResponseEntity<StoresDto> superEditStorePost(@PathVariable Integer id,//以實際ID為準，前端傳進來的ID不一定是實際ID
 												@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
 												@RequestPart(value = "photo", required = false) MultipartFile photo
 			) throws IOException {
 		
-		Stores updatedStore = storesService.editStoreById(id, storesDto, photo);
+		Stores updatedStore = storesService.superAdminEditStoreById(id, storesDto, photo);
+        StoresDto responseDto = storesService.convertToDto(updatedStore);
+	    return ResponseEntity.ok(responseDto);
+				
+		}
+	
+	@PutMapping("/PUT/store") 
+	@Operation(summary = "根據ID修改店家資料" ,description = "根據ID修改店家資料")
+	@ApiResponse(responseCode = "200", description = "根據ID修改店家資料成功")
+	public ResponseEntity<StoresDto> editStorePost(
+												@RequestPart("store") StoresDto storesDto, // 接收表單資料的目標物件，自動填充到store物件
+												@RequestPart(value = "photo", required = false) MultipartFile photo
+			) throws IOException {
+		
+		Stores updatedStore = storesService.editStoreById(storesDto, photo);
         StoresDto responseDto = storesService.convertToDto(updatedStore);
 	    return ResponseEntity.ok(responseDto);
 				

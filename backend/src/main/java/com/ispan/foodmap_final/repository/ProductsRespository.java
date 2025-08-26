@@ -28,15 +28,35 @@ public interface ProductsRespository extends JpaRepository<Products,Integer>{
 	List<Products> searchByKeywordAndCategory(@Param("categoryId") Integer categoryId, @Param("keyword") String keyword);
 	
 	
-	//查詢店家底下的產品且同時查詢類別&關鍵字
-	@Query("SELECT p FROM Products p WHERE p.isDeleted = false " +
+	//查詢店家底下的產品且同時查詢類別&關鍵字但不包含以下架及已刪除產品
+	@Query("SELECT p FROM Products p WHERE p.isDeleted = false AND p.available = true" +
 				" AND p.stores.id = :storeId " +
-		       "AND (:categoryId IS NULL OR p.productCategory.id = :categoryId) " +
+		       "AND (:categoryId IS NULL OR p.productCategory.id = :categoryId) "  +
 		       "AND (:keyword IS NULL OR :keyword = '' OR p.name LIKE %:keyword% OR p.description LIKE %:keyword%)")
 		List<Products> searchInStore(
 				@Param("storeId") Integer storeId, 
 				@Param("categoryId") Integer categoryId, 
 				@Param("keyword") String keyword);
 	
+	//查詢已下架但未刪除商品
+	@Query("SELECT p FROM Products p WHERE p.available = false AND p.isDeleted = false "+
+		       "AND p.stores.id = :storeId " +
+		       "AND (:categoryId IS NULL OR p.productCategory.id = :categoryId) " +
+		       "AND (:keyword IS NULL OR :keyword = '' OR p.name LIKE %:keyword% OR p.description LIKE %:keyword%)")
+		List<Products> findUnavailableProducts(
+		    @Param("storeId") Integer storeId,
+		    @Param("categoryId") Integer categoryId,
+		    @Param("keyword") String keyword);
 	
+	//查詢已刪除商品
+	@Query("SELECT p FROM Products p " +
+		       "WHERE p.isDeleted = true " +
+		       "AND p.stores.id = :storeId " +
+		       "AND (:categoryId IS NULL OR p.productCategory.id = :categoryId) " +
+		       "AND (:keyword IS NULL OR :keyword = '' OR p.name LIKE %:keyword% OR p.description LIKE %:keyword%)")
+		List<Products> findDeletedProducts(
+		    @Param("storeId") Integer storeId,
+		    @Param("categoryId") Integer categoryId,
+		    @Param("keyword") String keyword
+		);
 }
