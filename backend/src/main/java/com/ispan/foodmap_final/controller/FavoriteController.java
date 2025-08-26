@@ -44,6 +44,7 @@ public class FavoriteController {
 			response.setStoreId(request.getStoreId());
 			response.setStoreName(favorite.getStores().getName());
 			response.setStoreImage(favorite.getStores().getPhoto());
+			response.setStoreAddress(favorite.getStores().getAddress());
 			response.setCreatedAt(favorite.getCreatedAt());
 			response.setUpdatedAt(favorite.getUpdatedAt());
 			response.setFavorited(favorite.getIsActive());
@@ -67,17 +68,18 @@ public class FavoriteController {
 		FavoriteResponseDto response = new FavoriteResponseDto();
 
 		if (op.isPresent()) {
-			Favorites favorites = op.get();
+			Favorites favorite = op.get();
 			response.setSuccess(true);
 			response.setMessage("查詢成功");
-			response.setFavorited(favorites.getIsActive());
-			response.setFavoriteId(favorites.getFavoriteId());
-			response.setMemberId(favorites.getMembers().getMemberId());
-			response.setStoreId(favorites.getStores().getId());
-			response.setStoreName(favorites.getStores().getName());
-			response.setStoreImage(favorites.getStores().getPhoto());
-			response.setCreatedAt(favorites.getCreatedAt());
-			response.setUpdatedAt(favorites.getUpdatedAt());
+			response.setFavorited(favorite.getIsActive());
+			response.setFavoriteId(favorite.getFavoriteId());
+			response.setMemberId(favorite.getMembers().getMemberId());
+			response.setStoreId(favorite.getStores().getId());
+			response.setStoreName(favorite.getStores().getName());
+			response.setStoreImage(favorite.getStores().getPhoto());
+			response.setStoreAddress(favorite.getStores().getAddress());
+			response.setCreatedAt(favorite.getCreatedAt());
+			response.setUpdatedAt(favorite.getUpdatedAt());
 
 			return ResponseEntity.ok(response);
 		} else {
@@ -154,6 +156,7 @@ public class FavoriteController {
 			response.setStoreId(favorite.getStores().getId());
 			response.setStoreName(favorite.getStores().getName());
 			response.setStoreImage(favorite.getStores().getPhoto());
+			response.setStoreAddress(favorite.getStores().getAddress());
 			response.setCreatedAt(favorite.getCreatedAt());
 			response.setUpdatedAt(favorite.getUpdatedAt());
 
@@ -199,7 +202,7 @@ public class FavoriteController {
 			response.setStoreImage(favorite.getStores().getPhoto());
 			response.setCreatedAt(favorite.getCreatedAt());
 			response.setUpdatedAt(favorite.getUpdatedAt());
-			
+
 			return ResponseEntity.ok(response);
 		} else {
 			// 切換後是「取消收藏」的狀態

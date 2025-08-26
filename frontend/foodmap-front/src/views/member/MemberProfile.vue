@@ -130,8 +130,9 @@
 </template>
 
 <script setup>
+import axiosapi from '@/plugins/axios';
 import { ref, reactive, onMounted } from 'vue'
-import axios from 'axios'
+
 // import { useMemberStore } from '@/stores/member'
 
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
@@ -166,7 +167,7 @@ const passwordForm = reactive({
 
 onMounted(async () => {
     try {
-        const res = await axios.get(`http://localhost:8080/api/members/${memberId}`)
+        const res = await axiosapi.get(`/api/members/${memberId}`)
         const data = res.data
         form.realName = data.name
         form.phone = data.phone
@@ -204,7 +205,7 @@ async function submitForm() {
     }
 
     try {
-        await axios.put('http://localhost:8080/api/members/info', request)
+        await axiosapi.put('/api/members/info', request)
 
         // 儲存成功後，再更新 Pinia → Navbar 才同步
         if (form.profilePicture) {
@@ -229,7 +230,7 @@ async function updatePassword() {
     }
 
     try {
-        await axios.put('http://localhost:8080/api/members/password', request)
+        await axiosapi.put('/api/members/password', request)
         alert('密碼更新成功！')
         passwordForm.newPassword = ''
         passwordForm.confirmPassword = ''
