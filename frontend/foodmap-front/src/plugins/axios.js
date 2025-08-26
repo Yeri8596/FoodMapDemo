@@ -21,7 +21,7 @@ axiosapi.interceptors.response.use(
             localStorage.removeItem('token');
             sessionStorage.removeItem('token');
             // 你也可以在這裡用 
-            window.location = '/login'
+            //window.location = '/login'
         }
         return Promise.reject(err);
     }

@@ -131,13 +131,27 @@
 
 <script setup>
 import axiosapi from '@/plugins/axios';
-import { ref, reactive, onMounted } from 'vue'
-
-// import { useMemberStore } from '@/stores/member'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { useMemberStore } from '@/stores/member'
+import { useRouter, useRoute } from 'vue-router'
 
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
 // const memberId = 1;// 之後 JWT 換掉
-// const memberStore = useMemberStore();
+const memberStore = useMemberStore();
+
+
+//取得MemberId //還在調整中
+// const auth = useAuthStore()
+
+// const memberId = computed(() => {
+//     const p = auth.jwtPayload
+//     if (!p) return auth.userId || ''
+//     if (p.userId != null) return String(p.userId)
+//     if (typeof p.sub === 'string') {
+//     try { return String(JSON.parse(p.sub).userId ?? '') } catch {}
+//     }
+//     return auth.userId || ''
+// })
 
 // tab 狀態
 const activeTab = ref('profile')
@@ -166,8 +180,14 @@ const passwordForm = reactive({
 })
 
 onMounted(async () => {
+    if (!memberId.value) {
+        router.replace({
+            name: 'Login',                         // 確保路由表有 name: 'Login'
+            query: { redirect: route.fullPath }    // 登入後導回
+        })
+    }
     try {
-        const res = await axiosapi.get(`/api/members/${memberId}`)
+        const res = await axiosapi.get(`/api/members/${memberId.value}`)
         const data = res.data
         form.realName = data.name
         form.phone = data.phone

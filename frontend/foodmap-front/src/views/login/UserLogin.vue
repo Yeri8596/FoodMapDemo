@@ -33,7 +33,7 @@ async function onSubmit() {
 <template>
     <div class="login-wrap">
         <form class="card" @submit.prevent="onSubmit">
-        <h2>登入</h2>
+        <h2>一般用戶登入</h2>
 
         <label>帳號Email</label>
         <input v-model.trim="account" autocomplete="email" />
@@ -62,6 +62,7 @@ async function onSubmit() {
         </button>
 
         <p v-if="err" class="error">{{ err }}</p>
+
         </form>
     </div>
 </template>

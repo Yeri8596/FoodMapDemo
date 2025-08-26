@@ -1,4 +1,6 @@
-package com.ispan.foodmap_final.jwt;
+package com.ispan.foodmap_final.utils;
+
+import java.io.IOException;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,10 +58,26 @@ public class JwtInterCeptor implements HandlerInterceptor {
             System.out.println("[JWT] 401: invalid/expired token, uri=" + req.getRequestURI());
             return false;
         }
-        req.setAttribute("authUser", new org.json.JSONObject(data));
+        req.setAttribute("authUser", new JSONObject(data));
+        
         return true;
     }
-	
+    
+	// 測試過濾權限
+    private void redirectToLogin(HttpServletResponse res, String uri) throws IOException {
+        if (uri.startsWith("/member")) {
+            res.sendRedirect("/login/UserLogin");
+        } else if (uri.startsWith("/cart")) {
+            res.sendRedirect("/login/UserLogin");
+        } else if (uri.startsWith("/store")) {
+            res.sendRedirect("/login/UserLogin");
+        } else {
+            res.sendRedirect("/");
+        }
+    }
+    
+    
+    
     @Autowired
     private JwtUtil jwtUtil;
 

@@ -10,7 +10,6 @@
                 食<span class="logo-highlight">時</span>相伴
             </RouterLink>
 
-
             <!-- 中間：地區選單 + 搜尋框 -->
             <div class="d-flex mx-auto align-items-center w-50">
 
@@ -82,65 +81,86 @@
                     </ul>
                 </div>
 
-                <!-- 會員頭像 -->
-                <div class="d-flex align-items-center position-relative" @click="toggleDropdown"
-                    style="cursor: pointer;">
-                    <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/no_image_logo.png'" width="36"
-                        height="36" />
+                <!-- 會員資訊卡片 -->
+                <div class="user-info dropdown">
 
-                    <!-- Dropdown 展開選單 -->
-                    <div v-if="showDropdown" class="position-absolute shadow dropdown-box">
+                    <!-- 觸發按鈕：頭像 + 名稱 -->
+                    <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" @click.prevent
+                        id="userMenu" data-bs-toggle="dropdown">
 
-                        <!-- 會員資訊卡片 -->
-                        <div class="user-info">
-                            <img class="rounded-circle me-2" :src="avatarUrl || '/src/assets/images/no_image_logo.png'"
-                                width="40" height="40" />
-                            <div>
-                                <strong>{{ memberName || '訪客' }}</strong><br />
-                                <small class="text-muted">{{ memberId || '未登入' }}</small>
-                            </div>
+                        <!-- 頭像 -->
+                        <img class="rounded-circle me-2" :src="avatarUrl || '/src/assets/images/no_image_logo.png'"
+                            width="40" height="40" />
 
-                            <!-- 右上角店家功能 -->
-                            <!-- <div class="d-flex align-items-center me-3 position-relative" @click="goTo('@/UserLogin')"
-                                style="cursor: pointer;"> -->
-
-                            <!-- 店家專區圖示 -->
-                            <!-- <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/storeplace.jpeg'"
-                                    width="36" height="36" /> -->
-
-                            <!-- 商家專區 -->
-                            <!-- <ul class="list-unstyled mb-0 px-2 pb-2">
-                                    <li><a @click="goTo('user/storeLogin')" class="dropdown-item text-danger">店家登入</a>
-                                    </li>
-                                    <li><a @click="goTo('user/storeRegister')"
-                                            class="dropdown-item text-danger">店家註冊</a></li>
-                                </ul> -->
-                            <!-- </div> -->
-
-                            <!-- 購物車 -->
-                            <!-- <div class="me-3">
-                                <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
-                                    :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
-                                    :class="{ 'has-items': cartStore.memberCartCount > 0 }">
-                                    <span class="mynaui--cart"></span>
-                                </RouterLink>
-                            </div> -->
+                        <!-- 名稱與ID -->
+                        <div class="d-flex flex-column">
+                            <strong>{{ memberName || '訪客' }}</strong>
+                            <small class="text-muted">{{ memberId || '未登入' }}</small>
                         </div>
+                    </a>
 
-                        <hr class="my-1" />
+                    <!-- 右上角店家功能 -->
+                    <!-- <RouterLink class="d-flex align-items-center me-3 position-relative" :to="{ name: 'StoreLogin' }"
+                        style="cursor: pointer;"> -->
 
-                        <!-- 功能選單 -->
-                        <ul class="list-unstyled mb-0">
-                            <li><a @click="goTo('/login/UserLogin')" class="dropdown-item text-danger">登入</a></li>
-                            <!--未登入 才顯示 -->
-                            <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
-                            <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
-                            <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
-                            <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
-                        </ul>
-                    </div>
+                    <!-- 店家專區圖示 -->
+                    <!-- <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/storeplace.jpeg'" width="120"
+                    height="80" /> -->
+
+                    <!-- 商家專區 -->
+                    <!-- <ul class="list-unstyled mb-0 px-2 pb-2">
+                        <li><a @click="goTo('user/storeLogin')" class="dropdown-item text-danger">店家登入</a>
+                        </li>
+                        <li><a @click="goTo('user/storeRegister')" class="dropdown-item text-danger">店家註冊</a></li>
+                    </ul> -->
+                    <!-- </div> -->
+
+                    <!-- 購物車 -->
+                    <!-- <div class="me-3">
+                        <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
+                            :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
+                            :class="{ 'has-items': cartStore.memberCartCount > 0 }">
+                            <span class="mynaui--cart"></span>
+                        </RouterLink>
+                    </div> -->
+
+                    <!-- 功能選單 -->
+                    <!-- <ul class="list-unstyled mb-0">
+                                <li><a @click="goTo('/login/UserLogin')" class="dropdown-item text-danger">登入</a></li> -->
+                    <!--未登入 才顯示 -->
+                    <!-- <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
+                                <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
+                                <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
+                                <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
+                            </ul> -->
+                    <!-- </div> -->
+
+                    <!-- 功能選單連結 -->
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                        <li>
+                            <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }">登入</RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink class="dropdown-item" :to="{ name: 'MemberRegister' }">用戶註冊</RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家登入</RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }">店家註冊</RouterLink>
+                        </li>
+
+                        <hr class="dropdown-divider" />
+
+                        <!-- 會員功能 -->
+                        <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
+                        <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
+                        <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
+
+                        <!-- 登出 -->
+                        <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
+                    </ul>
                 </div>
-
             </div>
         </div>
     </nav>
@@ -162,12 +182,12 @@ const auth = useAuthStore();
 // const cartStore = useCartStore();
 // const { memberCartCount } = storeToRefs(cartStore);
 
-const { avatarUrl } = storeToRefs(memberStore);
+//開始取得token資訊
+// onMounted(() => {
+//     token.value = localStorage.getItem("token");
+// });
 
-// 切換頭像 dropdown
-function toggleDropdown() {
-    showDropdown.value = !showDropdown.value
-}
+const { avatarUrl, memberName, memberId } = storeToRefs(memberStore);
 
 // 點選選單後跳轉
 function goTo(path) {
@@ -177,8 +197,8 @@ function goTo(path) {
 
 // 登出
 function doLogout() {
-    auth.logout();
-    router.push({ name: 'UserLogin' });
+    auth.logout(); // 清掉 token / 狀態
+    router.push({ name: 'Home' });  // 轉回首頁
 }
 
 // 頁面載入時載入會員資料
@@ -217,8 +237,6 @@ function doLogout() {
 .user-info {
     display: flex;
     align-items: center;
-    padding: 12px;
-    background: #f8f9fa;
 }
 
 .text-danger {

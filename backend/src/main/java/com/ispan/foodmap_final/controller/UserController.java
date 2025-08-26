@@ -12,14 +12,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ispan.foodmap_final.jwt.JwtUtil;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.service.UserService;
+import com.ispan.foodmap_final.utils.JwtUtil;
 
 import jakarta.servlet.http.HttpSession;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api")
 public class UserController {
 
 	@Autowired
@@ -28,17 +28,20 @@ public class UserController {
 	@Autowired
 	private JwtUtil jwtUtil;
 	
+
+//	private User user;
+	
 	@GetMapping("/login")
 	public String userLogin(@RequestParam(value = "redirect", required = false) String redirect,
             Model model) {
 		  
 		if (redirect != null) model.addAttribute("redirect", redirect);
 	
-		  	return "user/userLoginView";
+		  	return "login/UserLogin";
 		
 	}
 	
-	@PostMapping("/loginpost")
+	@PostMapping("/loginPost")
 	public String login(HttpSession session, @RequestBody String json) {
 		JSONObject responseJson = new JSONObject();
 		// 接收資料
@@ -67,10 +70,10 @@ public class UserController {
 			// JWT begin
 			JSONObject subject = new JSONObject()
 					.put("userId", bean.getUserId())
-					.put("email", bean.getEmail());
+					.put("userType", bean.getUserType());
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
-			responseJson.put("user", bean.getEmail());
+			responseJson.put("userType", bean.getUserType());
 
 			// JWT end
 
@@ -78,10 +81,59 @@ public class UserController {
 		return responseJson.toString();
 	}
 		
+//	@PostMapping("/memberLoginPost")
+//	public String memberLogin(HttpSession session, @RequestBody String json) {
+//		JSONObject responseJson = new JSONObject();
+//		// 接收資料
+//		JSONObject obj = new JSONObject(json);
+//		String email = obj.isNull("email") ? null : obj.getString("email");
+//		String password = obj.isNull("password") ? null : obj.getString("password");
+//
+//		// 驗證資料
+//		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
+//			responseJson.put("success", false);
+//			responseJson.put("message", "請輸入帳號與密碼");
+//			return responseJson.toString();
+//		}
+//
+//		// 呼叫model
+//		User bean = userService.LoginUser(email, password);
+//
+//		// 回傳執行結果
+//		if (bean == null) {
+//			responseJson.put("success", false);
+//			responseJson.put("message", "登入失敗");
+//		} else {
+//			session.setAttribute("user", bean);
+//			responseJson.put("success", true);
+//			responseJson.put("message", "登入成功");
+//			
+//	        // 2) 只信 DB 的 userType
+//	        String userType = user.getUserType().trim();
+//	        if (!"member".equalsIgnoreCase(userType)) {
+//	            String msg = "此入口僅限會員（member）登入";
+//	            return null;
+//	            
+//	        }
+//			
+//			// JWT begin
+//			JSONObject subject = new JSONObject()
+//					.put("userId", bean.getUserId())
+//					.put("userType", bean.getUserType());
+//			String token = jwtUtil.createToken(subject.toString());
+//			responseJson.put("token", token);
+//			responseJson.put("userType", bean.getUserType());
+//
+//			// JWT end
+//
+//		}
+//		return responseJson.toString();
+//	}
+	
 	@GetMapping("/register") //註冊
 	public String userReg() {
 	
-		return "/login"; //補功能	
+		return "/UserLogin"; //補功能	
 	}
 	
 	@PostMapping("/registerPost")
@@ -109,7 +161,7 @@ public class UserController {
 	          
 	        responseJson .put("success", true);
 	        responseJson .put("message", "註冊成功，請登入");
-	        responseJson .put("redirect", "/login");  // 前端可依此跳頁
+	        responseJson .put("redirect", "/");  // 前端可依此跳頁
 	        return  responseJson.toString();
 	}
 	
@@ -118,17 +170,17 @@ public class UserController {
 	
 	
 	
-	@GetMapping("/userinfo") //跳轉個人頁面
+	@GetMapping("/memberProfile") //跳轉個人頁面
 	public String userInfo(HttpSession session, Model model) {
 		Object loginData = session.getAttribute("LOGIN_USER");
 		if (loginData == null) {
 			model.addAttribute("loginFirst", "請先登入");
-		    model.addAttribute("redirect", "/user/userinfo");
-		    return "user/userLoginView";
+		    model.addAttribute("redirect", "/api/userinfo");
+		    return "/api/MemberProfile";
 		    }
 		    model.addAttribute("loginUser", loginData);		
 		
-		return "/userInfoView"; 
+		return "/MemberProfile"; 
 		
 	}
 	
@@ -136,7 +188,7 @@ public class UserController {
     @PostMapping("/logoutPost")
     public String logout(HttpSession session) {
         session.invalidate();
-        return "redirect:/";
+        return null;
     }
 	
     

@@ -26,6 +26,12 @@ import DeletedProducts from "@/views/products/DeletedProducts.vue";
 import EditStore from "@/views/admin/EditStore.vue";
 import Menu from "@/views/products/Menu.vue";
 
+import { useAuthStore } from '@/stores/auth';
+import UserRegister from "@/views/login/UserRegister.vue";
+import MemberLogin from "@/views/login/MemberLogin.vue";
+import MemberRegister from "@/views/login/MemberRegister.vue";
+import StoreLogin from "@/views/login/StoreLogin.vue";
+import StoreRegister from "@/views/login/StoreRegister.vue";
 
 //前台路由
 const routes = [
@@ -89,12 +95,14 @@ const routes = [
             {
                 path: "/member/orders",
                 component: MyOrders,
-                name: "MyOrders"
+                name: "MyOrders",
+                meta: { requiresAuth: true, requiresMember: true, requiresStore: false }
             },
             {
                 path: "/store/orders",
                 component: StoreOrders,
                 name: "StoreOrders"
+
             },
             {
                 path: "/admin/orders",
@@ -109,24 +117,27 @@ const routes = [
             {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
-                name: "Cart"
+                name: "Cart",
+                meta: { requiresAuth: true, requiresMember: true }
             },
             {
                 path: "/cart/outside",
                 component: CartOutside,
-                name: "CartOutside"
+                name: "CartOutside",
+                meta: { requiresAuth: true, requiresMember: true }
             },
             {
                 path: "/cart/checkout/:memberId?/:storeId?",
                 component: Checkout,
-                name: "CartCheckout"
+                name: "CartCheckout",
+                meta: { requiresAuth: true, requiresMember: true }
             }, {
                 path: "/cart/checkoutOK",
                 component: CheckOutOK,
                 name: "CartCheckoutOK"
             },
             {
-                path: "/Login/UserLogin",
+                path: "/login/UserLogin",
                 component: UserLogin,
                 name: "UserLogin"
             },
@@ -139,6 +150,31 @@ const routes = [
                 path: "/store/reviewTest",
                 component: ReviewTest,
                 name: "ReviewTest"
+            },
+            {
+                path: "/login/UserRegister",
+                component: UserRegister,
+                name: "UserRegister",
+            },
+            {
+                path: "/login/MemberLogin",
+                component: MemberLogin,
+                name: "MemberLogin"
+            },
+            {
+                path: "/login/MemberRegister",
+                component: MemberRegister,
+                name: "MemberRegister",
+            },
+            {
+                path: "/login/StoreLogin",
+                component: StoreLogin,
+                name: "StoreLogin"
+            },
+            {
+                path: "/login/StoreRegister",
+                component: StoreRegister,
+                name: "StoreRegister",
             },
         ]
     },
@@ -160,11 +196,13 @@ const routes = [
                 path: "stores",
                 component: Stores,
                 name: "Stores",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "products",
                 component: Products,
-                name: "Products"
+                name: "Products",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "productsunavailable",
@@ -219,5 +257,24 @@ const router = createRouter({
     history: createWebHistory(),
     routes
 });
+
+
+router.beforeEach((to) => {
+    const auth = useAuthStore();
+    if (to.meta.requiresAuth && !auth.isAuthed) {
+        return { path: '/login/UserLogin', query: { redirect: to.fullPath } };
+    }
+    if (to.meta.requiresStore && !auth.isStore) {
+        return { path: '/login/UserLogin' };
+    }
+    if (to.meta.requiresMember && !auth.isMember) {
+        return { path: '/login/UserLogin' };
+    }
+    if (to.meta.requiresAdmin && !auth.isAdmin) {
+        return { path: '/' };
+    }
+});
+
+// 先寫跳轉登入 後續在分流角色
 
 export default router;
