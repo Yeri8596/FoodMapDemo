@@ -69,9 +69,19 @@
 import axiosapi from '@/plugins/axios';
 import { ref, onMounted, computed } from 'vue';
 
-//測試用
-const storeId = 1;
-const memberId = 1;
+const props = defineProps({
+    storeId: {
+        type: Number,
+        required: true
+    },
+    memberId: {
+        type: Number,
+        required: true
+    }
+});
+
+const storeId = props.storeId;
+const memberId = props.memberId;
 
 //用來存評論資料
 const reviews = ref([]);

@@ -50,7 +50,7 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        // 改名為 resolvedUserType，避免和 state.userType 撞名
+        // 改名為 resolvedUserType，避免和 state.userType 撞名 (測試加上來 By錦鴻)
         resolvedUserType: (s) => {
             const payload = decodeJwtPayload(s.token);
             try {
@@ -144,6 +144,8 @@ export const useAuthStore = defineStore('auth', {
             this.token = '';
             this.userId = '';
             this.userType = '';
+            this.profile = null;
+
             localStorage.removeItem('token');
             localStorage.removeItem('userType');
             localStorage.removeItem('userId');

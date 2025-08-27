@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,7 @@ public class MembersService {
 	private UserRepository userRepo;
 
 	@Autowired
-	private BCryptPasswordEncoder passwordEncoder;
+	private PasswordEncoder passwordEncoder;
 
 	/**
 	 * 查詢會員基本資料（純查詢，不會異動資料庫）
@@ -75,7 +76,7 @@ public class MembersService {
 			Members member = op.get();
 			User user = member.getUsers();
 
-			// ✅ 使用 BCrypt 加密密碼再轉成 byte[]
+			// 使用 BCrypt 加密密碼再轉成 byte[]
 			String encodedPassword = passwordEncoder.encode(request.getPassword());
 			user.setPassword(encodedPassword.getBytes());
 

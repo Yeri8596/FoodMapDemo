@@ -85,8 +85,9 @@
                 <div class="user-info dropdown">
 
                     <!-- 觸發按鈕：頭像 + 名稱 -->
-                    <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" @click.prevent
-                        id="userMenu" data-bs-toggle="dropdown">
+                    <button
+                        class="btn dropdown-toggle d-flex align-items-center text-decoration-none border-0 bg-transparent"
+                        id="userMenu" data-bs-toggle="dropdown" aria-expanded="false" type="button">
 
                         <!-- 頭像 -->
                         <img class="rounded-circle me-2" :src="auth.profile?.profilePicture
@@ -94,11 +95,11 @@
                             : '/src/assets/images/no_image_logo.png'" width="40" height="40" />
 
                         <!-- 名稱與ID -->
-                        <div class="d-flex flex-column">
+                        <div class="d-flex flex-column text-start">
                             <strong>{{ auth.profile?.name || '訪客' }}</strong>
                             <small class="text-muted">{{ auth.profile?.email || '未登入' }}</small>
                         </div>
-                    </a>
+                    </button>
 
                     <!-- 右上角店家功能 -->
                     <!-- <RouterLink class="d-flex align-items-center me-3 position-relative" :to="{ name: 'StoreLogin' }"
@@ -153,10 +154,14 @@
                         </li>
 
                         <!-- 已登入才顯示會員功能 -->
-                        <li v-if="auth.isAuthed"><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
-                        <li v-if="auth.isAuthed"><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a>
+                        <li v-if="auth.isAuthed">
+                            <RouterLink class="dropdown-item" :to="{ name: 'MemberProfile' }">帳號設定</RouterLink>
                         </li>
-                        <li v-if="auth.isAuthed"><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a>
+                        <li v-if="auth.isAuthed">
+                            <RouterLink class="dropdown-item" :to="{ name: 'MemberFavorites' }">我的收藏</RouterLink>
+                        </li>
+                        <li v-if="auth.isAuthed">
+                            <RouterLink class="dropdown-item" to="/">訂單管理</RouterLink>
                         </li>
 
                         <!-- 登出 -->
@@ -165,6 +170,7 @@
                 </div>
             </div>
         </div>
+
     </nav>
 </template>
 

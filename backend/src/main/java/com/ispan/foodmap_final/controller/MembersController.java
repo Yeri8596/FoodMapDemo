@@ -50,7 +50,7 @@ public class MembersController {
 	}
 
 	/**
-	 * 用 email 去找對應會員回傳會員的基本資料（不含密碼）
+	 * 用 userId 去找對應會員回傳會員的基本資料（不含密碼）
 	 */
 	@GetMapping("/profile")
 	public ResponseEntity<MemberResponseDto> getProfile(HttpServletRequest request) {

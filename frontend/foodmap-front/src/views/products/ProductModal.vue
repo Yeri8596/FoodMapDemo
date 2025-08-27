@@ -13,7 +13,8 @@ const props = defineProps({
     },
     memberId: {
         type: [Number, String],
-        required: true
+        required: true,
+        default: null
     }
 
 });

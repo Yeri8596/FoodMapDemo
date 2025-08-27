@@ -53,7 +53,7 @@
                     <form @submit.prevent="submitForm">
                         <div class="mb-3">
                             <label class="form-label">姓名 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" v-model="form.realName"
+                            <input type="text" class="form-control" v-model="form.name"
                                 :placeholder="auth.profile?.name || '尚未填寫'" />
                         </div>
 
@@ -214,11 +214,11 @@ onMounted(() => {
 
 // 更新個人資料
 async function submitForm() {
-    errors.realName = !form.realName
-    if (errors.realName) return
+    errors.realName = !form.name
+    if (errors.name) return
 
     const request = {
-        memberId: auth.memberId,
+        memberId: auth.profile?.memberId,
         name: form.name,
         phone: form.phone,
         gender: form.gender,
@@ -230,9 +230,7 @@ async function submitForm() {
     try {
         await axiosapi.put('/api/members/info', request)
         alert('會員資料更新成功！')
-
         // 重新拉一次會員資料 → 確保 Navbar / Profile 同步
-        await auth.fetchProfile()
     } catch (err) {
         alert('更新失敗')
         console.error(err)
@@ -245,10 +243,9 @@ async function updatePassword() {
     if (errors.passwordNotMatch) return
 
     const request = {
-        memberId: auth.memberId,
+        memberId: auth.profile?.memberId,
         password: passwordForm.newPassword
     }
-
     try {
         await axiosapi.put('/api/members/password', request)
         alert('密碼更新成功！')
