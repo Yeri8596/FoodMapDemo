@@ -79,7 +79,7 @@ input:focus{border-color:#5b8cff;box-shadow:0 0 0 3px rgba(91,140,255,.15)}
 .link{background:transparent;border:none;cursor:pointer;color:#5b8cff;padding:0 6px}
 .row{margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center}
 .checkbox{font-size:14px;color:#555}
-.primary{width:100%;padding:12px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:600;cursor:pointer;margin-top:8px}
+.primary{width:100%;padding:12px;border-radius:10px;border:none;background:#e65802;color:#fff;font-weight:600;cursor:pointer;margin-top:8px}
 .primary:disabled{opacity:.6;cursor:not-allowed}
 .error{margin-top:10px;color:#c1121f}
 </style>

@@ -104,7 +104,7 @@ h2 {
 .btn {
   width: 100%;
   padding: 10px;
-  background-color: #42b983;
+  background-color: #e65802;
   color: #fff;
   border: none;
   border-radius: 8px;
