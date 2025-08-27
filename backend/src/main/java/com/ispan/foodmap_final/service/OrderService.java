@@ -37,13 +37,13 @@ import com.ispan.foodmap_final.repository.StoresRepository;
 @Service
 public class OrderService {
 
-    private final CartRestController cartRestController;
+	private final CartRestController cartRestController;
 
 	// 放商業邏輯，不對資料庫下指令(DAO)
 
 	@Autowired
 	private OrdersRepositoy orderRepo;
-	
+
 	@Autowired
 	private CartRepository cartRepo;
 
@@ -56,9 +56,9 @@ public class OrderService {
 	@Autowired
 	private ProductsRespository productRepo;
 
-    OrderService(CartRestController cartRestController) {
-        this.cartRestController = cartRestController;
-    }
+	OrderService(CartRestController cartRestController) {
+		this.cartRestController = cartRestController;
+	}
 
 	// 1. 新增訂單
 	// 價格計算、庫存檢查、建立實體並儲存到資料庫
@@ -110,7 +110,7 @@ public class OrderService {
 		newOrder.setPickupTime(orderDto.getPickupTime());
 		newOrder.setOrderNotes(orderDto.getOrderNotes());
 		newOrder.setStatus(Orders.orderStatus.Pending);
-		
+
 		;
 		// 因為外來鍵關聯需要先儲存
 //		orderRepo.save(newOrder);
@@ -155,11 +155,10 @@ public class OrderService {
 		// 刪除購物車項目
 
 		List<Carts> carts = cartRepo.findByMemberAndStore(orderDto.getMemberId(), orderDto.getStoreId());
-		for(Carts cart:carts) {
+		for (Carts cart : carts) {
 			cartRepo.deleteById(cart.getId());
 		}
-		
-		
+
 		Orders saveOrder = orderRepo.save(newOrder);
 		return saveOrder.getId();
 	}
@@ -169,40 +168,35 @@ public class OrderService {
 	// 根據會員 ID 查詢該會員的所有訂單。
 	// 根據訂單狀態（例如「待付款」、「已完成」）查詢訂單列表。
 	// 支持分頁查詢，以處理大量資料。
-	
+
 	// 多條件查詢
-	public Page<OrderResponseDto> findOrderCombined(
-			Integer orderId,String storeNameLike,String productNameLike
-			,Orders.orderStatus status,LocalDateTime startDate, LocalDateTime endDate,
-			Integer page, Integer size) {
-		
-		
-		if(storeNameLike != null && storeNameLike.trim().isEmpty()) {
+	public Page<OrderResponseDto> findOrderCombined(Integer orderId, String storeNameLike, String productNameLike,
+			Orders.orderStatus status, LocalDateTime startDate, LocalDateTime endDate, Integer page, Integer size) {
+
+		if (storeNameLike != null && storeNameLike.trim().isEmpty()) {
 			storeNameLike = null;
-		};
-		if(productNameLike != null && productNameLike.trim().isEmpty()) {
+		}
+		;
+		if (productNameLike != null && productNameLike.trim().isEmpty()) {
 			productNameLike = null;
-		};
-		
+		}
+		;
+
 		// 創建 Pageable 物件
-	    // page: 頁碼 (從0開始), size: 每頁筆數
+		// page: 頁碼 (從0開始), size: 每頁筆數
 		Pageable pgb = PageRequest.of(page, size);
 
-		
-		Page<Orders> orders = orderRepo.findOrdersCombind(
-				orderId, storeNameLike, productNameLike, 
-				status, startDate, endDate,
-				pgb);
+		Page<Orders> orders = orderRepo.findOrdersCombind(orderId, storeNameLike, productNameLike, status, startDate,
+				endDate, pgb);
 //		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
-		
-		
+
 		return orders.map(OrderResponseDto::new);
 	}
 
-	// 查詢所有訂單(admin)
+	// 查詢所有訂單(admin) 已改成分頁格式
 	public Page<OrderResponseDto> findAllOrder(Integer page, Integer size) {
 		PageRequest pgb = PageRequest.of(page, size);
-		
+
 		Page<Orders> orders = orderRepo.findAll(pgb);
 //		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return orders.map(OrderResponseDto::new);
@@ -211,7 +205,7 @@ public class OrderService {
 	// 查詢訂單by orderId
 	public Optional<OrderResponseDto> findOrdersByOrderId(Integer orderId) {
 		Optional<Orders> opOrders = orderRepo.findById(orderId);
-		
+
 		return opOrders.map(OrderResponseDto::new);
 	}
 
@@ -229,18 +223,33 @@ public class OrderService {
 		return collect;
 	}
 
+	// 0827新增：商家查詢今天以前的歷史訂單
+	public List<OrderResponseDto> findPastOrderByStoreId(Integer storeId) {
+
+		LocalDate today = LocalDate.now();
+		List<Orders> orders = orderRepo.findPastOrdersByStoreId(storeId, today);
+		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+		return collect;
+	}
+
+	// 0827新增：商家查詢今天的訂單
+	public List<OrderResponseDto> findTodayOrderByStoreId(Integer storeId) {
+
+		LocalDate today = LocalDate.now();
+		List<Orders> orders = orderRepo.findTodayOrdersByStoreId(storeId, today);
+		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+		return collect;
+	}
+
 	// 查詢訂單by storeName
 	public List<Orders> findOrderByStoreName(String storeName) {
 		return orderRepo.findOrdersByStoreName(storeName);
 	}
-	
+
 	// 查詢訂單by state
-	public List<OrderResponseDto> findOrderByState(Orders.orderStatus status){
+	public List<OrderResponseDto> findOrderByState(Orders.orderStatus status) {
 		List<Orders> orders = orderRepo.findOrdersByStatus(status);
-		List<OrderResponseDto> collect = 
-				orders.stream()
-				.map(OrderResponseDto::new)
-				.collect(Collectors.toList());
+		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return collect;
 	}
 
@@ -248,16 +257,17 @@ public class OrderService {
 	public List<Orders> findOrderByProductNameLike(String ProductName) {
 		return orderRepo.findOrdersByProductNameLike(ProductName);
 	}
-	
+
 	// 查詢訂單by orderId或店名(admin)
-	public List<OrderResponseDto> findOrderByIdOrStoreName(Integer orderId, String storeNameLike, String productNameLike){
+	public List<OrderResponseDto> findOrderByIdOrStoreName(Integer orderId, String storeNameLike,
+			String productNameLike) {
 		List<Orders> orders = orderRepo.findOrdersByIdOrStoreName(orderId, storeNameLike, productNameLike);
 		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return collect;
 	}
-	
+
 	// 查詢訂單by 時間
-	public List<OrderResponseDto> findOrderByDate(LocalDateTime startDate, LocalDateTime endDate){
+	public List<OrderResponseDto> findOrderByDate(LocalDateTime startDate, LocalDateTime endDate) {
 		List<Orders> orders = orderRepo.findByOrderTimeBetween(startDate, endDate);
 		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return collect;

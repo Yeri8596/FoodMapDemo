@@ -54,6 +54,20 @@ public class OrdersRestController {
 
 		return ResponseEntity.ok(orderService.findOrderByStoreId(storeId));
 	}
+	
+	// 0827新增：查詢店家歷史的order(今天以前)
+	@GetMapping("/store/past/{storeId}")
+	public ResponseEntity<List<OrderResponseDto>> getStorePastOrder(@PathVariable Integer storeId) {
+
+		return ResponseEntity.ok(orderService.findPastOrderByStoreId(storeId));
+	}
+	
+	// 0827新增：查詢店家今天的order
+		@GetMapping("/store/today/{storeId}")
+		public ResponseEntity<List<OrderResponseDto>> getStoreTodayOrder(@PathVariable Integer storeId) {
+
+			return ResponseEntity.ok(orderService.findTodayOrderByStoreId(storeId));
+		}
 
 	// 查詢所有的order(admin)
 	@GetMapping("/admin/all-order")

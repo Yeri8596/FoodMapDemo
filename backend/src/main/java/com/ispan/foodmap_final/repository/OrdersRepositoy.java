@@ -11,8 +11,6 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.ispan.foodmap_final.model.Orders;
 
-
-
 public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 
 	// 根據店名找訂單(sa)
@@ -23,10 +21,23 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	@Query("from Orders o where o.stores.id = ?1")
 	List<Orders> findOrdersByStoreId(Integer storeId);
 
+	// 找出store的訂單，用最新下單時間排序(member)
+	@Query("from Orders o where o.stores.Id=?1 order by o.orderTime DESC")
+	List<Orders> findOrdersByStoreIdAndTime(Integer storeId, Pageable pageable);
+	
+	// 找出store的歷史訂單
+	@Query("from Orders o where o.stores.Id=?1 AND o.pickupDate < ?2 ")
+	List<Orders> findPastOrdersByStoreId(Integer storeId, LocalDate date);
+	
+	// 找出store的今天訂單
+	@Query("from Orders o where o.stores.Id=?1 AND o.pickupDate = ?2 ")
+	List<Orders> findTodayOrdersByStoreId(Integer storeId, LocalDate date);
+	
 	// 根據會員id找訂單(sa、member)
 	@Query("from Orders o where o.members.memberId = ?1")
 	List<Orders> findOrdersByMemberId(Integer memberId);
-
+	
+	
 
 	// 用產品名稱找訂單(member)
 	@Query("from Orders o join o.orderDetails od where od.products.name like %?1%")
@@ -43,44 +54,24 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	@Query("from Orders o where o.members.memberId=?1 order by o.orderTime DESC")
 	List<Orders> findOrdersByMemberIdAndTime(Integer memberId, Pageable pageable);
 
-	// 找出store的訂單，用最新下單時間排序(member)
-	@Query("from Orders o where o.stores.Id=?1 order by o.orderTime DESC")
-	List<Orders> findOrdersByStoreIdAndTime(Integer storeId, Pageable pageable);
-	
-	//根據訂單狀態尋找
+	// 根據訂單狀態尋找
 	@Query("from Orders o where o.status=?1 order by o.orderTime DESC")
 	List<Orders> findOrdersByStatus(Orders.orderStatus status);
-	
-	@Query("from Orders o "
-			+ " JOIN o.stores s"
-			+ " JOIN o.orderDetails od"
-			+ " JOIN od.products p"
-			+ " WHERE o.id = ?1"
-			+ " OR s.name LIKE %?2%"
-			+ " OR p.name LIKE %?3%")
+
+	@Query("from Orders o " + " JOIN o.stores s" + " JOIN o.orderDetails od" + " JOIN od.products p"
+			+ " WHERE o.id = ?1" + " OR s.name LIKE %?2%" + " OR p.name LIKE %?3%")
 	List<Orders> findOrdersByIdOrStoreName(Integer orderId, String storeNameLike, String productNameLike);
-	
+
 	// 包含起始日和結束日
 	List<Orders> findByOrderTimeBetween(LocalDateTime startDate, LocalDateTime endDate);
-	
-	
-	@Query("from Orders o "
-			+ " JOIN o.stores s"
-			+ " JOIN o.orderDetails od"
-			+ " JOIN od.products p"
-			+ " WHERE"
-			+ " (?1 IS NULL OR o.id = ?1) AND"
-			+ " (s.name LIKE %?2% OR p.name LIKE %?3%) AND"
-			+ " (?4 IS NULL OR o.status = ?4) AND"
-			+ " (?5 IS NULL OR o.orderTime >= ?5) AND" 
+
+	@Query("from Orders o " + " JOIN o.stores s" + " JOIN o.orderDetails od" + " JOIN od.products p" + " WHERE"
+			+ " (?1 IS NULL OR o.id = ?1) AND" + " (s.name LIKE %?2% OR p.name LIKE %?3%) AND"
+			+ " (?4 IS NULL OR o.status = ?4) AND" + " (?5 IS NULL OR o.orderTime >= ?5) AND"
 			+ " (?6 IS NULL OR o.orderTime <= ?6)")
-	Page<Orders> findOrdersCombind(
-			Integer orderId, String storeNameLike
-			, String productNameLike,Orders.orderStatus status
-			,LocalDateTime startDate, LocalDateTime endDate, Pageable pgb);
-	
-	
+	Page<Orders> findOrdersCombind(Integer orderId, String storeNameLike, String productNameLike,
+			Orders.orderStatus status, LocalDateTime startDate, LocalDateTime endDate, Pageable pgb);
+
 	Page<Orders> findAll(Pageable pgb);
 
-
-} 
+}
