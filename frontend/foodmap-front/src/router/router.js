@@ -5,7 +5,7 @@ import Home from "@/views/Home.vue";
 import Cart from "@/views/member/Cart.vue";
 import CartOutside from "@/views/member/CartOutside.vue";
 import MyOrders from "@/views/member/MyOrders.vue";
-import StoreOrders from "@/views/store/StoreOrders.vue";
+// import StoreOrders from "@/views/store/StoreOrders.vue";
 import { createRouter, createWebHistory } from "vue-router";
 import Products from "@/views/products/Products.vue";
 import Stores from "@/views/store/Stores.vue";
@@ -32,7 +32,7 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
-import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
+// import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
 
 //前台路由
 const routes = [

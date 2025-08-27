@@ -23,6 +23,18 @@ export const useOrderStore = defineStore('order', () => {
         totalOrders.value = count;
     }
 
+    //處理狀態的英文轉中文
+    const getChineseStatus = (status) => {
+        const statusMap = {
+            'Pending': '待確認',
+            'StoreConfirmed': '店家已接單',
+            'Paid': '已付款',
+            'Completed': '已完成',
+            'Cancelled': '已取消',
+        };
+        return statusMap[status] || status;
+    }
+
     //computed
 
     // fn
@@ -347,7 +359,7 @@ export const useOrderStore = defineStore('order', () => {
     return {
         orders, order, loading,
         error, details, adminNotes,
-        searchDate, selectStatus, totalOrders,
+        searchDate, selectStatus, totalOrders, getChineseStatus,
         findAllOrders,
         findOrderByOrderId,
         findMemberOrders,

@@ -81,6 +81,15 @@
                     </ul>
                 </div>
 
+                <!-- 購物車 -->
+                <div class="me-3">
+                    <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
+                        :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
+                        :class="{ 'has-items': cartStore.memberCartCount > 0 }">
+                        <span class="mynaui--cart"></span>
+                    </RouterLink>
+                </div>
+
                 <!-- 會員資訊卡片 -->
                 <div class="user-info dropdown">
 
@@ -115,14 +124,7 @@
                     </ul> -->
                     <!-- </div> -->
 
-                    <!-- 購物車 -->
-                    <div class="me-3">
-                        <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
-                            :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
-                            :class="{ 'has-items': cartStore.memberCartCount > 0 }">
-                            <span class="mynaui--cart"></span>
-                        </RouterLink>
-                    </div>
+
 
                     <!-- 功能選單 -->
                     <!-- <ul class="list-unstyled mb-0">
@@ -155,7 +157,7 @@
                         <!-- 會員功能 -->
                         <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
                         <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
-                        <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
+                        <li><a @click="goTo('/member/orders')" class="dropdown-item">訂單管理</a></li>
 
                         <!-- 登出 -->
                         <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>

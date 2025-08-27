@@ -20,7 +20,7 @@
                 </a>
                 <ul class="submenu collapse" :class="{ show: openMenu === 'orders' }">
                     <li class="nav-item">
-                        <RouterLink class="nav-link" :to="{ name: 'StoreOrders' }">總覽</RouterLink>
+                        <RouterLink class="nav-link">總覽</RouterLink>
                     </li>
                     <li class="nav-item">
                         <RouterLink to="/orders/history" class="nav-link">歷史訂單

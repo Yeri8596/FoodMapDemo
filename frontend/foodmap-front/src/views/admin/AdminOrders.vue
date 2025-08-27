@@ -112,28 +112,42 @@ function clearSearch() {
     handleCombineSearch();
 }
 
+// 將status改成中文
+// const getChineseStatus = (status) => {
+//     const statusMap = {
+//         'Pending': '待確認',
+//         'StoreConfirmed': '店家已接單',
+//         'Paid': '已付款',
+//         'Completed': '已完成',
+//         'Cancelled': '已取消',
+//     };
+//     return statusMap[status] || status;
+// }
+
 </script>
 <template>
     <h2>所有訂單列表</h2>
     <div class="flex gap-4">
-        <el-input v-model="searchText" style="width: 300px" placeholder="搜尋訂單編號、商店名稱、產品名稱"
-            @keyup.enter="handleCombineSearch">
-            <template #prefix>
-                <el-icon class="el-input__icon">
-                    <search />
-                </el-icon>
-            </template>
-        </el-input>
+        <div class="search-bar-container">
+            <el-input v-model="searchText" style="width: 300px" placeholder="搜尋訂單編號、商店名稱、產品名稱"
+                @keyup.enter="handleCombineSearch">
+                <template #prefix>
+                    <el-icon class="el-input__icon">
+                        <search />
+                    </el-icon>
+                </template>
+            </el-input>
 
-        <el-date-picker v-model="searchDate" type="daterange" range-separator="到" start-placeholder="起始日"
-            end-placeholder="結束日" format="YYYY-MM-DD" />
+            <el-date-picker v-model="searchDate" type="daterange" range-separator="到" start-placeholder="起始日"
+                end-placeholder="結束日" format="YYYY-MM-DD" />
 
-        <el-select v-model="selectStatus" placeholder="訂單狀態" style="width: 200px">
-            <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+            <el-select v-model="selectStatus" placeholder="訂單狀態" style="width: 200px">
+                <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
 
-        </el-select>
-        <el-button type="primary" plain @click="handleCombineSearch">搜尋</el-button>
-        <el-button type="secondary" plain @click="clearSearch">清除</el-button>
+            </el-select>
+            <el-button type="primary" plain @click="handleCombineSearch">搜尋</el-button>
+            <el-button type="secondary" plain @click="clearSearch">清除</el-button>
+        </div>
     </div>
     <hr>
     <div v-if="orderStore.orders && orderStore.orders.length > 0">
@@ -160,7 +174,7 @@ function clearSearch() {
                     <td>{{ order.pickupDate }}</td>
                     <td>{{ order.pickupTime }}</td>
                     <td>{{ order.orderTotalAmount }}</td>
-                    <td>{{ order.status }} </td>
+                    <td>{{ orderStore.getChineseStatus(order.status) }} </td>
 
                     <td>
                         <RouterLink :to="{ name: 'OrderDetail', params: { id: order.orderId } }">
@@ -175,8 +189,10 @@ function clearSearch() {
     <div v-else>
         <h5>查無資料</h5>
     </div>
-    <el-pagination background layout="prev, pager, next" :total="totalOrders" :current-page="page" :page-size="size"
-        @current-change="handlePageChange" />
+    <div class="pagination-container">
+        <el-pagination background layout="prev, pager, next" :total="totalOrders" :current-page="page" :page-size="size"
+            @current-change="handlePageChange" />
+    </div>
 
 
 </template>
@@ -204,5 +220,16 @@ function clearSearch() {
     color: var(--el-text-color-secondary);
     font-size: 14px;
     margin-bottom: 20px;
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+}
+
+.search-bar-container {
+    width: 80%;
+    display: flex;
+    gap: 1rem;
 }
 </style>
