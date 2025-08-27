@@ -42,17 +42,17 @@ public class SuperAdminController {
         );
     }
 	
-	@GetMapping("/GET/dashboard/members/summary")
-    @Operation(summary = "獲取總覽儀表板的摘要數據")
-    public Map<String, Long> getDashboardMembersSummary() {
-        
-        long totalMembers = membersService.getTotalMembersCount();
-        
-        return Map.of(
-            "totalMembers", totalMembers
-            // "totalUsers", totalUsers 
-        );
-    }
+//	@GetMapping("/GET/dashboard/members/summary")
+//    @Operation(summary = "獲取總覽儀表板的摘要數據")
+//    public Map<String, Long> getDashboardMembersSummary() {
+//        
+//        long totalMembers = membersService.getTotalMembersCount();
+//        
+//        return Map.of(
+//            "totalMembers", totalMembers
+//            // "totalUsers", totalUsers 
+//        );
+//    }
 	
 	@GetMapping("/GET/dashboard/users/summary")
     @Operation(summary = "獲取總覽儀表板的摘要數據")

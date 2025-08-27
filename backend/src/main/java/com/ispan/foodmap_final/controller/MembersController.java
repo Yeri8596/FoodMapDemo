@@ -61,8 +61,8 @@ public class MembersController {
 		}
 
 		// 2. 從 authUser 拿 email → 查詢會員資料
-		String email = authUser.getString("email");
-		Optional<MemberResponseDto> optionalDto = membersService.findByEmail(email);
+		Integer userId = authUser.getInt("userId");
+		Optional<MemberResponseDto> optionalDto = membersService.findByUserId(userId);
 
 		if (optionalDto.isEmpty()) {
 			return ResponseEntity.status(404).build(); // 找不到會員

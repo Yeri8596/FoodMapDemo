@@ -89,13 +89,14 @@
                         id="userMenu" data-bs-toggle="dropdown">
 
                         <!-- 頭像 -->
-                        <img class="rounded-circle me-2" :src="avatarUrl || '/src/assets/images/no_image_logo.png'"
-                            width="40" height="40" />
+                        <img class="rounded-circle me-2" :src="auth.profile?.profilePicture
+                            ? 'data:image/jpeg;base64,' + auth.profile.profilePicture
+                            : '/src/assets/images/no_image_logo.png'" width="40" height="40" />
 
                         <!-- 名稱與ID -->
                         <div class="d-flex flex-column">
-                            <strong>{{ memberName || '訪客' }}</strong>
-                            <small class="text-muted">{{ memberId || '未登入' }}</small>
+                            <strong>{{ auth.profile?.name || '訪客' }}</strong>
+                            <small class="text-muted">{{ auth.profile?.email || '未登入' }}</small>
                         </div>
                     </a>
 
@@ -137,28 +138,29 @@
 
                     <!-- 功能選單連結 -->
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
-                        <li>
+                        <!-- 未登入才顯示 -->
+                        <li v-if="!auth.isAuthed">
                             <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }">登入</RouterLink>
                         </li>
-                        <li>
+                        <li v-if="!auth.isAuthed">
                             <RouterLink class="dropdown-item" :to="{ name: 'MemberRegister' }">用戶註冊</RouterLink>
                         </li>
-                        <li>
+                        <li v-if="!auth.isAuthed">
                             <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家登入</RouterLink>
                         </li>
-                        <li>
+                        <li v-if="!auth.isAuthed">
                             <RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }">店家註冊</RouterLink>
                         </li>
 
-                        <hr class="dropdown-divider" />
-
-                        <!-- 會員功能 -->
-                        <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
-                        <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
-                        <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
+                        <!-- 已登入才顯示會員功能 -->
+                        <li v-if="auth.isAuthed"><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
+                        <li v-if="auth.isAuthed"><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a>
+                        </li>
+                        <li v-if="auth.isAuthed"><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a>
+                        </li>
 
                         <!-- 登出 -->
-                        <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
+                        <li v-if="auth.isAuthed"><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
                     </ul>
                 </div>
             </div>

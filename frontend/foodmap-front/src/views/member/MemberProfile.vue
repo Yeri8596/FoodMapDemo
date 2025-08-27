@@ -4,9 +4,19 @@
             <!-- 左側欄 -->
             <div class="col-md-3">
                 <div class="text-center mb-3">
-                    <img :src="avatarUrl" class="rounded-circle" width="80" height="80" />
-                    <div class="mt-2 fw-bold">{{ form.realName || '未命名' }}</div>
-                    <!-- <div class="text-muted small">{{ form.phone || '尚未設定電話' }}</div> -->
+                    <img :src="auth.profile?.profilePicture
+                        ? 'data:image/jpeg;base64,' + auth.profile.profilePicture
+                        : '/src/assets/images/no_image_logo.png'" class="rounded-circle" width="80" height="80" />
+
+                    <!-- 名稱 -->
+                    <div class="mt-2 fw-bold">
+                        {{ auth.profile?.name || '未命名' }}
+                    </div>
+
+                    <!-- 手機 -->
+                    <div class="text-muted small">
+                        {{ auth.profile?.phone || '尚未設定電話' }}
+                    </div>
                 </div>
 
                 <ul class="list-group">
@@ -15,10 +25,7 @@
                         個人檔案</li>
                     <li class="list-group-item" :class="{ active: activeTab === 'account' }"
                         @click="activeTab = 'account'">
-                        帳號管理</li>
-                    <li class="list-group-item">付款方式</li>
-                    <li class="list-group-item">常用地址</li>
-                    <li class="list-group-item">我的載具</li>
+                        密碼管理</li>
                 </ul>
             </div>
 
@@ -34,6 +41,7 @@
                         <label for="upload" style="cursor: pointer;">
                             <div class="rounded-circle d-inline-flex align-items-center justify-content-center overflow-hidden"
                                 style="width: 80px; height: 80px; background-color: #f0f0f0;">
+
                                 <img v-if="avatarUrl" :src="avatarUrl" class="w-100 h-100" style="object-fit: cover;" />
                                 <span v-else class="text-muted fs-3">+</span>
                             </div>
@@ -44,15 +52,15 @@
                     <!-- 個人檔案表單 -->
                     <form @submit.prevent="submitForm">
                         <div class="mb-3">
-                            <label class="form-label">真實姓名 <span class="text-danger">*</span></label>
+                            <label class="form-label">姓名 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" v-model="form.realName"
-                                :class="{ 'is-invalid': errors.realName }" />
-                            <div class="invalid-feedback" v-if="errors.realName">真實姓名為必填</div>
+                                :placeholder="auth.profile?.name || '尚未填寫'" />
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">手機號碼 <span class="text-danger">*</span></label>
-                            <input type="tel" class="form-control" v-model="form.phone" />
+                            <input type="tel" class="form-control" v-model="form.phone"
+                                :placeholder="auth.profile?.phone || '尚未設定'" />
                         </div>
 
                         <div class="mb-3">
@@ -61,10 +69,12 @@
                                 <input class="form-check-input" type="radio" value="女" v-model="form.gender" />
                                 <label class="form-check-label">女</label>
                             </div>
+
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" value="男" v-model="form.gender" />
                                 <label class="form-check-label">男</label>
                             </div>
+
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" value="不提供" v-model="form.gender" />
                                 <label class="form-check-label">不提供</label>
@@ -73,7 +83,8 @@
 
                         <div class="mb-3">
                             <label class="form-label">生日 <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" v-model="form.birthday" />
+                            <input type="date" class="form-control" v-model="form.birthday"
+                                :placeholder="auth.profile?.birthday || ''" />
                         </div>
 
                         <div class="mb-3 row">
@@ -86,6 +97,7 @@
                                     <option>高雄市</option>
                                 </select>
                             </div>
+
                             <div class="col">
                                 <label class="form-label">區域</label>
                                 <select class="form-select" v-model="form.area">
@@ -107,15 +119,20 @@
                 <div v-else-if="activeTab === 'account'" class="card p-4">
                     <h5 class="fw-bold mb-3 text-center">修改密碼</h5>
                     <form @submit.prevent="updatePassword">
+                        <!-- 隱藏帳號欄位：給瀏覽器辨識用 -->
+                        <input type="text" name="username" :value="auth.profile?.email || ''" autocomplete="username"
+                            hidden />
+
                         <div class="mb-3">
                             <label class="form-label">新密碼 <span class="text-danger">*</span></label>
-                            <input type="password" class="form-control" v-model="passwordForm.newPassword" required />
+                            <input type="password" class="form-control" v-model="passwordForm.newPassword" required
+                                autocomplete="new-password" />
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">確認新密碼 <span class="text-danger">*</span></label>
-                            <input type="password" class="form-control" v-model="passwordForm.confirmPassword"
-                                required />
+                            <input type="password" class="form-control" v-model="passwordForm.confirmPassword" required
+                                autocomplete="new-password" />
                             <div v-if="errors.passwordNotMatch" class="text-danger small">兩次輸入的密碼不一致</div>
                         </div>
 
@@ -131,34 +148,26 @@
 
 <script setup>
 import axiosapi from '@/plugins/axios';
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useMemberStore } from '@/stores/member'
 import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth';
+import { storeToRefs } from 'pinia';
 
+// router
+const router = useRouter()
+const route = useRoute()
+const auth = useAuthStore()
+
+// 頭像預設
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
-// const memberId = 1;// 之後 JWT 換掉
-const memberStore = useMemberStore();
-
-
-//取得MemberId //還在調整中
-// const auth = useAuthStore()
-
-// const memberId = computed(() => {
-//     const p = auth.jwtPayload
-//     if (!p) return auth.userId || ''
-//     if (p.userId != null) return String(p.userId)
-//     if (typeof p.sub === 'string') {
-//     try { return String(JSON.parse(p.sub).userId ?? '') } catch {}
-//     }
-//     return auth.userId || ''
-// })
 
 // tab 狀態
 const activeTab = ref('profile')
 
 // 個人檔案
 const form = reactive({
-    realName: '',
+    name: '',
     phone: '',
     gender: '不提供',
     birthday: '',
@@ -179,33 +188,27 @@ const passwordForm = reactive({
     confirmPassword: ''
 })
 
-onMounted(async () => {
-    if (!memberId.value) {
-        router.replace({
-            name: 'Login',                         // 確保路由表有 name: 'Login'
-            query: { redirect: route.fullPath }    // 登入後導回
-        })
+// 初始化表單（直接從 auth.profile 填入）
+onMounted(() => {
+    if (!auth.isAuthed) {
+        router.replace({ name: 'Login', query: { redirect: route.fullPath } })
+        return
     }
-    try {
-        const res = await axiosapi.get(`/api/members/${memberId.value}`)
-        const data = res.data
-        form.realName = data.name
-        form.phone = data.phone
-        form.gender = data.gender || '不提供'
-        form.birthday = data.birthday
-        if (data.address && data.address.includes('市')) {
-            const [city, area] = data.address.split('市')
+
+    if (auth.profile) {
+        form.name = auth.profile.name || ''
+        form.phone = auth.profile.phone || ''
+        form.gender = auth.profile.gender || '不提供'
+        form.birthday = auth.profile.birthday || ''
+        if (auth.profile.address && auth.profile.address.includes('市')) {
+            const [city, area] = auth.profile.address.split('市')
             form.city = city + '市'
             form.area = area || '信義區'
         }
-
-        // 如果後端有回傳大頭貼，就組成 Base64 圖片顯示
-        if (data.profilePicture) {
-            avatarUrl.value = "data:image/jpeg;base64," + data.profilePicture
-            form.profilePicture = data.profilePicture
+        if (auth.profile.profilePicture) {
+            avatarUrl.value = "data:image/jpeg;base64," + auth.profile.profilePicture
+            form.profilePicture = auth.profile.profilePicture
         }
-    } catch (err) {
-        console.error('載入會員資料失敗', err)
     }
 })
 
@@ -215,8 +218,8 @@ async function submitForm() {
     if (errors.realName) return
 
     const request = {
-        memberId: memberId,
-        name: form.realName,
+        memberId: auth.memberId,
+        name: form.name,
         phone: form.phone,
         gender: form.gender,
         birthday: form.birthday,
@@ -226,13 +229,10 @@ async function submitForm() {
 
     try {
         await axiosapi.put('/api/members/info', request)
-
-        // 儲存成功後，再更新 Pinia → Navbar 才同步
-        if (form.profilePicture) {
-            memberStore.updateAvatar(form.profilePicture)
-        }
-
         alert('會員資料更新成功！')
+
+        // 重新拉一次會員資料 → 確保 Navbar / Profile 同步
+        await auth.fetchProfile()
     } catch (err) {
         alert('更新失敗')
         console.error(err)
@@ -245,7 +245,7 @@ async function updatePassword() {
     if (errors.passwordNotMatch) return
 
     const request = {
-        memberId: memberId,
+        memberId: auth.memberId,
         password: passwordForm.newPassword
     }
 

@@ -27,6 +27,7 @@ export const useAuthStore = defineStore('auth', {
         userId: localStorage.getItem('userId') || '',
         userType: localStorage.getItem('userType') || '',
         remember: false, // 記住我
+        profile: null, // 新增：存完整會員資料
     }),
     getters: {
         isAuthed: (s) => !!s.token,
@@ -99,12 +100,19 @@ export const useAuthStore = defineStore('auth', {
             if (isExpired(data.token)) {
                 throw new Error('收到的 Token 已過期');
             }
+            // 儲存 token / userId / userType
             this._persistToken(data.token);
-            this._persistProfile({ userId: data.user || identifier, userType: data.userType });
+            this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
 
-            // Debug：打印 token payload(測試用 By錦鴻)
-            const payload = decodeJwtPayload(data.token);
-            console.log("🔑 JWT payload:", payload);
+            try {
+                const res = await api.get(`/api/members/profile`, {
+                    headers: { Authorization: `Bearer ${this.token}` }
+                });
+                this.profile = res.data;
+            } catch (err) {
+                console.error("載入會員資料失敗", err);
+                this.profile = null;
+            }
 
             return data;
         },
