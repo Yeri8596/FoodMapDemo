@@ -17,7 +17,7 @@ import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import UserLogin from "@/views/login/UserLogin.vue";
 import CheckOutOK from "@/views/member/CheckOutOK.vue";
-import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
+import SuperAdminDashboard from "@/views/superAdmin/SuperAdminDashboard.vue";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
 import ReviewTest from "@/views/store/ReviewTest.vue";
@@ -224,7 +224,7 @@ const routes = [
 
 
     {
-        path: '/super-admin',        // 所有超級後台路徑前綴
+        path: '/superAdmin',        // 所有超級後台路徑前綴
         component: SuperAdminLayout, // 這一整組都使用 SuperAdminLayout 版面
         // [重要] 使用路由守衛來保護此區塊
         // beforeEnter: (to, from, next) => {
@@ -245,7 +245,7 @@ const routes = [
                 name: 'SuperAdminDashboard',
             },
             {
-                path: "/super-admin/store-management",
+                path: "/superAdmin/storeManagement",
                 component: Stores,
                 name: "SuperAdminStores"
             },
