@@ -92,7 +92,7 @@ const toggleDetails = (orderId) => {
                         <td :colspan="8">
                             <h5>商品清單</h5>
                             <div v-for="item in order.orderDetails" :key="item.productId">
-                                <li> {{ item.productName }} x {{ item.quantity }}</li>
+                                <li> {{ item.productName }} x {{ item.quantity }} </li>
                             </div>
                         </td>
                     </tr>

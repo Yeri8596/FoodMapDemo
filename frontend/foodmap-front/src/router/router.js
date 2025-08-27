@@ -215,18 +215,18 @@ const routes = [
                 component: EditStore,
                 name: "EditStore"
             },
-            {
-                path: "/store/orders",
-                component: StoreOrders,
-                name: "StoreOrders"
+            // {
+            //     path: "/store/orders",
+            //     component: StoreOrders,
+            //     name: "StoreOrders"
 
-            },
-            {
-                path: "/store/orders/detail/:id",
-                component: StoreOrderDetail,
-                name: "StoreOrdersDetail"
+            // },
+            // {
+            //     path: "/store/orders/detail/:id",
+            //     component: StoreOrderDetail,
+            //     name: "StoreOrdersDetail"
 
-            }
+            // }
         ]
     },
 
