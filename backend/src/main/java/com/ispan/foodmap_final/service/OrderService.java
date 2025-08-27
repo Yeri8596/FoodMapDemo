@@ -200,10 +200,12 @@ public class OrderService {
 	}
 
 	// 查詢所有訂單(admin)
-	public List<OrderResponseDto> findAllOrder() {
-		List<Orders> orders = orderRepo.findAll();
-		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
-		return collect;
+	public Page<OrderResponseDto> findAllOrder(Integer page, Integer size) {
+		PageRequest pgb = PageRequest.of(page, size);
+		
+		Page<Orders> orders = orderRepo.findAll(pgb);
+//		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+		return orders.map(OrderResponseDto::new);
 	}
 
 	// 查詢訂單by orderId

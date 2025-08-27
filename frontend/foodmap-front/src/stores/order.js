@@ -28,7 +28,7 @@ export const useOrderStore = defineStore('order', () => {
     // fn
 
     // 找所有訂單
-    async function findAllOrders() {
+    async function findAllOrders(page, size) {
 
         Swal.fire({
             text: "Loading...",
@@ -38,13 +38,20 @@ export const useOrderStore = defineStore('order', () => {
 
         try {
 
-            const response = await axiosapi.get('/api/orders/admin/all-order');
+            const response = await axiosapi.get('/api/orders/admin/all-order', {
+                params: {
+                    page: page - 1,
+                    size: size
+                }
+            });
 
             console.log("response.data", response.data);
-            if (response.data && response.data.length > 0) {
-                orders.value = response.data;
+            if (response.data && response.data.content && response.data.content.length > 0) {
+                orders.value = response.data.content;
+                totalOrders.value = response.data.totalElements;
             } else {
                 orders.value = [];
+                totalOrders.value = 0;
             }
             Swal.close();
 
@@ -270,9 +277,11 @@ export const useOrderStore = defineStore('order', () => {
             const response = await axiosapi.post(url, requestBody);
             console.log("response", response.data);
             if (response.data) {
-                orders.value = response.data;
+                orders.value = response.data.content;
+                totalOrders.value = response.data.totalElements;
             } else {
                 orders.value = [];
+                totalOrders.value = 0;
             }
             Swal.close();
         } catch (error) {

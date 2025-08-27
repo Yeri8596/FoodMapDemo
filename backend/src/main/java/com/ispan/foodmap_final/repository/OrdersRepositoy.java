@@ -78,6 +78,9 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 			Integer orderId, String storeNameLike
 			, String productNameLike,Orders.orderStatus status
 			,LocalDateTime startDate, LocalDateTime endDate, Pageable pgb);
+	
+	
+	Page<Orders> findAll(Pageable pgb);
 
 
 } 

@@ -32,6 +32,7 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
+import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
 
 //前台路由
 const routes = [
@@ -98,12 +99,7 @@ const routes = [
                 name: "MyOrders",
                 meta: { requiresAuth: true, requiresMember: true, requiresStore: false }
             },
-            {
-                path: "/store/orders",
-                component: StoreOrders,
-                name: "StoreOrders"
 
-            },
             {
                 path: "/admin/orders",
                 component: AdminOrders,
@@ -219,6 +215,18 @@ const routes = [
                 component: EditStore,
                 name: "EditStore"
             },
+            {
+                path: "/store/orders",
+                component: StoreOrders,
+                name: "StoreOrders"
+
+            },
+            {
+                path: "/store/orders/detail/:id",
+                component: StoreOrderDetail,
+                name: "StoreOrdersDetail"
+
+            }
         ]
     },
 

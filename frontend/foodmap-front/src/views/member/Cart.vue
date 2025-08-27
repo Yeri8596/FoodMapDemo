@@ -11,7 +11,8 @@ import { useRoute, useRouter } from "vue-router";
 const route = useRoute(); //負責讀取當前路由的資訊(網址)，查詢機
 const router = useRouter(); //負責控制路由的行為，導航機
 
-const memberId = Number(route.params.memberId);
+// const memberId = Number(route.params.memberId);
+const memberId = 1;
 const storeId = Number(route.params.storeId);
 
 const cartStore = useCartStore();

@@ -103,13 +103,13 @@ export const useCartStore = defineStore('cart', () => {
             console.log("購物車商品數量加入成功");
             // 操作成功後，重新查詢並更新 carts
 
-            Swal.fire({
-                title: "成功！",
-                text: "已成功加入購物車！",
-                icon: "success",
-                timer: 1500,
-                showConfirmButton: false
-            });
+            // Swal.fire({
+            //     title: "成功！",
+            //     text: "已成功加入購物車！",
+            //     icon: "success",
+            //     timer: 1500,
+            //     showConfirmButton: false
+            // });
 
             // cart.value = response.data;
             await findCartByMember(memberId);
@@ -245,7 +245,7 @@ export const useCartStore = defineStore('cart', () => {
             const request = new Order(rawData);
             const response = await axiosapi.post('/api/orders/create', request);
             console.log("訂單建立成功", response.data);
-            await findCartByMember(memberId);
+            await findCartByMember(cart.value.memberId);
 
             orderId.value = response.data;
         } catch (error) {

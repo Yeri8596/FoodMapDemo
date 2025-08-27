@@ -85,7 +85,7 @@ const handleCombineSearch = async () => {
     if (searchText.value.trim() === '' &&
         (!searchDate.value || searchDate.value.length === 0) &&
         selectStatus.value === 'All') {
-        orderStore.findAllOrders();
+        orderStore.findAllOrders(page.value, size.value);
         return;
     }
 
@@ -108,7 +108,8 @@ function clearSearch() {
     searchText.value = '';
     searchDate.value = null;
     //重新載入
-    orderStore.findAllOrders();
+    page.value = 1;
+    handleCombineSearch();
 }
 
 </script>
@@ -116,7 +117,7 @@ function clearSearch() {
     <h2>所有訂單列表</h2>
     <div class="flex gap-4">
         <el-input v-model="searchText" style="width: 300px" placeholder="搜尋訂單編號、商店名稱、產品名稱"
-            @keyup.enter="orderStore.findOrderByOrderIdOrStoreName(searchText)">
+            @keyup.enter="handleCombineSearch">
             <template #prefix>
                 <el-icon class="el-input__icon">
                     <search />
