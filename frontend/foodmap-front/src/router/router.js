@@ -50,6 +50,7 @@ const routes = [
                 path: '', // 對應 /admin，顯示後台首頁
                 name: 'DashboardHome',
                 component: DashboardHome,
+                meta: { requiresAuth: false, requiresMember: true }                
             },
             {
                 path: "/Footer",
@@ -59,8 +60,8 @@ const routes = [
             {
                 path: "stores",
                 component: Stores,
-                name: "Stores"
-            },
+                name: "Stores",
+                meta: { requiresAuth: false, requiresMember: true }            },
 
             {
                 path: "/stores/menu/:id?",
@@ -70,13 +71,13 @@ const routes = [
             {
                 path: '/member/profile',
                 component: MemberProfile,
-                name: 'MemberProfile'
-            },
+                name: 'MemberProfile',
+                meta: { requiresAuth: false, requiresMember: true },            },
             {
                 path: '/member/favorites',
                 component: MemberFavorites,
-                name: 'Favorites'
-            },
+                name: 'Favorites',
+                meta: { requiresAuth: false, requiresMember: true },               },
             // {
             //     path: '/member/reviews',
             //     component: () => import('@/views/member/MyReviews.vue'),
@@ -96,29 +97,30 @@ const routes = [
                 path: "/member/orders",
                 component: MyOrders,
                 name: "MyOrders",
-                meta: { requiresAuth: true, requiresMember: true, requiresStore: false }
+                meta: { requiresAuth: false, requiresMember: true, requiresStore: false }
             },
             {
                 path: "/store/orders",
                 component: StoreOrders,
-                name: "StoreOrders"
-
+                name: "StoreOrders",
+                meta: { requiresAuth: false, requiresMember: true },   
             },
             {
                 path: "/admin/orders",
                 component: AdminOrders,
-                name: "AdminOrders"
-            },
+                name: "AdminOrders",
+                meta: { requiresAuth: false, requiresMember: true },               },
             {
                 path: "/orderdetail/:id",
                 component: OrderDetail,
-                name: "OrderDetail"
+                name: "OrderDetail",
+                meta: { requiresAuth: false, requiresMember: true },   
             },
             {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart",
-                meta: { requiresAuth: true, requiresMember: true }
+                meta: { requiresAuth: false, requiresMember: true }
             },
             {
                 path: "/cart/outside",
@@ -130,11 +132,12 @@ const routes = [
                 path: "/cart/checkout/:memberId?/:storeId?",
                 component: Checkout,
                 name: "CartCheckout",
-                meta: { requiresAuth: true, requiresMember: true }
+                meta: { requiresAuth: false, requiresMember: true }
             }, {
                 path: "/cart/checkoutOK",
                 component: CheckOutOK,
-                name: "CartCheckoutOK"
+                name: "CartCheckoutOK",
+                meta: { requiresAuth: false, requiresMember: true },                   
             },
             {
                 path: "/login/UserLogin",
@@ -149,8 +152,8 @@ const routes = [
             {
                 path: "/store/reviewTest",
                 component: ReviewTest,
-                name: "ReviewTest"
-            },
+                name: "ReviewTest",
+                meta: { requiresAuth: false, requiresMember: true },               },
             {
                 path: "/login/UserRegister",
                 component: UserRegister,
@@ -196,13 +199,13 @@ const routes = [
                 path: "stores",
                 component: Stores,
                 name: "Stores",
-                meta: { requiresAuth: true, requiresStore: true }
+                meta: { requiresAuth: false, requiresStore: true }
             },
             {
                 path: "products",
                 component: Products,
                 name: "Products",
-                meta: { requiresAuth: true, requiresStore: true }
+                meta: { requiresAuth: false, requiresStore: true }
             },
             {
                 path: "productsunavailable",

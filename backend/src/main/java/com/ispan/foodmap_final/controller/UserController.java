@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.model.User;
+import com.ispan.foodmap_final.service.MembersService;
+import com.ispan.foodmap_final.service.StoresService;
 import com.ispan.foodmap_final.service.UserService;
 import com.ispan.foodmap_final.utils.JwtUtil;
 
@@ -28,6 +30,11 @@ public class UserController {
 	@Autowired
 	private JwtUtil jwtUtil;
 	
+	@Autowired
+	private MembersService membersService;
+	
+	@Autowired
+	private StoresService storesService;
 
 //	private User user;
 	
@@ -58,7 +65,9 @@ public class UserController {
 
 		// 呼叫model
 		User bean = userService.LoginUser(email, password);
+//		UserService member = userService.findMemberByUserId(null, null)
 
+		
 		// 回傳執行結果
 		if (bean == null) {
 			responseJson.put("success", false);
@@ -71,12 +80,23 @@ public class UserController {
 			JSONObject subject = new JSONObject()
 					.put("userId", bean.getUserId())
 					.put("userType", bean.getUserType());
+			
+			String userType = bean.getUserType();
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
 			responseJson.put("userType", bean.getUserType());
+	
+//			測試轉
+			
+//			if (userType == "MEMBER") {
+//				responseJson.put("member_id", bean. );
+//			}else if (userType == "Store"){
+//			
+//			}else {
+//				
+//			}
 
 			// JWT end
-
 		}
 		return responseJson.toString();
 	}

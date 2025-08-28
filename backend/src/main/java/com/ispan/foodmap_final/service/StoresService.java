@@ -288,7 +288,5 @@ public class StoresService {
 	        return dto;
 	    }
 	 
-	 
-	 
-	 
+
 }
