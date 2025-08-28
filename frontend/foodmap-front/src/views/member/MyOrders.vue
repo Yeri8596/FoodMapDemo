@@ -80,21 +80,25 @@ const toggleCollapse = (orderId) => {
                             <div class="collapse" :id="'collapse-' + order.orderId">
                                 <div class="p-3">
                                     <table class="table table-bordered table-striped mt-3">
-                                        <tr>
-                                            <th>圖片</th>
-                                            <th>商品名稱</th>
+                                        <thead>
+                                            <tr>
+                                                <th>圖片</th>
+                                                <th>商品名稱</th>
 
-                                            <th>$ 價格</th>
-                                            <th>數量</th>
-                                            <th>$ 小計</th>
-                                        </tr>
-                                        <tr v-for="item in order.orderDetails" :key="item.productId">
-                                            <td>{{ item.productIng }}</td>
-                                            <td>{{ item.productName }}</td>
-                                            <td>${{ item.unitPrice }}</td>
-                                            <td>{{ item.quantity }}</td>
-                                            <td>${{ item.unitPrice * item.quantity }}</td>
-                                        </tr>
+                                                <th>$ 價格</th>
+                                                <th>數量</th>
+                                                <th>$ 小計</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="item in order.orderDetails" :key="item.productId">
+                                                <td>{{ item.productIng }}</td>
+                                                <td>{{ item.productName }}</td>
+                                                <td>${{ item.unitPrice }}</td>
+                                                <td>{{ item.quantity }}</td>
+                                                <td>${{ item.unitPrice * item.quantity }}</td>
+                                            </tr>
+                                        </tbody>
                                     </table>
                                     <!-- <ul class="list-group">
                                         <li class="list-group-item" "

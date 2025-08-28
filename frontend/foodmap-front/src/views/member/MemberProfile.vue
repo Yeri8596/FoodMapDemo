@@ -14,9 +14,9 @@
                     </div>
 
                     <!-- 手機 -->
-                    <div class="text-muted small">
+                    <!-- <div class="text-muted small">
                         {{ auth.profile?.phone || '尚未設定電話' }}
-                    </div>
+                    </div> -->
                 </div>
 
                 <ul class="list-group">
