@@ -1,37 +1,50 @@
-import AdminOrders from "@/views/admin/AdminOrders.vue";
-import OrderDetail from "@/views/admin/OrderDetail.vue";
-import Footer from "@/views/Footer.vue";
+// 首頁
 import Home from "@/views/Home.vue";
-import Cart from "@/views/member/Cart.vue";
-import CartOutside from "@/views/member/CartOutside.vue";
-import MyOrders from "@/views/member/MyOrders.vue";
-import StoreOrders from "@/views/store/StoreOrders.vue";
-import { createRouter, createWebHistory } from "vue-router";
-import Products from "@/views/products/Products.vue";
-import Stores from "@/views/store/Stores.vue";
-import DashboardHome from "@/views/admin/DashboardHome.vue";
-import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
-import PublicLayout from "@/components/layout/PublicLayout.vue";
-import Checkout from "@/views/member/Checkout.vue";
-import MemberProfile from "@/views/member/MemberProfile.vue";
-import MemberFavorites from "@/views/member/MemberFavorites.vue";
-import UserLogin from "@/views/login/UserLogin.vue";
-import CheckOutOK from "@/views/member/CheckOutOK.vue";
-import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
-import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
-import AddStoreForm from "@/components/stores/AddStoreForm.vue";
-import ReviewTest from "@/views/store/ReviewTest.vue";
-import ProductsAvailable from "@/views/products/ProductsAvailable.vue";
-import DeletedProducts from "@/views/products/DeletedProducts.vue";
-import EditStore from "@/views/admin/EditStore.vue";
-import Menu from "@/views/products/Menu.vue";
+import Footer from "@/views/Footer.vue";
 
-import { useAuthStore } from '@/stores/auth';
+// login
+import UserLogin from "@/views/login/UserLogin.vue";
 import UserRegister from "@/views/login/UserRegister.vue";
 import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
+
+// admin
+import AdminOrders from "@/views/admin/AdminOrders.vue";
+import OrderDetail from "@/views/admin/OrderDetail.vue";
+import EditStore from "@/views/admin/EditStore.vue";
+import DashboardHome from "@/views/admin/DashboardHome.vue";
+import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
+
+// layout
+import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
+import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
+import PublicLayout from "@/components/layout/PublicLayout.vue";
+
+// member
+import Cart from "@/views/member/Cart.vue";
+import CartOutside from "@/views/member/CartOutside.vue";
+import MyOrders from "@/views/member/MyOrders.vue";
+import CheckOutOK from "@/views/member/CheckOutOK.vue";
+import Checkout from "@/views/member/Checkout.vue";
+import MemberProfile from "@/views/member/MemberProfile.vue";
+import MemberFavorites from "@/views/member/MemberFavorites.vue";
+import Menu from "@/views/products/Menu.vue";
+
+// product
+import Products from "@/views/products/Products.vue";
+import ProductsAvailable from "@/views/products/ProductsAvailable.vue";
+import DeletedProducts from "@/views/products/DeletedProducts.vue";
+
+// store
+import Stores from "@/views/store/Stores.vue";
+import AddStoreForm from "@/components/stores/AddStoreForm.vue";
+import StoreOrders from "@/views/store/StoreOrders.vue";
+import { useAuthStore } from '@/stores/auth';
+
+//other
+import { createRouter, createWebHistory } from "vue-router";
 
 //前台路由
 const routes = [
@@ -75,7 +88,7 @@ const routes = [
             {
                 path: '/member/favorites',
                 component: MemberFavorites,
-                name: 'Favorites'
+                name: 'MemberFavorites'
             },
             // {
             //     path: '/member/reviews',
@@ -89,8 +102,8 @@ const routes = [
             // },
             // {
             //     path: '/member/reservations',
-            //     component: () => import('@/views/member/MyReservations.vue'),
-            //     name: 'MyReservations'
+            //     component: () => import('@/views/member/MemberReservations.vue'),
+            //     name: 'MemberReservations'
             // },
             {
                 path: "/member/orders",
@@ -145,11 +158,6 @@ const routes = [
                 path: "/AddStore",
                 component: AddStoreForm,
                 name: "AddStore"
-            },
-            {
-                path: "/store/reviewTest",
-                component: ReviewTest,
-                name: "ReviewTest"
             },
             {
                 path: "/login/UserRegister",
