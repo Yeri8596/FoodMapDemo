@@ -1,18 +1,7 @@
 import { defineStore } from 'pinia';
 import api from '@/plugins/axios';
+import { decodeJwtPayload } from '@/util/JwtUtil';
 
-function decodeJwtPayload(token) {
-    try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const json = decodeURIComponent(atob(base64).split('').map(c =>
-            '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
-        ).join(''));
-        return JSON.parse(json);
-    } catch {
-        return null;
-    }
-}
 
 function isExpired(token) {
     const p = decodeJwtPayload(token);
@@ -24,12 +13,15 @@ function isExpired(token) {
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         token: localStorage.getItem('token') || sessionStorage.getItem('token') || '',
+
+        email: localStorage.getItem('email') || '',
         userId: localStorage.getItem('userId') || '',
         userType: localStorage.getItem('userType') || '',
         remember: false, // 記住我
+
     }),
     getters: {
-        isAuthed: (s) => !!s.token,
+        isAuthed: (s) => !!s.token && !isExpired(s.token),
         jwtPayload: (s) => s.token ? decodeJwtPayload(s.token) : null,
         isAdmin: (s) => String(s.userType).toLowerCase() === 'admin', // 視你的實際字樣調整
         isMember: (s) => String(s.userType).toLowerCase() === 'member',
@@ -74,6 +66,7 @@ export const useAuthStore = defineStore('auth', {
 
         _persistToken(token) {
             this.token = token || '';
+            enabled: true;
             // 記住我 → 存 localStorage；否則存 sessionStorage
             if (this.remember) {
                 localStorage.setItem('token', this.token);
@@ -83,9 +76,12 @@ export const useAuthStore = defineStore('auth', {
                 localStorage.removeItem('token');
             }
         },
-        _persistProfile({ userId, userType }) {
+        _persistProfile({ email,userId, userType }) {
+            
+            this.email = email || '';
             this.userId = userId || '';
             this.userType = userType || '';
+            localStorage.setItem('email',this.email);
             localStorage.setItem('userId', this.userId);
             localStorage.setItem('userType', this.userType);
         },
@@ -100,7 +96,7 @@ export const useAuthStore = defineStore('auth', {
                 throw new Error('收到的 Token 已過期');
             }
             this._persistToken(data.token);
-            this._persistProfile({ userId: data.user || identifier, userType: data.userType });
+            this._persistProfile({ email: data.email || identifier, userId: data.userId ,userType: data.userType });
 
             // Debug：打印 token payload(測試用 By錦鴻)
             const payload = decodeJwtPayload(data.token);
@@ -120,7 +116,9 @@ export const useAuthStore = defineStore('auth', {
             // this._persistProfile(this.token);
             // decode JWT payload 取出 userId, userType
             const payload = decodeJwtPayload(this.token);
+            
             this._persistProfile({
+                email: payload?.email,
                 userId: payload?.userId,
                 userType: payload?.userType
             });
@@ -133,9 +131,11 @@ export const useAuthStore = defineStore('auth', {
 
             }
 
+            this.email ='';
             this.token = '';
             this.userId = '';
             this.userType = '';
+            localStorage.removeItem('email');
             localStorage.removeItem('token');
             localStorage.removeItem('userType');
             localStorage.removeItem('userId');

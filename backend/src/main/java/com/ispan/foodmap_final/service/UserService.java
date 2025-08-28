@@ -118,14 +118,14 @@ public class UserService {
 
 //	 userID找memberId/storeId (測試中  先別用 By 博文
 	 
-	 public Stores findStoreByUserId(Integer userId ,Stores storeId) {
-		 
-		 return storeId;
-	 }
-	
-	 public Members findMemberByUserId(Integer userId , Members memberId) {
-		 
-		 return memberId;
-	 }
-	 
+//	 public Stores findStoreByUserId(Integer userId ,Stores storeId) {
+//		 
+//		 return storeId;
+//	 }
+//	
+//	 public Members findMemberByUserId(Integer userId , Members memberId) {
+//		 
+//		 return memberId;
+//	 }
+//	 
 }

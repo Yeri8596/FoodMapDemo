@@ -32,6 +32,7 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
+// import test from "@/views/error/test.vue";
 
 //前台路由
 const routes = [
@@ -100,48 +101,48 @@ const routes = [
                 path: "/member/orders",
                 component: MyOrders,
                 name: "MyOrders",
-                meta: { requiresAuth: false, requiresMember: true, requiresStore: false }
+                meta: { requiresAuth: false, requiresMember: false, requiresStore: false }
             },
             {
                 path: "/store/orders",
                 component: StoreOrders,
                 name: "StoreOrders",
-                meta: { requiresAuth: false, requiresMember: true },
+                meta: { requiresAuth: false, requiresMember: false },
             },
             {
                 path: "/admin/orders",
                 component: AdminOrders,
                 name: "AdminOrders",
-                meta: { requiresAuth: false, requiresMember: true },
+                meta: { requiresAuth: false, requiresMember: false },
             },
             {
                 path: "/orderdetail/:id",
                 component: OrderDetail,
                 name: "OrderDetail",
-                meta: { requiresAuth: false, requiresMember: true },
+                meta: { requiresAuth: false, requiresMember: false },
             },
             {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart",
-                meta: { requiresAuth: false, requiresMember: true }
+                meta: { requiresAuth: false, requiresMember: false }
             },
             {
                 path: "/cart/outside",
                 component: CartOutside,
                 name: "CartOutside",
-                meta: { requiresAuth: true, requiresMember: true }
+                meta: { requiresAuth: false, requiresMember: false}
             },
             {
                 path: "/cart/checkout/:memberId?/:storeId?",
                 component: Checkout,
                 name: "CartCheckout",
-                meta: { requiresAuth: false, requiresMember: true }
+                meta: { requiresAuth: false, requiresMember: false }
             }, {
                 path: "/cart/checkoutOK",
                 component: CheckOutOK,
                 name: "CartCheckoutOK",
-                meta: { requiresAuth: false, requiresMember: true },
+                meta: { requiresAuth: false, requiresMember: false },
             },
             {
                 path: "/login/UserLogin",
@@ -227,6 +228,11 @@ const routes = [
                 component: EditStore,
                 name: "EditStore"
             },
+            // {
+            //     path: "error/Test",
+            //     component: test,
+            //     name: "test",
+            // },
         ]
     },
 
@@ -267,21 +273,21 @@ const router = createRouter({
 });
 
 
-router.beforeEach((to) => {
-    const auth = useAuthStore();
-    if (to.meta.requiresAuth && !auth.isAuthed) {
-        return { path: '/login/UserLogin', query: { redirect: to.fullPath } };
-    }
-    if (to.meta.requiresStore && !auth.isStore) {
-        return { path: '/login/StoreLogin' };
-    }
-    if (to.meta.requiresMember && !auth.isMember) {
-        return { path: '/login/MemberLogin' };
-    }
-    if (to.meta.requiresAdmin && !auth.isAdmin) {
-        return { path: '/' };
-    }
-});
+// router.beforeEach((to) => {
+//     const auth = useAuthStore();
+//     if (to.meta.requiresAuth && !auth.isAuthed) {
+//         return { path: '/login/UserLogin', query: { redirect: to.fullPath } };
+//     }
+//     if (to.meta.requiresStore && !auth.isStore) {
+//         return { path: '/login/StoreLogin' };
+//     }
+//     if (to.meta.requiresMember && !auth.isMember) {
+//         return { path: '/login/MemberLogin' };
+//     }
+//     if (to.meta.requiresAdmin && !auth.isAdmin) {
+//         return { path: '/' };
+//     }
+// });
 
 // 先寫跳轉登入 後續在分流角色
 

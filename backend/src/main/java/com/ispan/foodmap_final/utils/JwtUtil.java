@@ -31,14 +31,13 @@ public class JwtUtil {
 		// 需要長度是512-bit的金鑰以便使用HS512演算法
 		sharedKey = new byte[64];
 
-		// TODO：可以使用其他方式產生金鑰內容
 		SecureRandom secureRandom = new SecureRandom();
 		secureRandom.nextBytes(sharedKey);
 	}
 
 	public String createToken(String data) {
 		Instant now = Instant.now();
-		Instant expire = now.plusSeconds(this.expire * 60);
+		Instant expire = now.plusSeconds(this.expire * 60 * 24);//一天
 		try {
 			// 建立HMAC signer
 			JWSSigner signer = new MACSigner(sharedKey);

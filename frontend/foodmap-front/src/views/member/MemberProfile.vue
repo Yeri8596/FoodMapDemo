@@ -134,11 +134,11 @@ import axiosapi from '@/plugins/axios';
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useMemberStore } from '@/stores/member'
 import { useRouter, useRoute } from 'vue-router'
+import { decodeJwtPayload } from '@/util/JwtUtil';
 
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
 // const memberId = 1;// 之後 JWT 換掉
 const memberStore = useMemberStore();
-
 
 //取得MemberId //還在調整中
 // const auth = useAuthStore()
@@ -152,6 +152,11 @@ const memberStore = useMemberStore();
 //     }
 //     return auth.userId || ''
 // })
+
+// const memberId = decodeJwtPayload(token)
+
+
+
 
 // tab 狀態
 const activeTab = ref('profile')
