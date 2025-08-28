@@ -50,6 +50,7 @@ public class StoresService {
             throw new IllegalArgumentException("缺少 userId，無法建立店家");
         }
 		
+		
         User user = userRepo.findById(storeRegisterDto.getUserId())
                 .orElseThrow(() -> new RuntimeException("找不到使用者: " + storeRegisterDto.getUserId()));
 		
@@ -172,7 +173,7 @@ public class StoresService {
 		 dto.setClosingTime(stores.getClosingTime());
 		 dto.setOpeningTime(stores.getOpeningTime());
 		 dto.setDayOff(stores.getDayOff());
-		 dto.setUserId(stores.getUser() != null ? stores.getUser().getUserId() : null);//避免空指標例外
+		 dto.setUserId(stores.getUser() != null ? stores.getUser().getUserId(): null);//避免空指標例外
 		 dto.setStoreCategoryId(stores.getStoreCategory().getId());
 		 
 		// 如果圖片是存 DB (byte[])，就提供一個下載 API

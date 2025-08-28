@@ -1,12 +1,15 @@
 package com.ispan.foodmap_final.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.model.User;
 
 public interface StoresRepository extends JpaRepository<Stores,Integer>{
 	
@@ -35,6 +38,10 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
     // 待處理訂單數 (沒有待處理訂單則回傳 0)
 	@Query("SELECT COUNT(o.id) FROM Orders o WHERE o.stores.id = :storeId AND o.status = 'PENDING'")
 	Long countOrdersByStatus(@Param("storeId") Integer storeId);
+
+//	 USERID查詢STORE
 	
+    @Query("select s.id from Stores s where s.user.id = :userId")
+    Optional<Integer> findStoreIdByUserId(@Param("userId") User userId);
 }
 

@@ -17,5 +17,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     // 檢查 email 是否存在（常用於註冊重複性檢查）
 
 	Optional<User> findById(Integer userId);
+
 	
 }

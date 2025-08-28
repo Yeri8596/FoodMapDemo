@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.model.User;
+import com.ispan.foodmap_final.repository.MemberRepository;
+import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.service.MembersService;
 import com.ispan.foodmap_final.service.StoresService;
 import com.ispan.foodmap_final.service.UserService;
@@ -30,11 +32,9 @@ public class UserController {
 	@Autowired
 	private JwtUtil jwtUtil;
 	
-	@Autowired
-	private MembersService membersService;
+	private StoresRepository storeRepo;
 	
-	@Autowired
-	private StoresService storesService;
+	private MemberRepository memberRepo;
 
 //	private User user;
 	
@@ -88,13 +88,14 @@ public class UserController {
 	
 //			測試轉
 			
-//			if (userType == "MEMBER") {
-//				responseJson.put("member_id", bean. );
-//			}else if (userType == "Store"){
-//			
-//			}else {
-//				
-//			}
+			if (userType.equals("member") ) {
+				responseJson.put("member_id", memberRepo.findUSerIdByMemberId(bean.getUserId()) );
+			}else if (userType.equals("store")){
+				responseJson.put("store_id", storeRepo.findStoreIdByUserId(bean.getUserId()) );
+			}else {
+				System.out.println("123");
+				return null;
+			}
 
 			// JWT end
 		}
