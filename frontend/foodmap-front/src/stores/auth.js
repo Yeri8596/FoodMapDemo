@@ -114,6 +114,10 @@ export const useAuthStore = defineStore('auth', {
                 this.profile = null;
             }
 
+            // 苔英新增：可以解析token回來的字串拿出userId存到pinia，後續就可使用
+            // const subObject = JSON.parse(payload.sub);
+            // const userId = subObject.userId;
+
             return data;
         },
 

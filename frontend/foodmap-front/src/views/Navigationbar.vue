@@ -81,6 +81,15 @@
                     </ul>
                 </div>
 
+                <!-- 購物車 -->
+                <div class="me-3">
+                    <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
+                        :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
+                        :class="{ 'has-items': cartStore.memberCartCount > 0 }">
+                        <span class="mynaui--cart"></span>
+                    </RouterLink>
+                </div>
+
                 <!-- 會員資訊卡片 -->
                 <div class="user-info dropdown">
 
@@ -117,14 +126,7 @@
                     </ul> -->
                     <!-- </div> -->
 
-                    <!-- 購物車 -->
-                    <!-- <div class="me-3">
-                        <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
-                            :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
-                            :class="{ 'has-items': cartStore.memberCartCount > 0 }">
-                            <span class="mynaui--cart"></span>
-                        </RouterLink>
-                    </div> -->
+
 
                     <!-- 功能選單 -->
                     <!-- <ul class="list-unstyled mb-0">
@@ -175,7 +177,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia'
@@ -187,8 +189,12 @@ const memberStore = useAuthStore();
 const auth = useAuthStore();
 
 // 取 Pinia 狀態
-// const cartStore = useCartStore();
-// const { memberCartCount } = storeToRefs(cartStore);
+const cartStore = useCartStore();
+const { memberCartCount } = storeToRefs(cartStore);
+
+onMounted(() => {
+    cartStore.findCartByMember(1); //先預設memberId=1
+})
 
 //開始取得token資訊
 // onMounted(() => {
@@ -209,14 +215,6 @@ function doLogout() {
     router.push({ name: 'Home' });  // 轉回首頁
 }
 
-// 頁面載入時載入會員資料
-// onMounted(() => {
-//     memberStore.fetchMember()
-// })
-
-// onMounted(() => {
-//     cartStore.findCartByMember(1); //先預設memberId=1
-// })
 </script>
 
 <style scoped>

@@ -9,6 +9,7 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
+// import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
 
 // admin
 import AdminOrders from "@/views/admin/AdminOrders.vue";
@@ -40,7 +41,7 @@ import DeletedProducts from "@/views/products/DeletedProducts.vue";
 // store
 import Stores from "@/views/store/Stores.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
-import StoreOrders from "@/views/store/StoreOrders.vue";
+// import StoreOrders from "@/views/store/StoreOrders.vue";
 import { useAuthStore } from '@/stores/auth';
 
 //other
@@ -111,12 +112,7 @@ const routes = [
                 name: "MyOrders",
                 meta: { requiresAuth: true, requiresMember: true, requiresStore: false }
             },
-            {
-                path: "/store/orders",
-                component: StoreOrders,
-                name: "StoreOrders"
 
-            },
             {
                 path: "/admin/orders",
                 component: AdminOrders,
@@ -227,6 +223,18 @@ const routes = [
                 component: EditStore,
                 name: "EditStore"
             },
+            // {
+            //     path: "/store/orders",
+            //     component: StoreOrders,
+            //     name: "StoreOrders"
+
+            // },
+            // {
+            //     path: "/store/orders/detail/:id",
+            //     component: StoreOrderDetail,
+            //     name: "StoreOrdersDetail"
+
+            // }
         ]
     },
 

@@ -7,7 +7,8 @@ import { useRoute } from 'vue-router';
 const cartStore = useCartStore();
 
 const route = useRoute();
-const memberId = Number(route.params.memberId);
+// const memberId = Number(route.params.memberId);
+const memberId = 1;
 const storeId = Number(route.params.storeId);
 
 // 訂單備註
@@ -64,7 +65,9 @@ const createOrder = cartStore.createOrder;
         </div>
 
         <div class="div1">
-            {{ totalQty }}份 應付金額 $ {{ detail.totalAmount }}元
+            <p>訂單共： {{ totalQty }}份</p>
+            <p>應付金額 $ {{ detail?.totalAmount ?? 0 }}元</p>
+
         </div>
         <div class="div1">
             <div>

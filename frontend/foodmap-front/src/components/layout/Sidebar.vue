@@ -1,56 +1,57 @@
 <template>
     <nav class="sidebar">
         <div class="sidebar-header">
-        <a href="/" class="sidebar-brand">
-            食時相伴
-        </a>
+            <a href="/" class="sidebar-brand">
+                食時相伴
+            </a>
         </div>
 
         <ul class="nav flex-column">
-        <li class="nav-item">
-            <RouterLink to="/admin" class="nav-link">
-            首頁
-            </RouterLink>
-        </li>
+            <li class="nav-item">
+                <RouterLink to="/admin" class="nav-link">
+                    首頁
+                </RouterLink>
+            </li>
 
-        <li class="nav-item">
-            <a href="#" class="nav-link" @click.prevent="toggleMenu('orders')">
-            訂單
-            <i class="bi bi-chevron-down ms-auto"></i>
-            </a>
-            <ul class="submenu collapse" :class="{ show: openMenu === 'orders' }">
             <li class="nav-item">
-                <RouterLink to="/orders/overview" class="nav-link">總覽</RouterLink>
+                <a href="#" class="nav-link" @click.prevent="toggleMenu('orders')">
+                    訂單
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu collapse" :class="{ show: openMenu === 'orders' }">
+                    <li class="nav-item">
+                        <RouterLink class="nav-link">總覽</RouterLink>
+                    </li>
+                    <li class="nav-item">
+                        <RouterLink to="/orders/history" class="nav-link">歷史訂單
+                        </RouterLink>
+                    </li>
+                </ul>
             </li>
-            <li class="nav-item">
-                <RouterLink to="/orders/history" class="nav-link">歷史訂單</RouterLink>
-            </li>
-            </ul>
-        </li>
-        
-        <li class="nav-item">
-            <RouterLink to="/admin/editstore" class="nav-link">
-            商家資訊
-            </RouterLink>
-        </li>
 
-        <li class="nav-item">
-            <a href="#" class="nav-link" @click.prevent="toggleMenu('menu')">
-            菜單管理
-            <i class="bi bi-chevron-down ms-auto"></i>
-            </a>
-            <ul class="submenu collapse" :class="{ show: openMenu === 'menu' }">
             <li class="nav-item">
-                <RouterLink to="/admin/products" class="nav-link">總覽</RouterLink>
+                <RouterLink to="/admin/editstore" class="nav-link">
+                    商家資訊
+                </RouterLink>
             </li>
+
             <li class="nav-item">
-                <RouterLink to="/admin/productsunavailable" class="nav-link">已停賣或下架產品</RouterLink>
+                <a href="#" class="nav-link" @click.prevent="toggleMenu('menu')">
+                    菜單管理
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu collapse" :class="{ show: openMenu === 'menu' }">
+                    <li class="nav-item">
+                        <RouterLink to="/admin/products" class="nav-link">總覽</RouterLink>
+                    </li>
+                    <li class="nav-item">
+                        <RouterLink to="/admin/productsunavailable" class="nav-link">已停賣或下架產品</RouterLink>
+                    </li>
+                    <li class="nav-item">
+                        <RouterLink to="/admin/deletedproducts" class="nav-link">已刪除產品</RouterLink>
+                    </li>
+                </ul>
             </li>
-            <li class="nav-item">
-                <RouterLink to="/admin/deletedproducts" class="nav-link">已刪除產品</RouterLink>
-            </li>
-            </ul>
-        </li>
         </ul>
     </nav>
 </template>
@@ -60,18 +61,18 @@ export default {
     name: 'AppSidebar',
     data() {
         return {
-        // 用來追蹤當前哪個子選單是展開的
-        openMenu: null,
+            // 用來追蹤當前哪個子選單是展開的
+            openMenu: null,
         };
     },
     methods: {
         // 點擊主選單時，切換對應子選單的展開/收合狀態
         toggleMenu(menuName) {
-        if (this.openMenu === menuName) {
-            this.openMenu = null; // 如果點擊的是已經展開的，就收合
-        } else {
-            this.openMenu = menuName; // 否則就展開點擊的那個
-        }
+            if (this.openMenu === menuName) {
+                this.openMenu = null; // 如果點擊的是已經展開的，就收合
+            } else {
+                this.openMenu = menuName; // 否則就展開點擊的那個
+            }
         },
     },
 };
@@ -79,13 +80,17 @@ export default {
 
 <style>
 :root {
-    --sidebar-bg-color: #fff9e6; /* 柔和米黃色 */
-    --sidebar-border-color: #f0e5d8; /* 溫和邊框 */
+    --sidebar-bg-color: #fff9e6;
+    /* 柔和米黃色 */
+    --sidebar-border-color: #f0e5d8;
+    /* 溫和邊框 */
     --text-color-primary: #3D3D3D;
     --text-color-secondary: #757575;
     --hover-bg-color: #fef5dc;
-    --active-bg-color: #f7ccda; /* 活躍連結背景 */
-    --active-text-color: #d63384; /* 活躍連結文字 */
+    --active-bg-color: #f7ccda;
+    /* 活躍連結背景 */
+    --active-text-color: #d63384;
+    /* 活躍連結文字 */
     --submenu-bg-color: #fffdf6;
 }
 </style>
@@ -187,16 +192,16 @@ export default {
     transition: transform 0.3s ease;
 }
 
-.nav-item.open > .nav-link .bi-chevron-down {
+.nav-item.open>.nav-link .bi-chevron-down {
     transform: rotate(180deg);
 }
 
-.table > tbody > tr {
+.table>tbody>tr {
     vertical-align: middle;
     transition: background-color 0.2s ease;
 }
 
-.table-hover > tbody > tr:hover {
+.table-hover>tbody>tr:hover {
     background-color: #fef6e9;
 }
 
