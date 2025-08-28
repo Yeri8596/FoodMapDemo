@@ -61,14 +61,17 @@ import noImage from '@/assets/images/no_image_logo.png'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-tw'
+import { useAuthStore } from '@/stores/auth'
 
 // 啟用相對時間插件 + 設定中文
 dayjs.extend(relativeTime)
 dayjs.locale('zh-tw')
 
+// 狀態
 const favoriteStores = ref([]);
 const errorMsg = ref('');
-const memberId = 1; // TODO: 後面換成 JWT 解析出來的 userId
+const auth = useAuthStore();
+const memberId = auth.profile?.memberId;
 
 // 轉換成「x 天前」
 function formatRelativeTime(time) {
@@ -90,7 +93,7 @@ async function fetchFavorites() {
             result = []
         }
 
-        // 加上 isActive 狀態
+        // 加上 isFavorite 狀態
         favoriteStores.value = result.map(item => ({
             ...item,
             isFavorite: true // 預設後端傳回來的都已收藏
@@ -119,7 +122,11 @@ function handleImageError(e) {
 }
 
 onMounted(() => {
-    fetchFavorites()
+    if (memberId) {
+        fetchFavorites()
+    } else {
+        errorMsg.value = '尚未登入，無法查看收藏'
+    }
 })
 </script>
 

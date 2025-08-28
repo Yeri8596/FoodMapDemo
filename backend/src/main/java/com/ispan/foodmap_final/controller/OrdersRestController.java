@@ -54,12 +54,30 @@ public class OrdersRestController {
 
 		return ResponseEntity.ok(orderService.findOrderByStoreId(storeId));
 	}
+	
+	// 0827新增：查詢店家歷史的order(今天以前)
+	@GetMapping("/store/past/{storeId}")
+	public ResponseEntity<List<OrderResponseDto>> getStorePastOrder(@PathVariable Integer storeId) {
+
+		return ResponseEntity.ok(orderService.findPastOrderByStoreId(storeId));
+	}
+	
+	// 0827新增：查詢店家今天的order
+		@GetMapping("/store/today/{storeId}")
+		public ResponseEntity<List<OrderResponseDto>> getStoreTodayOrder(@PathVariable Integer storeId) {
+
+			return ResponseEntity.ok(orderService.findTodayOrderByStoreId(storeId));
+		}
 
 	// 查詢所有的order(admin)
 	@GetMapping("/admin/all-order")
-	public ResponseEntity<List<OrderResponseDto>> getAllOrder() {
+	public ResponseEntity<Page<OrderResponseDto>> getAllOrder(
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
 		// 建議導入分頁
-		return ResponseEntity.ok(orderService.findAllOrder());
+		Page<OrderResponseDto> result = orderService.findAllOrder(page,size);
+		
+		return ResponseEntity.ok(result);
 	}
 
 	// 多層次查詢(admin)
@@ -67,12 +85,11 @@ public class OrdersRestController {
 	// ResponseEntity<List<OrderResponseDto>>
 	public ResponseEntity<Page<OrderResponseDto>> getOrders(
 			@RequestBody OrderQueryDto dto) {
-		
-		System.out.println(dto.getPage());
-		System.out.println(dto.getSize());
-		
-		
-		
+//		
+//		System.out.println(dto.getPage());
+//		System.out.println(dto.getSize());
+//		
+				
 		Page<OrderResponseDto> result = orderService.findOrderCombined(
 				dto.getOrderId(), dto.getStoreNameLike(),
 				dto.getProductNameLike(), dto.getStatus(), 

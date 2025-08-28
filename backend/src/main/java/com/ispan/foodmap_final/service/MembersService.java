@@ -4,6 +4,8 @@ import java.util.Base64;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,9 @@ public class MembersService {
 
 	@Autowired
 	private UserRepository userRepo;
+
+	@Autowired
+	private PasswordEncoder passwordEncoder;
 
 	/**
 	 * 查詢會員基本資料（純查詢，不會異動資料庫）
@@ -63,6 +68,7 @@ public class MembersService {
 	/**
 	 * 修改會員密碼（屬於資料庫寫入操作）
 	 */
+
 	public boolean updatePassword(MemberUpdateRequestDto request) {
 		Optional<Members> op = memberRepo.findById(request.getMemberId());
 
@@ -70,8 +76,11 @@ public class MembersService {
 			Members member = op.get();
 			User user = member.getUsers();
 
-			user.setPassword(request.getPassword().getBytes()); // 先不加密，明文轉 byte[]
-			memberRepo.save(member); // 寫入 members（也會更新 users 資料）
+			// 使用 BCrypt 加密密碼再轉成 byte[]
+			String encodedPassword = passwordEncoder.encode(request.getPassword());
+			user.setPassword(encodedPassword.getBytes());
+
+			memberRepo.save(member); // 儲存會員資料
 			return true;
 		}
 		return false;
@@ -106,37 +115,32 @@ public class MembersService {
 	}
 
 	/**
-	 * 用 email 查詢會員，回傳 MemberResponseDto（包成 Optional）
+	 * 用 userId 查詢會員資料（提供給 JWT 登入用）
 	 */
-	public Optional<MemberResponseDto> findByEmail(String email) {
-		// 1. 先找 user
-		Optional<User> op = userRepo.findByEmail(email);
+	public Optional<MemberResponseDto> findByUserId(Integer userId) {
+		// 直接用 userId 查會員
+		Members member = memberRepo.findByUsers_UserId(userId);
 
-		if (op.isPresent()) {
-			User user = op.get();
+		if (member != null) {
+			User user = member.getUsers(); // 因為 Members 裡有 @OneToOne User
+			MemberResponseDto response = new MemberResponseDto();
 
-			// 2. 再用 userId 找 member
-			Members member = memberRepo.findByUsers_UserId(user.getUserId());
+			response.setMemberId(member.getMemberId());
+			response.setEmail(user.getEmail());
+			response.setUserType(user.getUserType());
+			response.setName(member.getName());
+			response.setPhone(member.getPhone());
+			response.setBirthday(member.getBirthday());
+			response.setGender(member.getGender());
+			response.setAddress(member.getAddress());
 
-			if (member != null) {
-				MemberResponseDto response = new MemberResponseDto();
-
-				response.setMemberId(member.getMemberId());
-				response.setEmail(user.getEmail());
-				response.setUserType(user.getUserType());
-				response.setName(member.getName());
-				response.setPhone(member.getPhone());
-				response.setBirthday(member.getBirthday());
-				response.setGender(member.getGender());
-				response.setAddress(member.getAddress());
-
-				// 頭貼轉 Base64
-				if (member.getProfilePicture() != null) {
-					response.setProfilePicture(Base64.getEncoder().encodeToString(member.getProfilePicture()));
-				}
-				return Optional.of(response);
+			if (member.getProfilePicture() != null) {
+				response.setProfilePicture(Base64.getEncoder().encodeToString(member.getProfilePicture()));
 			}
+
+			return Optional.of(response);
 		}
+
 		return Optional.empty();
 	}
 
