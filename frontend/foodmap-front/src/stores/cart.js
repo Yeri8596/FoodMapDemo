@@ -76,7 +76,7 @@ export const useCartStore = defineStore('cart', () => {
 
             if (response.data) {
                 console.log("response.qty", response.data);
-
+                // cart.value = response.data;
                 return response.data;
             } else {
                 cart.value = { storeCarts: [] };
@@ -166,7 +166,7 @@ export const useCartStore = defineStore('cart', () => {
                 console.log("購物車商品數量加入成功", response.data);
             }
 
-            // cart.value = response.data;
+            cart.value = response.data;
             await findCartByMember(memberId);
 
         } catch (error) {

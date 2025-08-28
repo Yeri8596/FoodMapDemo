@@ -28,7 +28,8 @@ const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解�
 const isFavorited = computed(() => isFavorite.value === true);
 
 // 從登入資訊取得 memberId
-const memberId = computed(() => auth.profile?.memberId);
+// const memberId = computed(() => auth.profile?.memberId);
+const memberId = ref(1);
 
 //控制彈出視窗的狀態
 const isModalVisible = ref(false);
@@ -91,7 +92,7 @@ const getCartQuantity = (productId) => {
         return 0;
     }
     // 在storeCarts找該店家的購物車
-    const currentCart = cartStore.cart.storeCarts.find(item => item.storeId = storeId)
+    const currentCart = cartStore.cart.storeCarts.find(item => item.storeId === storeId)
     // 如果找到店家的購物車，判斷items陣列是否有商品
     if (currentCart && currentCart.items) {
         const cartItem = currentCart.items.find(item => item.productId === productId);
@@ -99,6 +100,11 @@ const getCartQuantity = (productId) => {
     }
     return 0;
 }
+
+// 處理從productModal發出的事件，更新商品頁面已加入購物車的商品數量(pinia已處理好，暫時不需要)
+// const handleCartUpdate = async () => {
+//     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
+// }
 
 
 //將商品分類
@@ -172,7 +178,7 @@ const goToReview = () => {
                             </template>
 
                             <!-- 將 storeId、memberId 傳給評論元件 -->
-                            <ReviewSection :store-id="storeId" :member-id="auth.profile?.memberId || 0" />
+                            <!--<ReviewSection :store-id="storeId" :member-id="auth.profile?.memberId || 0" />-->
 
                             <template #footer>
                                 <el-button @click="closeReview">關閉</el-button>
@@ -229,6 +235,8 @@ const goToReview = () => {
 
             <ProductModal v-if="memberId" :visible="isModalVisible" :product="selectedProduct" :member-id="memberId"
                 @close="closeModal" />
+
+
 
         </div>
 
