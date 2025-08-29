@@ -9,7 +9,7 @@ const cartStore = useCartStore();
 </script>
 <template>
     <div class="center-wrapper">
-        <div class="div1">
+        <div class="order-success-container">
             <div class="tick-container">
                 <div class="tick-circle">
                     <div class="tick-draw"></div>
@@ -17,25 +17,87 @@ const cartStore = useCartStore();
             </div>
             <br>
             <div class="text-container">
-                <h5 class="ok-text">成立訂單</h5>
+                <h5 class="ok-text">付款成功</h5>
             </div>
             <br>
             <br>
             <div>
                 <h5 class="text-container"> 訂單編號：{{ cartStore.orderId }}</h5>
+                <p class="success-message">
+                    感謝你選擇 時食相伴！<br />
+                    我們致力為您提供友善、直覺的訂餐介面 🧡<br />
+                    您的付款已確認，餐點即將開始製作...<br />
+                    確保一切順利進行
+                </p>
+                <router-link :to="{ name: 'MyOrders' }" class="view-order-btn">查看預約</router-link>
             </div>
         </div>
     </div>
 </template>
 <style scoped>
+.view-order-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background-image: linear-gradient(45deg, #FFA726, #FFCA28);
+    /* 金黃橘色漸變 */
+    border: none;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    box-shadow: 0 4px 10px rgba(255, 167, 38, 0.3);
+}
+
+.view-order-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(255, 167, 38, 0.4);
+}
+
+.view-order-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(255, 167, 38, 0.2);
+}
+
+.success-message {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #666;
+}
+
+.success-message .green-heart {
+    color: #FFA726;
+    font-size: 1.1rem;
+}
+
 .ok-text {
     color: #4CAF50;
 }
 
+/* 頁面容器 */
+.order-success-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    background-color: #f7f9fc;
+    /* 輕柔的背景色 */
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    max-width: 500px;
+    margin: 50px auto;
+}
+
 .text-container {
     display: flex;
-    justify-content: center;
+    align-items: center;
     /* 水平置中 */
+    justify-content: center;
+    text-align: center;
+    /* 文字置中 */
     opacity: 0;
     /* 初始隱藏 */
     animation: draw-tick 0.5s 1s forwards;

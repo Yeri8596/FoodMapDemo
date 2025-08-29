@@ -41,7 +41,7 @@ onMounted(() => {
                         共 {{ store.cartQty }} 項商品
                     </p>
                     <div class="button-group">
-                        <RouterLink class="btn btn-primary"
+                        <RouterLink class="btn btn-outline-warning"
                             :to="{ name: 'Cart', params: { memberId: memberId, storeId: store.storeId } }">
                             查看購物車
                         </RouterLink>
