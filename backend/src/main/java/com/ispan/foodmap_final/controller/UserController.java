@@ -24,23 +24,22 @@ public class UserController {
 
 	@Autowired
 	private UserService userService;
-	
+
 	@Autowired
 	private JwtUtil jwtUtil;
-	
 
 //	private User user;
-	
+
 	@GetMapping("/login")
-	public String userLogin(@RequestParam(value = "redirect", required = false) String redirect,
-            Model model) {
-		  
-		if (redirect != null) model.addAttribute("redirect", redirect);
-	
-		  	return "login/UserLogin";
-		
+	public String userLogin(@RequestParam(value = "redirect", required = false) String redirect, Model model) {
+
+		if (redirect != null)
+			model.addAttribute("redirect", redirect);
+
+		return "login/UserLogin";
+
 	}
-	
+
 	@PostMapping("/loginPost")
 	public String login(HttpSession session, @RequestBody String json) {
 		JSONObject responseJson = new JSONObject();
@@ -64,23 +63,31 @@ public class UserController {
 			responseJson.put("success", false);
 			responseJson.put("message", "登入失敗");
 		} else {
-			session.setAttribute("user", bean);
-			responseJson.put("success", true);
-			responseJson.put("message", "登入成功");
+//			session.setAttribute("user", bean);
+//			responseJson.put("success", true);
+//			responseJson.put("message", "登入成功");
 			// JWT begin
-			JSONObject subject = new JSONObject()
-					.put("userId", bean.getUserId())
-					.put("userType", bean.getUserType());
-			String token = jwtUtil.createToken(subject.toString());
-			responseJson.put("token", token);
-			responseJson.put("userType", bean.getUserType());
-
+//			JSONObject subject = new JSONObject()
+//					.put("userId", bean.getUserId())
+//					.put("userType", bean.getUserType());
+//			String token = jwtUtil.createToken(subject.toString());
+//			responseJson.put("token", token);
+//			responseJson.put("userType", bean.getUserType());
 			// JWT end
 
+			// 0829新增(By 錦鴻)
+			// JWT payload：直接塞 userId & userType，不要包成 sub string
+			String token = jwtUtil.createToken(bean.getUserId(), bean.getUserType());
+
+			responseJson.put("success", true);
+			responseJson.put("message", "登入成功");
+			responseJson.put("token", token);
+			responseJson.put("userId", bean.getUserId());
+			responseJson.put("userType", bean.getUserType());
 		}
 		return responseJson.toString();
 	}
-		
+
 //	@PostMapping("/memberLoginPost")
 //	public String memberLogin(HttpSession session, @RequestBody String json) {
 //		JSONObject responseJson = new JSONObject();
@@ -129,68 +136,61 @@ public class UserController {
 //		}
 //		return responseJson.toString();
 //	}
-	
-	@GetMapping("/register") //註冊
+
+	@GetMapping("/register") // 註冊
 	public String userReg() {
-	
-		return "/UserLogin"; //補功能	
+
+		return "/UserLogin"; // 補功能
 	}
-	
+
 	@PostMapping("/registerPost")
-	 public String register(@RequestBody String body, HttpSession session) {
-        JSONObject obj = new JSONObject(body);
-        String email    = obj.isNull("email")    ? null : obj.getString("email");
-        String password = obj.isNull("password") ? null : obj.getString("password");
-        String type = obj.isNull("userType") ? null : obj.getString("userType");
+	public String register(@RequestBody String body, HttpSession session) {
+		JSONObject obj = new JSONObject(body);
+		String email = obj.isNull("email") ? null : obj.getString("email");
+		String password = obj.isNull("password") ? null : obj.getString("password");
+		String type = obj.isNull("userType") ? null : obj.getString("userType");
 
-        JSONObject responseJson = new JSONObject();
+		JSONObject responseJson = new JSONObject();
 
-        if (email == null || email.isBlank() || password == null || password.isBlank()) {
-            responseJson.put("success", false);
-            responseJson.put("message", "請輸入帳號與密碼");
-            return responseJson.toString();
-        }
+		if (email == null || email.isBlank() || password == null || password.isBlank()) {
+			responseJson.put("success", false);
+			responseJson.put("message", "請輸入帳號與密碼");
+			return responseJson.toString();
+		}
 
-	        // 嘗試建立使用者（已存在則回 null）
-	       User bean = userService.registerUser(email, password,type);
-	        if (bean == null) {
-	            responseJson.put("success", false);
-	            responseJson.put("message", "帳號已存在或資料不完整");
-	            return responseJson.toString();
-	        }
-	          
-	        responseJson .put("success", true);
-	        responseJson .put("message", "註冊成功，請登入");
-	        responseJson .put("redirect", "/");  // 前端可依此跳頁
-	        return  responseJson.toString();
+		// 嘗試建立使用者（已存在則回 null）
+		User bean = userService.registerUser(email, password, type);
+		if (bean == null) {
+			responseJson.put("success", false);
+			responseJson.put("message", "帳號已存在或資料不完整");
+			return responseJson.toString();
+		}
+
+		responseJson.put("success", true);
+		responseJson.put("message", "註冊成功，請登入");
+		responseJson.put("redirect", "/"); // 前端可依此跳頁
+		return responseJson.toString();
 	}
-	
-	
-	
-	
-	
-	
-	@GetMapping("/memberProfile") //跳轉個人頁面
+
+	@GetMapping("/memberProfile") // 跳轉個人頁面
 	public String userInfo(HttpSession session, Model model) {
 		Object loginData = session.getAttribute("LOGIN_USER");
 		if (loginData == null) {
 			model.addAttribute("loginFirst", "請先登入");
-		    model.addAttribute("redirect", "/api/userinfo");
-		    return "/api/MemberProfile";
-		    }
-		    model.addAttribute("loginUser", loginData);		
-		
-		return "/MemberProfile"; 
-		
+			model.addAttribute("redirect", "/api/userinfo");
+			return "/api/MemberProfile";
+		}
+		model.addAttribute("loginUser", loginData);
+
+		return "/MemberProfile";
+
 	}
-	
-    // 登出
-    @PostMapping("/logoutPost")
-    public String logout(HttpSession session) {
-        session.invalidate();
-        return null;
-    }
-	
-    
+
+	// 登出
+	@PostMapping("/logoutPost")
+	public String logout(HttpSession session) {
+		session.invalidate();
+		return null;
+	}
 
 }

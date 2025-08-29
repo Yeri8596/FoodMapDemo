@@ -55,13 +55,18 @@ public class MembersController {
 	@GetMapping("/profile")
 	public ResponseEntity<MemberResponseDto> getProfile(HttpServletRequest request) {
 		// 1. 從 Interceptor 中取得 authUser
-		JSONObject authUser = (JSONObject) request.getAttribute("authUser");
-		if (authUser == null) {
+//		JSONObject authUser = (JSONObject) request.getAttribute("authUser");
+//		if (authUser == null) {
+//			return ResponseEntity.status(401).build(); // 未登入
+//		}
+		Object userIdAttr = request.getAttribute("userId");
+		if (userIdAttr == null) {
 			return ResponseEntity.status(401).build(); // 未登入
 		}
+		// 2. 從 authUser 拿 id → 查詢會員資料
+//		Integer userId = authUser.getInt("userId");
+		Integer userId = (userIdAttr instanceof Long) ? ((Long) userIdAttr).intValue() : (Integer) userIdAttr;
 
-		// 2. 從 authUser 拿 email → 查詢會員資料
-		Integer userId = authUser.getInt("userId");
 		Optional<MemberResponseDto> optionalDto = membersService.findByUserId(userId);
 
 		if (optionalDto.isEmpty()) {

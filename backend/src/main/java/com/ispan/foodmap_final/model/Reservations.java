@@ -53,11 +53,11 @@ public class Reservations {
 	private Integer reservationId;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "members_id", nullable = false)
+	@JoinColumn(name = "members_id", nullable = false, referencedColumnName = "member_id")
 	private Members member;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "stores_id", nullable = false)
+	@JoinColumn(name = "stores_id", nullable = false, referencedColumnName = "store_id")
 	private Stores store;
 
 	@NotNull

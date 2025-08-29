@@ -5,11 +5,21 @@
         <div class="d-flex align-items-center mb-4">
             <h3 class="fw-bold mb-0">評論區</h3>
             <div v-if="reviews.length" class="ms-3 d-flex align-items-center text-warning">
-                <i v-for="n in 5" :key="n" :class="['bi', n <= avgRating ? 'bi-star-fill' : 'bi-star', 'me-1']">
+                <i v-for="n in 5" :key="n"
+                    :class="['bi', n <= Math.round(averageRating) ? 'bi-star-fill' : 'bi-star', 'me-1']">
                 </i>
-                <span class="text-dark fw-bold ms-1">{{ avgRating.toFixed(1) }}</span>
-                <span class="text-muted ms-2">({{ reviews.length }} 則評論)</span>
+                <span class="text-dark fw-bold ms-1">{{ averageRating.toFixed(1) }}</span>
+                <span class="text-muted ms-2">({{ totalReviews }} 則評論)</span>
             </div>
+        </div>
+
+        <!-- 排序選單 -->
+        <div class="mb-3 d-flex gap-2">
+            <button v-for="option in sortOptions" :key="option.value" class="btn"
+                :class="sort === option.value ? 'btn-primary' : 'btn-outline-secondary'"
+                @click="changeSort(option.value)">
+                {{ option.label }}
+            </button>
         </div>
 
         <!-- 新增評論表單 -->
@@ -55,19 +65,41 @@
 
                     <!-- 日期 -->
                     <small class="text-muted">{{ review.createdAt }}</small>
+
+                    <!-- 按讚數 -->
+                    <div class="mt-2 d-flex align-items-center">
+                        <i class="bi bi-hand-thumbs-up me-1" role="button"></i>
+                        <span>{{ review.likesCount }}</span>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- 沒有評論 -->
         <div v-else class="text-muted">還沒有評論，快來留下第一則評論吧！</div>
+
+        <!-- 分頁器 -->
+        <nav v-if="totalPages > 1" class="mt-3">
+            <ul class="pagination">
+                <li class="page-item" :class="{ disabled: page === 0 }">
+                    <button class="page-link" @click="changePage(page - 1)">上一頁</button>
+                </li>
+                <li class="page-item" v-for="p in totalPages" :key="p" :class="{ active: p - 1 === page }">
+                    <button class="page-link" @click="changePage(p - 1)">{{ p }}</button>
+                </li>
+                <li class="page-item" :class="{ disabled: page === totalPages - 1 }">
+                    <button class="page-link" @click="changePage(page + 1)">下一頁</button>
+                </li>
+            </ul>
+        </nav>
+
     </div>
 
 </template>
 
 <script setup lang='ts'>
 import axiosapi from '@/plugins/axios';
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted } from 'vue';
 
 const props = defineProps({
     storeId: {
@@ -95,11 +127,35 @@ const newReview = ref({
     content: ""
 });
 
+//新增：平均分數、評論總數、分頁、排序
+const averageRating = ref(0);
+const totalReviews = ref(0);
+const sort = ref("hot");
+const page = ref(0);
+const totalPages = ref(0);
+
+// 排序選項
+const sortOptions = [
+    { value: "hot", label: "熱門" },
+    { value: "new", label: "最新" },
+    { value: "high", label: "評分最高" },
+    { value: "low", label: "評分最低" }
+];
+
 //撈評論
 async function fetchReviews() {
     try {
-        const res = await axiosapi.get(`/api/reviews/store/${storeId}`);
+        const res = await axiosapi.get(`/api/reviews/store/${storeId}`, {
+            // 加入分頁排序
+            params: { page: page.value, size: 5, sort: sort.value }
+        });
         reviews.value = res.data.content;
+        totalPages.value = res.data.totalPages;
+        totalReviews.value = res.data.totalElements;
+
+        // 抓平均分數
+        const avgRes = await axiosapi.get(`/api/reviews/store/${storeId}/average-rating`);
+        averageRating.value = avgRes.data.data;
     } catch (err) {
         errorMsg.value = "載論失敗";
         console.error(err);
@@ -128,17 +184,22 @@ async function submitReview() {
     }
 }
 
-// 平均分數 (小數點一位)
-const avgRating = computed(() => {
-    if (!reviews.value.length) return 0;
-    const total = reviews.value.reduce((sum, r) => sum + r.rating, 0);
-    return total / reviews.value.length;
-});
+// 切換分頁
+function changePage(p: number) {
+    page.value = p;
+    fetchReviews();
+}
 
 //元件載入時打API
 onMounted(async () => {
     fetchReviews();
 });
+
+// 點擊切換
+function changeSort(value: string) {
+    sort.value = value;
+    fetchReviews();
+}
 
 </script>
 
@@ -180,5 +241,19 @@ onMounted(async () => {
 .bi-star:hover,
 .bi-star-fill:hover {
     transform: scale(1.2);
+}
+
+.sort-buttons .btn {
+    min-width: 100px;
+    font-weight: bold;
+}
+
+.sort-buttons .btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.sort-buttons .btn-outline-secondary {
+    color: #666;
 }
 </style>

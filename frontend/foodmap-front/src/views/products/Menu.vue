@@ -41,6 +41,12 @@ const openModal = (product) => {
 
 }
 
+// 更多資訊彈窗控制
+const isInfoVisible = ref(false);
+const openInfo = () => isInfoVisible.value = true;
+const closeInfo = () => isInfoVisible.value = false;
+
+
 // 關閉彈出視窗
 const closeModal = () => {
     selectedProduct.value = null;
@@ -128,76 +134,101 @@ const goToReview = () => {
         <img src="https://marketplace.canva.com/EAFxrPcRELM/2/0/1600w/canva-black-orange-vibrant-and-dynamic-business-retractable-exhibition-banner-rwuAXUylWyY.jpg"
             class="img-fluid" alt="..."></img>
     </div>
-    <div class="spacer">
 
-    </div>
-    <div>
-        <h3>商店資訊</h3>
-        <div class="store-info-container">
+    <div class="spacer"></div>
+
+
+    <!-- 店家資訊 -->
+    <div class="store-info-container">
+
+        <!-- 左：LOGO -->
+        <div class="store-logo">
+            <img :src="storeDetail.image || 'https://via.placeholder.com/100'" alt="store logo" />
+        </div>
+
+        <!-- 右：店名 + 評論  -->
+        <div class="store-info">
+
+            <!-- 店名 + 收藏 -->
             <div class="store-header">
-                <div class="store-logo">
-                    <span class="map--food"></span>
-                </div>
-                <div class="store-main-info">
-                    <div class="store-name-row">
-                        <span class="store-name">{{ storeDetail.name }}</span>
-                        <button class="favorite-button" @click="toggleFavorite">
-                            <span class="mdi--heart" :class="{ 'favorited': isFavorited }"></span>
-                        </button>
-                    </div>
-                    <!-- 評論與星等 -->
-                    <!-- <div class="store-info-line">
+                <h2 class="store-name">{{ storeDetail.name }}</h2>
+                <button class="favorite-button" @click="toggleFavorite">
+                    <i class="bi" :class="isFavorited ? 'bi-heart-fill text-danger' : 'bi-heart'"></i>
+                </button>
+            </div>
+
+            <!-- 評論與星等 -->
+            <!-- <div class="store-info-line">
                         <span class="fluent-color--star-32"></span>
                         <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
                         <span class="tdesign--time-filled"></span>
                         <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
                     </div> -->
-                    <!-- 星等 -->
-                    <div class="store-info-line">
-                        <span class="fluent-color--star-32"></span>
-                        <span class="rating-text">
-                            {{ storeDetail.rating }} / 5
-                            <span class="rating-count">({{ storeDetail.ratingCount }}+)</span>
-                        </span>
 
-                        <!-- 評論按鈕 -->
-                        <button class="btn btn-primary btn-sm" @click="openReview">
-                            <i class="bi bi-chat-dots-fill me-1 small-icon"></i> 查看評論
-                        </button>
+            <!-- 評分 + 查看評論 + 更多資訊 -->
+            <div class="store-rating">
+                <i class="bi bi-star-fill text-warning"></i>
+                <span class="rating-text">{{ storeDetail.rating }} /5</span>
+                <span class="rating-count">({{ storeDetail.ratingCount }} 則評論)</span>
 
-                        <!-- 評論彈窗 -->
-                        <el-dialog v-model="isReviewVisible" width="60%" center>
-                            <template #header>
-                                <h4>店家評論</h4>
-                            </template>
+                <!-- 評論按鈕 -->
+                <button class="btn btn-outline-primary btn-sm ms-2" @click="openReview">
+                    查看評論
+                </button>
 
-                            <!-- 將 storeId、memberId 傳給評論元件 -->
-                            <ReviewSection :store-id="storeId" :member-id="auth.profile?.memberId || 0" />
-
-                            <template #footer>
-                                <el-button @click="closeReview">關閉</el-button>
-                            </template>
-                        </el-dialog>
-
-                        <span class="tdesign--time-filled ms-3"></span>
-                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
-                    </div>
-
-                    <div class="store-info-line">
-                        <span class="bxs--map"></span>
-                        <a :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeDetail.address)}`"
-                            target="_blank">{{ storeDetail.address }}</a>
-                        <span class="streamline-plump--phone-solid"></span>
-                        <span>{{ storeDetail.phone }}</span>
-                    </div>
-                </div>
+                <!-- 更多資訊 -->
+                <button class="btn btn-light btn-sm ms-2" @click="openInfo">
+                    更多資訊
+                </button>
             </div>
+
+            <!-- 評論彈窗 -->
+            <el-dialog v-model="isReviewVisible" width="40%" top="10vh" class="review-dialog--small" center>
+                <template #header>
+                    <h4 class="fw-bold">店家評論</h4>
+                </template>
+
+                <!-- 將 storeId、memberId 傳給評論元件 -->
+                <ReviewSection :store-id="storeId" :member-id="auth.profile?.memberId || 0" />
+
+                <template #footer>
+                    <el-button type="primary" @click="closeReview">關閉</el-button>
+                </template>
+            </el-dialog>
+
+            <!-- 更多資訊彈窗 -->
+            <el-dialog v-model="isInfoVisible" width="30%" top="15vh" class="info-dialog--small" center>
+                <template #header>
+                    <h4 class="fw-bold">店家資訊</h4>
+                </template>
+                <!-- 營業時間 -->
+                <div class="store-meta">
+                    <i class="bi bi-clock me-1 text-secondary"></i>
+                    <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
+                </div>
+
+                <!-- 地址 -->
+                <div class="store-meta">
+                    <i class="bi bi-geo-alt me-1 text-secondary"></i>
+                    <a :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeDetail.address)}`"
+                        target="_blank">{{ storeDetail.address }}</a>
+                </div>
+
+                <!-- 電話 -->
+                <div class="store-meta">
+                    <i class="bi bi-telephone me-1 text-secondary"></i>
+                    <span>{{ storeDetail.phone }}</span>
+                </div>
+                <template #footer>
+                    <el-button type="primary" @click="closeInfo">關閉</el-button>
+                </template>
+            </el-dialog>
+
         </div>
-
     </div>
-    <div class="spacer">
 
-    </div>
+    <div class="spacer"></div>
+
     <div>
         <h3>商品資訊</h3>
 
@@ -229,9 +260,7 @@ const goToReview = () => {
 
             <ProductModal v-if="memberId" :visible="isModalVisible" :product="selectedProduct" :member-id="memberId"
                 @close="closeModal" />
-
         </div>
-
     </div>
 </template>
 
@@ -362,25 +391,34 @@ const goToReview = () => {
 
 /* 商店資訊區塊 - 這是第一張圖的樣式 */
 .store-info-container {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 20px;
-    background-color: #fff;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.store-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 20px;
+    padding: 10px 0;
 }
 
 .store-logo {
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100px;
+    height: 100px;
+}
+
+/* 左邊 LOGO */
+.store-logo img {
     width: 80px;
     height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* 右邊資訊 */
+.store-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .store-main-info {
@@ -390,63 +428,77 @@ const goToReview = () => {
     gap: 8px;
 }
 
-.store-name-row {
+.store-header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+}
+
+.store-name {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin: 0;
 }
 
 .favorite-button {
     background: none;
     border: none;
-    padding: 0;
+    font-size: 1.3rem;
     cursor: pointer;
 }
 
-.store-stats {
+.store-rating {
     display: flex;
     align-items: center;
-    gap: 16px;
-    color: #666;
-    font-size: 14px;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: #555;
 }
 
-.store-rating,
-.store-opening-time {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+.rating-text {
+    font-weight: bold;
+    color: #333;
 }
 
-.store-contact-info {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    font-size: 14px;
+.rating-count {
+    font-size: 0.9rem;
+    color: #777;
 }
 
-.store-address,
-.store-phone {
+.store-meta {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+    font-size: 0.9rem;
     color: #666;
 }
 
-.store-address a {
+.store-meta a {
     color: #007bff;
     text-decoration: none;
 }
 
-.store-address a:hover {
+.store-meta a:hover {
     text-decoration: underline;
 }
 
-.rating-time {
-    font-size: 14px;
-    color: #666;
+.info-dialog--small {
+    border-radius: 12px;
 }
+
+.info-dialog--small .el-dialog__body {
+    padding: 15px 20px;
+    font-size: 0.95rem;
+    color: #444;
+}
+
+.store-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
 
 /* 促銷活動區塊 */
 .promotion-section {
@@ -580,7 +632,7 @@ const goToReview = () => {
     color: #333;
 }
 
-/* 新增評論 */
+/* 查看評論 */
 .rating-text {
     font-weight: bold;
     color: #333;
@@ -604,5 +656,31 @@ const goToReview = () => {
 
 .review-button:hover {
     background-color: #e0e0e0;
+}
+
+.review-dialog--small {
+    border-radius: 16px;
+    /* 圓角 */
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    /* 更明顯的浮起感 */
+}
+
+.review-dialog--small .el-dialog__header {
+    padding: 12px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.review-dialog--small .el-dialog__body {
+    padding: 15px 20px;
+    max-height: 55vh;
+    /* 高度縮小 */
+    overflow-y: auto;
+    /* 超出才捲動 */
+}
+
+.review-dialog--small .el-dialog__footer {
+    border-top: 1px solid #eee;
+    padding: 10px 20px;
 }
 </style>

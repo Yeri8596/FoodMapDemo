@@ -22,13 +22,25 @@ function isExpired(token) {
 }
 
 export const useAuthStore = defineStore('auth', {
-    state: () => ({
-        token: localStorage.getItem('token') || sessionStorage.getItem('token') || '',
-        userId: localStorage.getItem('userId') || '',
-        userType: localStorage.getItem('userType') || '',
-        remember: false, // 記住我
-        profile: null, // 新增：存完整會員資料
-    }),
+    state: () => {
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+
+        // 修改：如果沒有 token，就清掉殘留的 userId / userType
+        if (!token) {
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userType');
+            sessionStorage.removeItem('userId');
+            sessionStorage.removeItem('userType');
+        }
+        return {
+            token,
+            // 修改：只有有 token 時才讀 userId/userType，否則給空字串
+            userId: token ? (localStorage.getItem('userId') || sessionStorage.getItem('userId') || '') : '',
+            userType: token ? (localStorage.getItem('userType') || sessionStorage.getItem('userType') || '') : '',
+            remember: localStorage.getItem('remember') === '1',
+            profile: null, // 存完整會員資料
+        };
+    },
     getters: {
         isAuthed: (s) => !!s.token,
         jwtPayload: (s) => s.token ? decodeJwtPayload(s.token) : null,
@@ -40,25 +52,12 @@ export const useAuthStore = defineStore('auth', {
         // memberId: (s) => s.userId || extractClaims(s.token).userId,
 
         // 安全取 memberId：優先 state.userId，否則從 token.sub 解析 (測試加上來 By錦鴻)
-        memberId: (s) => {
-            const payload = decodeJwtPayload(s.token);
-            try {
-                const subObj = payload?.sub ? JSON.parse(payload.sub) : {};
-                return s.userId || subObj.userId || '';
-            } catch {
-                return s.userId || '';
-            }
-        },
+        memberId: (s) => s.profile?.memberId || null,
 
         // 改名為 resolvedUserType，避免和 state.userType 撞名 (測試加上來 By錦鴻)
         resolvedUserType: (s) => {
             const payload = decodeJwtPayload(s.token);
-            try {
-                const subObj = payload?.sub ? JSON.parse(payload.sub) : {};
-                return s.userType || subObj.userType || '';
-            } catch {
-                return s.userType || '';
-            }
+            return s.userType || payload?.userType || '';
         },
     },
     actions: {
@@ -84,11 +83,21 @@ export const useAuthStore = defineStore('auth', {
                 localStorage.removeItem('token');
             }
         },
+
         _persistProfile({ userId, userType }) {
             this.userId = userId || '';
             this.userType = userType || '';
-            localStorage.setItem('userId', this.userId);
-            localStorage.setItem('userType', this.userType);
+            if (this.remember) {
+                localStorage.setItem('userId', this.userId);
+                localStorage.setItem('userType', this.userType);
+                sessionStorage.removeItem('userId');
+                sessionStorage.removeItem('userType');
+            } else {
+                sessionStorage.setItem('userId', this.userId);
+                sessionStorage.setItem('userType', this.userType);
+                localStorage.removeItem('userId');
+                localStorage.removeItem('userType');
+            }
         },
 
         async login(identifier, password, userType) {
@@ -102,7 +111,9 @@ export const useAuthStore = defineStore('auth', {
             }
             // 儲存 token / userId / userType
             this._persistToken(data.token);
-            this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
+            // this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
+            this._persistProfile({ userId: data.userId, userType: data.userType });
+
 
             try {
                 const res = await api.get(`/api/members/profile`, {
@@ -136,6 +147,17 @@ export const useAuthStore = defineStore('auth', {
                 userId: payload?.userId,
                 userType: payload?.userType
             });
+
+            // 新增：重整後自動去後端撈會員資料(By 錦鴻)
+            try {
+                const res = await api.get(`/api/members/profile`, {
+                    headers: { Authorization: `Bearer ${this.token}` }
+                });
+                this.profile = res.data;
+            } catch (err) {
+                console.error("重整後載入會員資料失敗", err);
+                this.profile = null;
+            }
         },
 
         async logout() {
