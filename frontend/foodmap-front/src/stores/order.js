@@ -23,12 +23,24 @@ export const useOrderStore = defineStore('order', () => {
         totalOrders.value = count;
     }
 
+    //處理狀態的英文轉中文
+    const getChineseStatus = (status) => {
+        const statusMap = {
+            'Pending': '待確認',
+            'StoreConfirmed': '店家已接單',
+            'Paid': '已付款',
+            'Completed': '已完成',
+            'Cancelled': '已取消',
+        };
+        return statusMap[status] || status;
+    }
+
     //computed
 
     // fn
 
     // 找所有訂單
-    async function findAllOrders() {
+    async function findAllOrders(page, size) {
 
         Swal.fire({
             text: "Loading...",
@@ -38,13 +50,20 @@ export const useOrderStore = defineStore('order', () => {
 
         try {
 
-            const response = await axiosapi.get('/api/orders/admin/all-order');
+            const response = await axiosapi.get('/api/orders/admin/all-order', {
+                params: {
+                    page: page - 1,
+                    size: size
+                }
+            });
 
             console.log("response.data", response.data);
-            if (response.data && response.data.length > 0) {
-                orders.value = response.data;
+            if (response.data && response.data.content && response.data.content.length > 0) {
+                orders.value = response.data.content;
+                totalOrders.value = response.data.totalElements;
             } else {
                 orders.value = [];
+                totalOrders.value = 0;
             }
             Swal.close();
 
@@ -270,9 +289,11 @@ export const useOrderStore = defineStore('order', () => {
             const response = await axiosapi.post(url, requestBody);
             console.log("response", response.data);
             if (response.data) {
-                orders.value = response.data;
+                orders.value = response.data.content;
+                totalOrders.value = response.data.totalElements;
             } else {
                 orders.value = [];
+                totalOrders.value = 0;
             }
             Swal.close();
         } catch (error) {
@@ -338,7 +359,7 @@ export const useOrderStore = defineStore('order', () => {
     return {
         orders, order, loading,
         error, details, adminNotes,
-        searchDate, selectStatus, totalOrders,
+        searchDate, selectStatus, totalOrders, getChineseStatus,
         findAllOrders,
         findOrderByOrderId,
         findMemberOrders,

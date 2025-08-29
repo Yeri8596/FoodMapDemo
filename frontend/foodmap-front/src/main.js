@@ -9,7 +9,6 @@ import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 
-
 const pinia = createPinia();
 
 pinia.use(piniaPluginPersistedstate);

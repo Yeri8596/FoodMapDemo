@@ -1,14 +1,21 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import axios from "@/plugins/axios";
 import noImage from "@/assets/images/no_image_logo.png";
-import { RouterLink } from "vue-router";
+import { RouterLink, useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
+import { Toast } from "bootstrap";  // 引入 bootstrap toast
 
 // 存放店家資料
 const stores = ref([]);
+const toastMsg = ref("");
+const toastEl = ref(null);
+let toastInstance = null;
 
-// 模擬登入會員 ID（登入功能完成後要改成 JWT）
-const memberId = 1;
+// 從 Pinia auth 取得目前登入者 ID
+const auth = useAuthStore();
+
+const router = useRouter()
 
 // 預設輪播圖片
 const banners = [
@@ -25,9 +32,11 @@ onMounted(async () => {
         stores.value = res.data;
 
         // 2. 取得會員的收藏清單
-        // 這裡先用假會員 ID，登入完成後要改成 JWT
-        const favRes = await axios.get(`/api/favorites/members/${memberId}`);
-        const favorites = favRes.data;
+        let favorites = [];
+        if (auth.profile?.memberId) {
+            const favRes = await axios.get(`/api/favorites/members/${auth.profile.memberId}`);
+            favorites = favRes.data;
+        }
 
         // 3. 把收藏狀態整合進每個店家物件
         stores.value = res.data.map(store => ({
@@ -47,18 +56,43 @@ onMounted(async () => {
 
 // 收藏 / 取消收藏
 const toggleFavorite = async (store) => {
+    // 如果未登入，導向登入頁
+    if (!auth.profile?.memberId) {
+        router.push({ name: "MemberLogin" })
+        return
+    }
+
     try {
         const res = await axios.post("/api/favorites/toggle", {
             storeId: store.id,
-            memberId: memberId //先用假 ID，登入完成後換 JWT
+            memberId: auth.profile?.memberId
         });
 
-        // 後端會回傳 favorited = true/false
-        store.isFavorite = res.data.favorited;
+        // 操作完 → 重新撈收藏清單
+        const favRes = await axios.get(`/api/favorites/members/${auth.profile.memberId}`);
+        const favorites = favRes.data;
+
+        stores.value = stores.value.map(s => ({
+            ...s,
+            isFavorite: favorites.some(fav => fav.storeId === s.id)
+        }));
+
+        // 顯示不同提示
+        const action = res.data.favorited ? "已加入收藏" : "已取消收藏";
+        showToast(action);
     } catch (err) {
         console.error("收藏功能失敗", err);
     }
 };
+
+// 顯示提示訊息
+function showToast(msg) {
+    toastMsg.value = msg;
+    if (!toastInstance && toastEl.value) {
+        toastInstance = new Toast(toastEl.value, { delay: 2000 });
+    }
+    toastInstance.show();
+}
 
 // 顯示時間格式
 function formatTime(time) {
@@ -66,6 +100,15 @@ function formatTime(time) {
     return time.substring(0, 5);   // 截取字串前 5 個字元 → HH:mm
 }
 
+// 監聽登入狀態 → 登出時清空收藏狀態
+watch(() => auth.token, (newToken) => {
+    if (!newToken) {
+        stores.value = stores.value.map(store => ({
+            ...store,
+            isFavorite: false
+        }));
+    }
+});
 </script>
 
 <template>
@@ -143,6 +186,20 @@ function formatTime(time) {
                         </div>
 
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast 提示容器 -->
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100">
+            <div class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive"
+                aria-atomic="true" ref="toastEl">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        {{ toastMsg }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
                 </div>
             </div>
         </div>

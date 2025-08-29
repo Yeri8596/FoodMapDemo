@@ -1,26 +1,34 @@
 <script setup>
 import { useProductStore } from '@/stores/product';
 import { useStoreStore } from '@/stores/store';
-import { RouterLink, useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, ref } from "vue";
 import { useCartStore } from '@/stores/cart';
-
 import { useFavoriteStore } from '@/stores/favorite';
 import { storeToRefs } from 'pinia';
 import ProductModal from './ProductModal.vue';
-
-
+import { useAuthStore } from '@/stores/auth';
+import ReviewSection from '@/components/stores/ReviewSection.vue';
 
 const route = useRoute();
+const router = useRouter();
 const storeId = Number(route.params.id);
 
 const productStore = useProductStore();
 const storeStore = useStoreStore();
 const cartStore = useCartStore();
 const favoriteStore = useFavoriteStore();
-const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解構並保持響應性
+const auth = useAuthStore();
 
-const memberId = 1;
+const isReviewVisible = ref(false);
+const openReview = () => isReviewVisible.value = true;
+const closeReview = () => isReviewVisible.value = false;
+
+const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解構並保持響應性
+const isFavorited = computed(() => isFavorite.value === true);
+
+// 從登入資訊取得 memberId
+const memberId = computed(() => auth.profile?.memberId);
 
 //控制彈出視窗的狀態
 const isModalVisible = ref(false);
@@ -32,19 +40,22 @@ const openModal = (product) => {
     isModalVisible.value = true;
 
 }
+
 // 關閉彈出視窗
 const closeModal = () => {
     selectedProduct.value = null;
     isModalVisible.value = false;
 }
 
-
-
 onMounted(async () => {
     await productStore.findProduct(storeId);
     await storeStore.findStore(storeId);
-    await cartStore.findCartByMemberAndStore(memberId, storeId);
-    await favoriteStore.findStoreIsFavorite(memberId, storeId);
+
+    // 如果已登入才撈購物車與收藏清單
+    if (memberId.value) {
+        await cartStore.findCartByMemberAndStore(memberId.value, storeId);
+        await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
+    }
 });
 
 const storeDetail = computed(() => {
@@ -55,17 +66,22 @@ const productDetail = computed(() => {
     return productStore.product;
 })
 
-
-
-// 判斷是否會員有收藏該店
-
-
-const toggleFavorite = () => {
+// 收藏按鈕點擊
+const toggleFavorite = async () => {
     // const currentStatus = isFavorite.value;
     // favoriteStore.isFavorite = !currentStatus;
-    favoriteStore.toggleFavorite(memberId, storeId);
-}
+    // favoriteStore.toggleFavorite(memberId, storeId);
+    if (!memberId.value) {
+        router.push({ name: "MemberLogin", query: { redirect: route.fullPath } });
+        return;
+    }
 
+    try {
+        await favoriteStore.toggleFavorite(memberId.value, storeId); // 呼叫 Pinia 方法更新狀態
+    } catch (err) {
+        console.error("收藏失敗", err);
+    }
+};
 
 
 // 判斷商品是否存在在購物車中的數量
@@ -85,7 +101,6 @@ const getCartQuantity = (productId) => {
 }
 
 
-
 //將商品分類
 const group = computed(() => {
     const categories = {};
@@ -102,6 +117,10 @@ const group = computed(() => {
     }
     return categories;
 })
+
+const goToReview = () => {
+    router.push({ name: 'MemberReviews', query: { storeId } });
+};
 </script>
 
 <template>
@@ -123,15 +142,47 @@ const group = computed(() => {
                     <div class="store-name-row">
                         <span class="store-name">{{ storeDetail.name }}</span>
                         <button class="favorite-button" @click="toggleFavorite">
-                            <span class="mdi--heart" :class="{ 'favorited': isFavorite }"></span>
+                            <span class="mdi--heart" :class="{ 'favorited': isFavorited }"></span>
                         </button>
                     </div>
-                    <div class="store-info-line">
+                    <!-- 評論與星等 -->
+                    <!-- <div class="store-info-line">
                         <span class="fluent-color--star-32"></span>
                         <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
                         <span class="tdesign--time-filled"></span>
                         <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
+                    </div> -->
+                    <!-- 星等 -->
+                    <div class="store-info-line">
+                        <span class="fluent-color--star-32"></span>
+                        <span class="rating-text">
+                            {{ storeDetail.rating }} / 5
+                            <span class="rating-count">({{ storeDetail.ratingCount }}+)</span>
+                        </span>
+
+                        <!-- 評論按鈕 -->
+                        <button class="btn btn-primary btn-sm" @click="openReview">
+                            <i class="bi bi-chat-dots-fill me-1 small-icon"></i> 查看評論
+                        </button>
+
+                        <!-- 評論彈窗 -->
+                        <el-dialog v-model="isReviewVisible" width="60%" center>
+                            <template #header>
+                                <h4>店家評論</h4>
+                            </template>
+
+                            <!-- 將 storeId、memberId 傳給評論元件 -->
+                            <ReviewSection :store-id="storeId" :member-id="auth.profile?.memberId || 0" />
+
+                            <template #footer>
+                                <el-button @click="closeReview">關閉</el-button>
+                            </template>
+                        </el-dialog>
+
+                        <span class="tdesign--time-filled ms-3"></span>
+                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
                     </div>
+
                     <div class="store-info-line">
                         <span class="bxs--map"></span>
                         <a :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeDetail.address)}`"
@@ -176,7 +227,7 @@ const group = computed(() => {
                 </div>
             </div>
 
-            <ProductModal :visible="isModalVisible" :product="selectedProduct" :member-id="memberId"
+            <ProductModal v-if="memberId" :visible="isModalVisible" :product="selectedProduct" :member-id="memberId"
                 @close="closeModal" />
 
         </div>
@@ -527,5 +578,31 @@ const group = computed(() => {
     font-size: 18px;
     font-weight: bold;
     color: #333;
+}
+
+/* 新增評論 */
+.rating-text {
+    font-weight: bold;
+    color: #333;
+    margin-right: 10px;
+}
+
+.rating-count {
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.review-button {
+    background-color: #f3f3f3;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #333;
+}
+
+.review-button:hover {
+    background-color: #e0e0e0;
 }
 </style>

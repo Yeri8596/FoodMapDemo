@@ -18,7 +18,11 @@ export const useAuthStore = defineStore('auth', {
         userId: localStorage.getItem('userId') || '',
         userType: localStorage.getItem('userType') || '',
         remember: false, // 記住我
+<<<<<<< HEAD
 
+=======
+        profile: null, // 新增：存完整會員資料
+>>>>>>> feature0828/member
     }),
     getters: {
         isAuthed: (s) => !!s.token && !isExpired(s.token),
@@ -41,7 +45,7 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        // 改名為 resolvedUserType，避免和 state.userType 撞名
+        // 改名為 resolvedUserType，避免和 state.userType 撞名 (測試加上來 By錦鴻)
         resolvedUserType: (s) => {
             const payload = decodeJwtPayload(s.token);
             try {
@@ -95,12 +99,27 @@ export const useAuthStore = defineStore('auth', {
             if (isExpired(data.token)) {
                 throw new Error('收到的 Token 已過期');
             }
+            // 儲存 token / userId / userType
             this._persistToken(data.token);
+<<<<<<< HEAD
             this._persistProfile({ email: data.email || identifier, userId: data.userId ,userType: data.userType });
+=======
+            this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
+>>>>>>> feature0828/member
 
-            // Debug：打印 token payload(測試用 By錦鴻)
-            const payload = decodeJwtPayload(data.token);
-            console.log("🔑 JWT payload:", payload);
+            try {
+                const res = await api.get(`/api/members/profile`, {
+                    headers: { Authorization: `Bearer ${this.token}` }
+                });
+                this.profile = res.data;
+            } catch (err) {
+                console.error("載入會員資料失敗", err);
+                this.profile = null;
+            }
+
+            // 苔英新增：可以解析token回來的字串拿出userId存到pinia，後續就可使用
+            // const subObject = JSON.parse(payload.sub);
+            // const userId = subObject.userId;
 
             return data;
         },
@@ -135,7 +154,12 @@ export const useAuthStore = defineStore('auth', {
             this.token = '';
             this.userId = '';
             this.userType = '';
+<<<<<<< HEAD
             localStorage.removeItem('email');
+=======
+            this.profile = null;
+
+>>>>>>> feature0828/member
             localStorage.removeItem('token');
             localStorage.removeItem('userType');
             localStorage.removeItem('userId');

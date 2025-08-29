@@ -17,12 +17,12 @@ const cartStore = useCartStore();
             </div>
             <br>
             <div class="text-container">
-                <h5 class="ok-text">提交成功</h5>
+                <h5 class="ok-text">成立訂單</h5>
             </div>
+            <br>
             <br>
             <div>
                 <h5 class="text-container"> 訂單編號：{{ cartStore.orderId }}</h5>
-
             </div>
         </div>
     </div>
