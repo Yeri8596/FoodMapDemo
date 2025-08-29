@@ -4,7 +4,7 @@ public class AuthUtils {
 	
 	public static Integer getCurrentStoreId() {
 		
-		return 1; // 模擬登入的店家 ID
+		return 80; // 模擬登入的店家 ID
 
 	}
 }

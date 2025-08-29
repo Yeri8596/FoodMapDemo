@@ -10,12 +10,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
+import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.model.User;
+import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ReviewsRepository;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
@@ -37,6 +40,10 @@ public class StoresService {
 	
 	@Autowired
 	private ReviewsRepository reviewRepo;
+	
+	@Autowired
+	private OrdersRepositoy orderRepo;
+	
 	
 	
 	public Stores saveStore(Stores storesToSave) { // 將參數名稱改為 storeToSave 更清晰
@@ -249,18 +256,20 @@ public class StoresService {
 				return storesRepo.save(storesToDb);
 		}
 	
-	public void deleteStoresById(Integer id)  {//不用回傳值，執行刪除動作後，不需要回傳任何物件
+	//刪除店家
+	public void deleteStoresById(Integer id)  {
 		storesRepo.deleteById(id);
 	}
 	
-	public List<StoresDto> searchStoresByKeyword(String keyword) { //關鍵字查詢
+	//關鍵字查詢
+	public List<StoresDto> searchStoresByKeyword(String keyword) { 
 		List<Stores> stores = storesRepo.searchStoresByKeyword(keyword);
         return stores.stream()
                      .map(this::convertToDto)
                      .collect(Collectors.toList());
 	}
 	
-	
+	//根據店家類別篩店家
 	 public List<StoresDto> searchStoreByCategory(Integer categoryId) {
 	        List<Stores> stores = storesRepo.searchStoreByCategory(categoryId);
 	        return stores.stream()
@@ -268,6 +277,7 @@ public class StoresService {
 	                     .collect(Collectors.toList());
 	    }
 	 
+	 //超管後台顯示店家數
 	 public long getTotalStoresCount() {
 	        // 直接呼叫 JpaRepository 內建的 count() 方法
 	        return storesRepo.count();
@@ -275,8 +285,6 @@ public class StoresService {
 	 
 	 public DashboardSummaryDto getSummary(Integer storeId) { //店家後台主頁功能顯示
 		 
-		
-		 	
 	        DashboardSummaryDto dto = new DashboardSummaryDto();
 	        
 	        dto.setRevenue(storesRepo.findTodayRevenueByStoreId(storeId));     //今日營業額
@@ -284,10 +292,34 @@ public class StoresService {
 	        dto.setPendingOrders(storesRepo.countOrdersByStatus(storeId));          //待處理訂單
 	        
 
-
 	        return dto;
 	    }
 	 
+	 @Transactional //店家接單功能
+	 public OrderResponseDto acceptOrder(Integer orderId, Integer storeId, String note) {
+	     Orders o = orderRepo.findById(orderId)
+	             .orElseThrow(() -> new RuntimeException("訂單不存在: " + orderId));
+
+	     // 只能接「自己的訂單」
+	     if (!o.getStores().getId().equals(storeId)) {
+	         throw new SecurityException("你沒有權限接這筆訂單");
+	     }
+
+	     // 僅允許從 PENDING → STORECONFIRMED
+	     if (o.getStatus() != Orders.orderStatus.Pending) {
+	         throw new IllegalStateException("此訂單狀態不可接單: " + o.getStatus());
+	     }
+
+	     o.setStatus(Orders.orderStatus.StoreConfirmed);
+	     if (note != null) {
+	         o.setAdminNotes(note);
+	     }
+	     // 若你有 updatedAt 欄位：o.setUpdatedAt(LocalDateTime.now());
+
+	     orderRepo.save(o);
+	     return new OrderResponseDto(o);
+	 }
+
 	 
 	 
 	 

@@ -8,7 +8,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.model.Orders;
 
 
@@ -78,6 +80,25 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 			Integer orderId, String storeNameLike
 			, String productNameLike,Orders.orderStatus status
 			,LocalDateTime startDate, LocalDateTime endDate, Pageable pgb);
+	
+	
+	// 今日訂單且狀態不是已完成 亭雅 		
+	 @Query("""
+		        SELECT o FROM Orders o
+		        WHERE o.stores.id = :storeId
+		          AND o.pickupDate = CURRENT_DATE
+		          AND o.status <> 'COMPLETED'
+		    """)
+		    List<OrderResponseDto> findTodayOrders(@Param("storeId") Integer storeId);
 
 
-} 
+	// 分辨歷史訂單->店家今天過後的訂單或狀態是已完成&已取消 亭雅
+	 @Query("""
+		        SELECT o FROM Orders o
+		        WHERE o.stores.id = :storeId
+		          AND o.pickupDate < CURRENT_DATE
+		    """)
+		    List<OrderResponseDto> findHistoryOrders(@Param("storeId") Integer storeId);
+}
+
+

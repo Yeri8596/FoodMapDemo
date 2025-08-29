@@ -20,10 +20,10 @@
             </a>
             <ul class="submenu collapse" :class="{ show: openMenu === 'orders' }">
             <li class="nav-item">
-                <RouterLink to="/orders/overview" class="nav-link">總覽</RouterLink>
+                <RouterLink to="/admin/storeadminorders" class="nav-link">今日訂單總覽</RouterLink>
             </li>
             <li class="nav-item">
-                <RouterLink to="/orders/history" class="nav-link">歷史訂單</RouterLink>
+                <RouterLink to="/admin/storeadminordershistory" class="nav-link">歷史訂單</RouterLink>
             </li>
             </ul>
         </li>

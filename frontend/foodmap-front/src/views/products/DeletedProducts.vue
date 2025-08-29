@@ -142,7 +142,7 @@ async getProducts() {
     this.errorMessage = "";
     try {
         // 1. 基本的 API 路徑
-        let apiUrl = "/api/products/GET/DELETE/products";
+        let apiUrl = "/api/products/GET/deleted/products";
 
         // 2. 建立一個陣列來存放所有的查詢參數
         const params = [];

@@ -19,12 +19,18 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
+import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
+import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.StoresRepository;
+import com.ispan.foodmap_final.service.OrderDetailService;
+import com.ispan.foodmap_final.service.OrderService;
 import com.ispan.foodmap_final.service.StoresService;
+import com.ispan.foodmap_final.utils.AuthUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -42,6 +48,12 @@ public class StoresController {
 	@Autowired
 	private StoresRepository storesRepo;
 
+	@Autowired
+	private OrderService orderService;
+	
+	@Autowired
+	private OrderDetailService orderDetailServiece;
+	
 	// TODO 分頁查詢尚未實作
 	@GetMapping
 	@Operation(summary = "顯示所有店家&關鍵字查詢&類別查詢", description = "顯示所有店家&關鍵字查詢&類別查詢")
@@ -192,5 +204,45 @@ public class StoresController {
 		}
 
 	}
+	
+	//店家讀取自家所有訂單 亭雅
+	@GetMapping("/GET/order") 
+	public ResponseEntity<List<OrderResponseDto>> getStoreOrder() {
+		Integer storeId = AuthUtils.getCurrentStoreId();
+		return ResponseEntity.ok(orderService.findStoreOrder(storeId));
+	}
+	
+	//店家讀取自家訂單明細 亭雅
+	@GetMapping("/GET/order/details/{orderId}") 
+	public ResponseEntity<List<OrderDetailResponseDto>> getStoreOrderDetails(@PathVariable Integer orderId) {
+		Integer storeId = AuthUtils.getCurrentStoreId();
+
+		System.out.println("[OD] storeId=" + storeId + ", orderId=" + orderId);
+		return ResponseEntity.ok(orderDetailServiece.findStoreOrderDeatils(orderId));
+
+	}
+	
+	//店家接單 亭雅
+	@PutMapping("/orders/{orderId}/accept")
+	@Operation(summary = "店家接單")
+	public ResponseEntity<OrderResponseDto> acceptOrder(@PathVariable Integer orderId) {
+	    Integer storeId = AuthUtils.getCurrentStoreId();  // 從 JWT/Interceptor 取出目前店家的 storeId
+	    OrderResponseDto dto = storesService.acceptOrder(orderId, storeId, "店家已接單");
+	    return ResponseEntity.ok(dto);
+	}
+	
+	  // 今日訂單 亭雅
+    @GetMapping("/GET/today/orders")
+    public ResponseEntity<List<OrderResponseDto>>  getTodayOrders() {
+        Integer storeId = AuthUtils.getCurrentStoreId(); // 從 JWT 拿店家 ID
+        return ResponseEntity.ok(orderService.getTodayOrders(storeId));
+    }
+
+    // 歷史訂單 亭雅
+    @GetMapping("/GET/history/orders")
+    public ResponseEntity<List<OrderResponseDto>> getHistoryOrders() {
+        Integer storeId = AuthUtils.getCurrentStoreId();
+        return ResponseEntity.ok(orderService.getHistoryOrders(storeId));
+    }
 
 }

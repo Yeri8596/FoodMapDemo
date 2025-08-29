@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ispan.foodmap_final.dto.product.ProductsDto;
 import com.ispan.foodmap_final.model.Products;
+import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.service.ProductsService;
 
@@ -111,23 +113,41 @@ public class ProductsController {
 			@RequestPart("product") ProductsDto productDto,
 			@RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
 
-		Products updatedProductEntity = productsService.editProductById(id, productDto, image);
+		Products updatedProduct = productsService.editProductById(id, productDto, image);
 
-		ProductsDto responseDto = productsService.convertToDto(updatedProductEntity);
+		ProductsDto responseDto = productsService.convertToDto(updatedProduct);
 
 		return ResponseEntity.ok(responseDto);
 	}
 
-	@GetMapping("/GET/DELETE/products") // 左邊網址上的storeId，不是javabean，軟刪除
+	@GetMapping("/GET/deleted/products") // 左邊網址上的storeId，不是javabean，軟刪除
 	@Operation(summary = "查看刪除產品資料", description = "查看刪除產品資料")
 	@ApiResponse(responseCode = "200", description = "查看刪除產品資料成功")
-	public List<ProductsDto> deleteProdcuts(@RequestParam(required = false) Integer categoryId,
+	public List<ProductsDto> getDeletedProdcuts(@RequestParam(required = false) Integer categoryId,
 			@RequestParam(required = false) String keyword) {
 
 		return productsService.findDeletedProductsByStoreId(categoryId, keyword);
 
 	}
+	
+	@DeleteMapping("/DELETE/products/{id}")
+	@Operation(summary = "店家刪除底下的產品資料", description = "店家刪除底下的產品資料")
+	@ApiResponse(responseCode = "204", description = "店家刪除底下的產品資料成功")
+	public ResponseEntity<Void> deleteProduct(@PathVariable Integer id){
+		
+		Optional<Products> productsOp = productsService.findProductsById(id);
 
+		if (productsOp.isPresent()) {
+			productsService.deleteProductById(id);
+			return ResponseEntity.noContent().build();
+
+		}
+
+		return ResponseEntity.notFound().build();
+	}
+		
+	
+	
 	@PutMapping("/PUT/{id}/deleteproducts")
 	@Operation(summary = "復原刪除產品", description = "復原刪除產品")
 	@ApiResponse(responseCode = "200", description = "復原刪除產品成功")

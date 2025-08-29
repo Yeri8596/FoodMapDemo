@@ -11,6 +11,7 @@ import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.repository.OrderDetailsRepository;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ProductsRespository;
+import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class OrderDetailService {
@@ -46,6 +47,33 @@ public class OrderDetailService {
 		return dtoList;
 	
 	}
+	
+	
+		//查詢店家自有訂單內的明細  亭雅
+		public List<OrderDetailResponseDto> findStoreOrderDeatils(Integer orderId) {
+			// 用orderid找od
+			
+			Integer storeId = AuthUtils.getCurrentStoreId();
+			
+			List<OrderDetails> detailList = odRepo.findByStoreIdAndOrderId(storeId,orderId);
+			
+			List<OrderDetailResponseDto> dtoList = new ArrayList<>();
+			
+			for(OrderDetails detail: detailList) {
+				OrderDetailResponseDto dto = new OrderDetailResponseDto();
+				dto.setDetailId(detail.getId());
+				dto.setOrderId(detail.getOrders().getId());
+				dto.setProductName(detail.getProducts().getName());
+				dto.setProductImg(detail.getProducts().getImage());
+				dto.setUnitPrice(detail.getProducts().getPrice());
+				dto.setQuantity(detail.getQuantity());
+				dtoList.add(dto);
+			}
+			
+			return dtoList;
+		
+		}
+	
 
 	// 查詢特定產品存在在哪些訂單 for 銷售(後台)
 	public List<OrderDetails> findOdByProductId(Integer productId) {

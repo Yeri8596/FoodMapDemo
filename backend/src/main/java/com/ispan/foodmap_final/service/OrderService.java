@@ -33,6 +33,7 @@ import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
+import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class OrderService {
@@ -226,6 +227,7 @@ public class OrderService {
 		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return collect;
 	}
+	
 
 	// 查詢訂單by storeName
 	public List<Orders> findOrderByStoreName(String storeName) {
@@ -343,5 +345,29 @@ public class OrderService {
 	}
 
 // 6. 可考慮付款完成後寄送email通知
+	
+	
+	
+	//查詢今日訂單 亭雅
+	public List<OrderResponseDto> getTodayOrders(Integer storeId) {
+		
+	        return orderRepo.findTodayOrders(storeId);
+	   }
+
+	//歷史訂單 亭雅
+	public List<OrderResponseDto> getHistoryOrders(Integer storeId) {
+		
+	        return orderRepo.findHistoryOrders(storeId);
+	   }
+	
+	// 查詢店家自有訂單 亭雅
+	public List<OrderResponseDto> findStoreOrder(Integer storeId) {
+		
+		List<Orders> orders = orderRepo.findOrdersByStoreId(storeId);
+		
+		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+			
+			return collect;
+		}
 
 }
