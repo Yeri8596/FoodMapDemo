@@ -33,8 +33,8 @@ public class SpringConfig implements WebMvcConfigurer {
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(jwtInterCeptor)
-				.addPathPatterns("api/**") //過濾路徑
-				.excludePathPatterns("api/login/**","api/register","/"); // 排除過濾路徑
+				.addPathPatterns("/api/**") //過濾路徑
+				.excludePathPatterns("/api/login/**","api/register","/"); // 排除過濾路徑
 	}
 	
 
