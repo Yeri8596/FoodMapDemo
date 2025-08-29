@@ -79,7 +79,7 @@ export const useOrderStore = defineStore('order', () => {
     }
 
     // 找會員訂單
-    async function findMemberOrders(memberId) {
+    async function findMemberOrders(memberId, page, size) {
 
         Swal.fire({
             text: "Loading...",
@@ -89,13 +89,21 @@ export const useOrderStore = defineStore('order', () => {
 
         try {
 
-            const response = await axiosapi.get(`/api/orders/members/${memberId}`);
+            const response = await axiosapi.get(`/api/orders/members/${memberId}`, {
+                params: {
+                    page: page - 1,
+                    size: size
+
+                }
+            });
 
             console.log("response.data", response.data);
-            if (response.data && response.data.length > 0) {
-                orders.value = response.data;
+            if (response.data) {
+                orders.value = response.data.content;
+                totalOrders.value = response.data.totalElements;
             } else {
                 orders.value = [];
+                totalOrders.value = 0;
             }
             Swal.close();
 

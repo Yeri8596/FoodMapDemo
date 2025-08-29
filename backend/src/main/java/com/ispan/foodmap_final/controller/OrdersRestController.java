@@ -41,9 +41,12 @@ public class OrdersRestController {
 
 	// 查詢使用者的order
 	@GetMapping("/members/{memberId}")
-	public ResponseEntity<List<OrderResponseDto>> getMemberOrder(@PathVariable Integer memberId) {
+	public ResponseEntity<Page<OrderResponseDto>> getMemberOrder(
+			@PathVariable Integer memberId,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
 
-		List<OrderResponseDto> orderList = orderService.findOrdersByMemberId(memberId);
+		Page<OrderResponseDto> orderList = orderService.findOrdersByMemberId(memberId, page, size);
 
 		return ResponseEntity.ok(orderList);
 	}

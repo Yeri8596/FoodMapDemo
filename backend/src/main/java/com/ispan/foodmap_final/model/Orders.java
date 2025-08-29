@@ -3,6 +3,8 @@ package com.ispan.foodmap_final.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -92,7 +94,9 @@ public class Orders {
 	@PrePersist
 	public void onCreate() {
 		if (orderTime == null) {
-			orderTime = LocalDateTime.now();
+			ZoneId taipeiTime = ZoneId.of("Asia/Taipei");
+	        orderTime = LocalDateTime.now(taipeiTime);
+			// 有bug
 		}
 	}
 	

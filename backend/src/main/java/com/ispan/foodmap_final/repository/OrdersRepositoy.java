@@ -34,8 +34,8 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	List<Orders> findTodayOrdersByStoreId(Integer storeId, LocalDate date);
 	
 	// 根據會員id找訂單(sa、member)
-	@Query("from Orders o where o.members.memberId = ?1")
-	List<Orders> findOrdersByMemberId(Integer memberId);
+	@Query("from Orders o where o.members.memberId = ?1 order by o.orderTime DESC")
+	Page<Orders> findOrdersByMemberId(Integer memberId,Pageable pgb);
 	
 	
 

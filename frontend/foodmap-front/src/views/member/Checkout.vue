@@ -46,6 +46,9 @@ onMounted(async () => {
 // 建立訂單(未完成)
 const createOrder = cartStore.createOrder;
 
+// 按下訂單後建立訂單+導向綠界
+
+
 </script>
 <template>
     <div class="center-wrapper">
@@ -91,6 +94,7 @@ const createOrder = cartStore.createOrder;
             <RouterLink :to="{ name: 'Cart' }">
                 <el-button type="info">上一步</el-button>
             </RouterLink>
+            <!-- <el-button type="danger" @click="createOrder">前往付款</el-button> -->
             <RouterLink :to="{ name: 'CartCheckoutOK' }">
                 <el-button type="danger" @click="createOrder">前往付款</el-button>
             </RouterLink>

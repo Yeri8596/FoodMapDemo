@@ -246,12 +246,45 @@ export const useCartStore = defineStore('cart', () => {
             const response = await axiosapi.post('/api/orders/create', request);
             console.log("訂單建立成功", response.data);
             await findCartByMember(cart.value.memberId);
-
             orderId.value = response.data;
+
         } catch (error) {
             console.error('建立訂單失敗:', error);
             throw error;
         }
+    }
+
+
+    async function ecpayCheckout(orderId) {
+        try {
+            const ecpayForm = await axiosapi.post(`/api/payment/ecpayCheckout/${orderId}`);
+
+            console.log("取得綠界表單HTML", ecpayForm.data);
+            const div = document.createElement('div');
+
+            div.innerHTML = ecpayForm.data;
+            const form = div.querySelector('form');
+
+            document.body.appendChild(div);
+
+            // 新開頁面去綠界結帳
+            if (form) {
+                form.target = '_blank';
+                document.body.appendChild(form);
+                form.submit();
+                document.body.removeChild(form);
+                console.log('綠界付款表單已在新分頁提交');
+                // 你可以選擇導向一個「等待付款結果」或「我的訂單」頁面
+                // router.push('/cart/payment-pending'); 
+            } else {
+                console.error('未在綠界回應中找到表單元素')
+            }
+
+        } catch (error) {
+            console.error('綠界表單取得失敗:', error);
+            throw error;
+        }
+
     }
 
 
@@ -265,6 +298,7 @@ export const useCartStore = defineStore('cart', () => {
         addCartItem, minusCartItem, deleteCartByStore, deleteCartByProduct,
         setPickInfo, setNotes, createOrder,
         addOrUpdateCartItem,
-        findQtyByMemberAndProduct
+        findQtyByMemberAndProduct,
+        ecpayCheckout
     }
 })

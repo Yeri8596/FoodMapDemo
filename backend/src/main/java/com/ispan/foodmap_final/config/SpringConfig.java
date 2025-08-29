@@ -22,6 +22,7 @@ public class SpringConfig implements WebMvcConfigurer {
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/api/**") // 你的後端 API 前綴
+				// 將 allowedOrigins 改為 allowedOriginPatterns
 				.allowedOrigins("http://localhost:5173") // 前端開發位址
 				.allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS").allowedHeaders("*")
 				.allowCredentials(true);

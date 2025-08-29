@@ -2,7 +2,6 @@ package com.ispan.foodmap_final.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -210,10 +209,14 @@ public class OrderService {
 	}
 
 	// 查詢訂單by memberId
-	public List<OrderResponseDto> findOrdersByMemberId(Integer memberId) {
-		List<Orders> orders = orderRepo.findOrdersByMemberId(memberId);
-		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
-		return collect;
+	public Page<OrderResponseDto> findOrdersByMemberId(Integer memberId, Integer page, Integer size) {
+		
+		Pageable pgb = PageRequest.of(page, size);
+		
+		Page<Orders> orders = orderRepo.findOrdersByMemberId(memberId, pgb);
+		
+//		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+		return orders.map(OrderResponseDto::new);
 	}
 
 	// 查詢訂單by storeId

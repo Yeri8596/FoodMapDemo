@@ -63,6 +63,7 @@ function checkTime() {
         name: 'CartCheckout',
         params: { memberId: memberId, storeId: detail.value.storeId }
     });
+
 }
 
 

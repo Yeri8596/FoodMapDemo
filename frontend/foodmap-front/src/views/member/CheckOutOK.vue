@@ -1,10 +1,16 @@
 <script setup>
 import { useCartStore } from '@/stores/cart';
+import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
 
 const cartStore = useCartStore();
 
+// 取得訂單號碼去付款
+const { orderId } = storeToRefs(cartStore);
 
+function gotoCheckOut() {
+    cartStore.ecpayCheckout(orderId.value);
+}
 
 </script>
 <template>
@@ -17,19 +23,21 @@ const cartStore = useCartStore();
             </div>
             <br>
             <div class="text-container">
-                <h5 class="ok-text">付款成功</h5>
+                <h5 class="ok-text">成立訂單</h5>
             </div>
             <br>
             <br>
             <div>
-                <h5 class="text-container"> 訂單編號：{{ cartStore.orderId }}</h5>
+                <!-- <h5 class="text-container"> 訂單編號：{{ cartStore.orderId }}</h5> -->
                 <p class="success-message">
                     感謝你選擇 時食相伴！<br />
                     我們致力為您提供友善、直覺的訂餐介面 🧡<br />
-                    您的付款已確認，餐點即將開始製作...<br />
-                    確保一切順利進行
+                    您的訂單已確認，請點選付款頁面繼續...<br />
+
                 </p>
-                <router-link :to="{ name: 'MyOrders' }" class="view-order-btn">查看預約</router-link>
+                <router-link :to="{ name: 'MyOrders' }" class="view-order-btn">查看訂單</router-link>
+
+                <button class="view-order-btn" @click="gotoCheckOut">去付款</button>
             </div>
         </div>
     </div>
