@@ -63,7 +63,7 @@ public class JwtInterCeptor implements HandlerInterceptor {
         return true;
     }
     
-	// 測試過濾權限
+//	// 測試過濾權限
 //    private void redirectToLogin(HttpServletResponse res, String uri) throws IOException {
 //        if (uri.startsWith("/member")) {
 //            res.sendRedirect("/login/MemberLogin");

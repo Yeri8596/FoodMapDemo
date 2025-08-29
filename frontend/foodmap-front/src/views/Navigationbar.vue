@@ -105,8 +105,8 @@
 
                         <!-- 名稱與ID -->
                         <div class="d-flex flex-column text-start">
-                            <strong>{{ auth.profile?.name || '訪客' }}</strong>
-                            <small class="text-muted">{{ auth.profile?.email || '未登入' }}</small>
+                            <strong>{{ email|| '訪客' }}</strong>
+                            <small class="text-muted">{{ email || '未登入' }}</small>
                         </div>
                     </button>
 
@@ -192,9 +192,9 @@ const auth = useAuthStore();
 const cartStore = useCartStore();
 const { memberCartCount } = storeToRefs(cartStore);
 
-onMounted(() => {
-    cartStore.findCartByMember(1); //先預設memberId=1
-})
+// onMounted(() => {
+//     cartStore.findCartByMember(1); //先預設memberId=1
+// })
 
 //開始取得token資訊
 // onMounted(() => {

@@ -1,32 +1,11 @@
 // 首頁
 import Home from "@/views/Home.vue";
-<<<<<<< HEAD
-import Cart from "@/views/member/Cart.vue";
-import CartOutside from "@/views/member/CartOutside.vue";
-import MyOrders from "@/views/member/MyOrders.vue";
-import StoreOrders from "@/views/store/StoreOrders.vue";
-import { createRouter, createWebHistory } from "vue-router";
-import Products from "@/views/products/Products.vue";
-import Stores from "@/views/store/Stores.vue";
-import DashboardHome from "@/views/admin/DashboardHome.vue";
-import DashboardLayout from "@/components/layout/DashboardLayout.vue"; //佈局元件
-import PublicLayout from "@/components/layout/PublicLayout.vue";
-import Checkout from "@/views/member/Checkout.vue";
-import MemberProfile from "@/views/member/MemberProfile.vue";
-import MemberFavorites from "@/views/member/MemberFavorites.vue";
-import UserLogin from "@/views/login/UserLogin.vue";
-import CheckOutOK from "@/views/member/CheckOutOK.vue";
-import SuperAdminDashboard from "@/views/superAdmin/SuperAdminDashboard.vue";
-import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
-import AddStoreForm from "@/components/stores/AddStoreForm.vue";
+
+
 import ReviewTest from "@/views/store/ReviewTest.vue";
-import ProductsAvailable from "@/views/products/ProductsAvailable.vue";
-import DeletedProducts from "@/views/products/DeletedProducts.vue";
-import EditStore from "@/views/admin/EditStore.vue";
-import Menu from "@/views/products/Menu.vue";
-=======
+
 import Footer from "@/views/Footer.vue";
->>>>>>> feature0828/member
+
 
 // login
 import UserLogin from "@/views/login/UserLogin.vue";
@@ -35,9 +14,9 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
-<<<<<<< HEAD
+
 // import test from "@/views/error/test.vue";
-=======
+
 // import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
 
 // admin
@@ -45,7 +24,7 @@ import AdminOrders from "@/views/admin/AdminOrders.vue";
 import OrderDetail from "@/views/admin/OrderDetail.vue";
 import EditStore from "@/views/admin/EditStore.vue";
 import DashboardHome from "@/views/admin/DashboardHome.vue";
-import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
+import SuperAdminDashboard from "@/views/superAdmin/SuperAdminDashboard.vue";
 
 // layout
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
@@ -69,13 +48,14 @@ import DeletedProducts from "@/views/products/DeletedProducts.vue";
 
 // store
 import Stores from "@/views/store/Stores.vue";
+import StoreOrders from "@/views/store/StoreOrders.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
 // import StoreOrders from "@/views/store/StoreOrders.vue";
 import { useAuthStore } from '@/stores/auth';
 
 //other
 import { createRouter, createWebHistory } from "vue-router";
->>>>>>> feature0828/member
+
 
 //前台路由
 const routes = [
@@ -117,18 +97,10 @@ const routes = [
                 path: '/member/profile',
                 component: MemberProfile,
                 name: 'MemberProfile',
-                meta: { requiresAuth: false, requiresMember: true },
+                meta: { requiresAuth: false, requiresMember: false },
             },
-            {
-                path: '/member/favorites',
-                component: MemberFavorites,
-<<<<<<< HEAD
-                name: 'Favorites',
-                meta: { requiresAuth: false, requiresMember: true },
-=======
-                name: 'MemberFavorites'
->>>>>>> feature0828/member
-            },
+
+
             // {
             //     path: '/member/reviews',
             //     component: () => import('@/views/member/MyReviews.vue'),
@@ -150,21 +122,25 @@ const routes = [
                 name: "MyOrders",
                 meta: { requiresAuth: false, requiresMember: false, requiresStore: false }
             },
-<<<<<<< HEAD
+
             {
-                path: "/store/orders",
+                path: "/member/MemberFavorites",
+                component: MemberFavorites,
+                name: "MemberFavorites",
+                meta: { requiresAuth: false, requiresMember: false, requiresStore: false }
+            },
+
+            {
+                path: "/store/orderS",
                 component: StoreOrders,
                 name: "StoreOrders",
                 meta: { requiresAuth: false, requiresMember: false },
             },
-=======
-
->>>>>>> feature0828/member
             {
-                path: "/admin/orders",
+                path: "/admin/AdminOrders",
                 component: AdminOrders,
                 name: "AdminOrders",
-                meta: { requiresAuth: false, requiresMember: false },
+                meta: { requiresAuth: false, requiresStore: false },
             },
             {
                 path: "/orderdetail/:id",
@@ -182,7 +158,7 @@ const routes = [
                 path: "/cart/outside",
                 component: CartOutside,
                 name: "CartOutside",
-                meta: { requiresAuth: false, requiresMember: false}
+                meta: { requiresAuth: false, requiresMember: false }
             },
             {
                 path: "/cart/checkout/:memberId?/:storeId?",
@@ -206,15 +182,14 @@ const routes = [
                 name: "AddStore"
             },
             {
-<<<<<<< HEAD
+
                 path: "/store/reviewTest",
                 component: ReviewTest,
                 name: "ReviewTest",
                 meta: { requiresAuth: false, requiresMember: true },
             },
             {
-=======
->>>>>>> feature0828/member
+
                 path: "/login/UserRegister",
                 component: UserRegister,
                 name: "UserRegister",
@@ -283,12 +258,12 @@ const routes = [
                 name: "EditStore"
             },
             // {
-<<<<<<< HEAD
+
             //     path: "error/Test",
             //     component: test,
             //     name: "test",
             // },
-=======
+
             //     path: "/store/orders",
             //     component: StoreOrders,
             //     name: "StoreOrders"
@@ -300,7 +275,7 @@ const routes = [
             //     name: "StoreOrdersDetail"
 
             // }
->>>>>>> feature0828/member
+
         ]
     },
 

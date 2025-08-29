@@ -29,7 +29,7 @@ public class FavoriteController {
 	/**
 	 * 新增一筆收藏
 	 */
-	@PostMapping
+	@PostMapping("/members/{memberId}")
 	public ResponseEntity<FavoriteResponseDto> createFavorite(@RequestBody FavoriteRequestDto request) {
 		Favorites favorite = favoritesService.addFavorite(request.getMemberId(), request.getStoreId());
 

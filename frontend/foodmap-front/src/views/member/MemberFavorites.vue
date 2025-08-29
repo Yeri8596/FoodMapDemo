@@ -110,7 +110,7 @@ async function toggleFavorite(store) {
             memberId: memberId,
             storeId: store.storeId
         })
-        store.isFavorite = res.data.favorited // 後端回傳 true/false，直接切換
+        store.isFavorite = res.data.favoriteId // 後端回傳 true/false，直接切換
     } catch (err) {
         console.error('切換收藏失敗', err)
     }

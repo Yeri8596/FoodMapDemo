@@ -100,6 +100,7 @@ public class UserController {
 			
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
+			responseJson.put("userId",bean.getUserId());
 			responseJson.put("userType", bean.getUserType());
 			responseJson.put("email",bean.getEmail());
 

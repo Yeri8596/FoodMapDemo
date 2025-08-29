@@ -151,12 +151,12 @@ import axiosapi from '@/plugins/axios';
 import { ref, reactive, onMounted } from 'vue'
 import { useMemberStore } from '@/stores/member'
 import { useRouter, useRoute } from 'vue-router'
-<<<<<<< HEAD
+
 import { decodeJwtPayload } from '@/util/JwtUtil';
-=======
+
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia';
->>>>>>> feature0828/member
+
 
 // router
 const router = useRouter()
@@ -165,7 +165,7 @@ const auth = useAuthStore()
 
 // 頭像預設
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
-<<<<<<< HEAD
+
 // const memberId = 1;// 之後 JWT 換掉
 const memberStore = useMemberStore();
 
@@ -181,8 +181,7 @@ const memberStore = useMemberStore();
 //     }
 //     return auth.userId || ''
 // })
-=======
->>>>>>> feature0828/member
+
 
 // const memberId = decodeJwtPayload(token)
 
