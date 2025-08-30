@@ -99,7 +99,7 @@ public class ProductsController {
 	@ApiResponse(responseCode = "200", description = "根據店家ID新增商品成功")
 	public ResponseEntity<ProductsDto> addProductPost(@RequestPart("product") ProductsDto productDto,
 			@RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
-
+		
 		Products savedProduct = productsService.addProduct(productDto, image);
 		ProductsDto responseDto = productsService.convertToDto(savedProduct);
 

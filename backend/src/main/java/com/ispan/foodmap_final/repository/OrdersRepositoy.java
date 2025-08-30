@@ -92,13 +92,28 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 		    List<OrderResponseDto> findTodayOrders(@Param("storeId") Integer storeId);
 
 
-	// 分辨歷史訂單->店家今天過後的訂單或狀態是已完成&已取消 亭雅
+	 //分辨歷史訂單->店家今天過後的訂單或狀態是已完成&已取消 亭雅
 	 @Query("""
 		        SELECT o FROM Orders o
 		        WHERE o.stores.id = :storeId
 		          AND o.pickupDate < CURRENT_DATE
 		    """)
 		    List<OrderResponseDto> findHistoryOrders(@Param("storeId") Integer storeId);
+	 
+	 //儀錶板7天內銷售數據顯示
+	 @Query(value = """
+			  SELECT 
+			    CAST(o.order_time AS date)           AS d,
+			    COUNT(o.order_id)                    AS orders,
+			    COALESCE(SUM(o.order_total_amount),0) AS revenue
+			  FROM orders o
+			  WHERE o.store_id = :storeId
+			    AND o.order_time >= :start
+			  GROUP BY CAST(o.order_time AS date)
+			  ORDER BY d
+			""", nativeQuery = true)
+			List<Object[]> findLast7DaysSalesNative(@Param("storeId") Integer storeId,
+			                                        @Param("start") java.time.LocalDateTime start);
 }
 
 

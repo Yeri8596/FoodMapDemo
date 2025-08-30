@@ -1,6 +1,9 @@
 package com.ispan.foodmap_final.service;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -11,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
+import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
@@ -297,30 +301,52 @@ public class StoresService {
 	 
 	 @Transactional //店家接單功能
 	 public OrderResponseDto acceptOrder(Integer orderId, Integer storeId, String note) {
-	     Orders o = orderRepo.findById(orderId)
+	     Orders orders = orderRepo.findById(orderId)
 	             .orElseThrow(() -> new RuntimeException("訂單不存在: " + orderId));
 
 	     // 只能接「自己的訂單」
-	     if (!o.getStores().getId().equals(storeId)) {
+	     if (!orders.getStores().getId().equals(storeId)) {
 	         throw new SecurityException("你沒有權限接這筆訂單");
 	     }
 
 	     // 僅允許從 PENDING → STORECONFIRMED
-	     if (o.getStatus() != Orders.orderStatus.Pending) {
-	         throw new IllegalStateException("此訂單狀態不可接單: " + o.getStatus());
+	     if (orders.getStatus() != Orders.orderStatus.Pending) {
+	         throw new IllegalStateException("此訂單狀態不可接單: " + orders.getStatus());
 	     }
 
-	     o.setStatus(Orders.orderStatus.StoreConfirmed);
+	     orders.setStatus(Orders.orderStatus.StoreConfirmed);
 	     if (note != null) {
-	         o.setAdminNotes(note);
+	         orders.setAdminNotes(note);
 	     }
 	     // 若你有 updatedAt 欄位：o.setUpdatedAt(LocalDateTime.now());
 
-	     orderRepo.save(o);
-	     return new OrderResponseDto(o);
+	     orderRepo.save(orders);
+	     return new OrderResponseDto(orders);
 	 }
 
-	 
+	 public List<SalesPointDto> getLast7DaysSales(Integer storeId) {
+		 
+		 	
+		 
+		 	//取得今天日期，近7天數據含今天，所以是6
+		    LocalDateTime start = LocalDate.now().minusDays(6).atStartOfDay();
+
+		    List<Object[]> rows = orderRepo.findLast7DaysSalesNative(storeId, start);
+
+		    //把每列結果轉換成SalesPoint DTO
+		    return rows.stream().map(r -> {
+		        // r[0] 會是 java.sql.Date 或 java.time.LocalDate（依 JPA 實作）
+		        LocalDate date;
+		        Object d = r[0];
+		        if (d instanceof java.sql.Date)       date = ((java.sql.Date) d).toLocalDate();
+		        else if (d instanceof LocalDate)      date = (LocalDate) d;
+		        else                                  date = LocalDate.parse(d.toString()); // 保底
+
+		        long orders = ((Number) r[1]).longValue();
+		        BigDecimal revenue = (r[2] == null) ? BigDecimal.ZERO : new BigDecimal(r[2].toString());
+		        return new SalesPointDto(date, orders, revenue);
+		    }).collect(Collectors.toList());
+		}
 	 
 	 
 }

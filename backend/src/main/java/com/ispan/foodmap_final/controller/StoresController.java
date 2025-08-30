@@ -21,10 +21,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
+import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
-import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.service.OrderDetailService;
@@ -195,7 +195,7 @@ public class StoresController {
 	public ResponseEntity<?> getDashboardSummary() {
 
 		try {
-			Integer storeId = 1;
+			Integer storeId = 80;
 			DashboardSummaryDto summary = storesService.getSummary(storeId);
 			return ResponseEntity.ok(summary);
 		} catch (Exception e) {
@@ -231,7 +231,7 @@ public class StoresController {
 	    return ResponseEntity.ok(dto);
 	}
 	
-	  // 今日訂單 亭雅
+	 // 今日訂單 亭雅
     @GetMapping("/GET/today/orders")
     public ResponseEntity<List<OrderResponseDto>>  getTodayOrders() {
         Integer storeId = AuthUtils.getCurrentStoreId(); // 從 JWT 拿店家 ID
@@ -244,5 +244,11 @@ public class StoresController {
         Integer storeId = AuthUtils.getCurrentStoreId();
         return ResponseEntity.ok(orderService.getHistoryOrders(storeId));
     }
-
+    
+    //儀表板7日內銷售數據 亭雅
+    @GetMapping("/GET/analytics/last7days")
+    public ResponseEntity<List<SalesPointDto>> getLast7DaysSales() {
+        Integer storeId = AuthUtils.getCurrentStoreId();
+        return ResponseEntity.ok(storesService.getLast7DaysSales(storeId));
+    }
 }

@@ -1,5 +1,5 @@
 <template>
-  <h2>我的店家訂單</h2>
+  <h2>過去訂單總覽</h2>
   <div v-if="loading">載入中…</div>
   <table v-else class="table table-hover">
     <thead>
