@@ -1,153 +1,351 @@
 <script setup>
-import { useAuthStore } from "@/stores/auth";
 import { useOrderStore } from "@/stores/order";
+import { storeToRefs } from "pinia";
 import { onMounted, ref } from "vue";
 
 const orderStore = useOrderStore();
-const memberId = ref(1); //預設是1
-// const memberJWT = useAuthStore();
+const memberId = ref(1); // 預設是1
 
+// 頁碼
+const size = ref(10);
+const page = ref(1);
 
 onMounted(() => {
-    orderStore.findMemberOrders(memberId.value);
-})
-
-// const searchOrders = () => {
-//     if (memberId.value) {
-//         orderStore.findMemberOrders(memberId.value);
-//     }
-// }
+    orderStore.findMemberOrders(memberId.value, page.value, size.value);
+});
 
 const expandedOrders = ref({});
-// 檢查訂單是否展開
+
 const isExpanded = (orderId) => {
     return !!expandedOrders.value[orderId];
-}
-// 切換訂單展開
+};
+
 const toggleCollapse = (orderId) => {
     expandedOrders.value[orderId] = !expandedOrders.value[orderId];
+};
 
-}
+const { totalOrders } = storeToRefs(orderStore);
 
+const handlePageChange = (newPage) => {
+    page.value = newPage;
+    orderStore.findMemberOrders(memberId.value, page.value, size.value);
+};
 </script>
+
 <template>
-    <h2>會員訂單列表 會員ID:{{ memberId }}</h2>
-    <div>
-        <!-- <span>請輸入會員ID：</span>
-        <input type="number" v-model="memberId">
-        <button @click="searchOrders" class="btn btn-primary">查詢</button> -->
-    </div>
-    <div>
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>訂單編號</th>
-                    <th>商店名稱</th>
-                    <th>商品</th>
-                    <th>預定取貨日期</th>
-                    <th>預定取貨時間</th>
-                    <th>訂單狀態</th>
-                    <th>總金額</th>
-                    <th>詳情</th>
+    <div class="order-page-container">
+        <h2 class="page-title">會員訂單列表</h2>
+        <div class="order-cards-wrapper">
+            <div class="order-card" v-for="(order, index) in orderStore.orders" :key="order.orderId">
+                <div class="card-header">
+                    <div class="product-image-placeholder" :class="`image-bg`"></div>
+                    <div class="card-info">
+                        <div class="store-name">{{ order.storeName }}</div>
+                        <div class="main-product-name">訂單編號：{{ order.orderId }}</div>
+                        <div>
+                            <span class="detail-label">取貨時間：</span>
+                            <span class="detail-value">{{ order.pickupDate }} {{ order.pickupTime }}</span>
+                        </div>
 
-                </tr>
-            </thead>
-            <tbody>
-                <template v-for="order in orderStore.orders" :key="order.id">
-                    <tr>
-                        <td>{{ order.orderId }}</td>
-                        <td>{{ order.storeName }}</td>
-                        <td>{{ order.orderDetails[0].productName }}</td>
+                        <div>
+                            <span class="detail-label">訂單狀態：</span>
+                            <span class="detail-value">{{ orderStore.getChineseStatus(order.status) }}</span>
+                        </div>
+                    </div>
+                    <div class="order-amount">
+                        <span class="label">總金額</span>
+                        <span class="amount-value">${{ order.orderTotalAmount }}</span>
+                    </div>
+                </div>
 
-                        <td>{{ order.pickupDate }}</td>
-                        <td>{{ order.pickupTime }}</td>
-                        <td>{{ orderStore.getChineseStatus(order.status) }}</td>
-                        <td>{{ order.orderTotalAmount }}</td>
-                        <td>
-                            <button class="accordion-button" :data-bs-toggle="'collapse'"
-                                :data-bs-target="'#collapse-' + order.orderId" :aria-expanded="'false'"
-                                :aria-controls="'collapse' + order.orderId" @click="toggleCollapse(order.orderId)">
-                                <i class="bi" :class="{
-                                    'bi-chevron-down': !isExpanded(order.orderId),
-                                    'bi-chevron-up': isExpanded(order.orderId)
-                                }"></i>
-                            </button>
-                        </td>
-                    </tr>
+                <div class="order-status-and-toggle">
+                    <span :class="['order-status', 'status-' + order.status]">
+                        {{ orderStore.getChineseStatus(order.status) }}
+                    </span>
+                    <button class="toggle-button" @click="toggleCollapse(order.orderId)">
+                        <i class="bi" :class="{
+                            'bi-chevron-down': !isExpanded(order.orderId),
+                            'bi-chevron-up': isExpanded(order.orderId)
+                        }"></i>
+                    </button>
+                </div>
 
-                    <tr>
-                        <td colspan="9" class="p-0">
-                            <div class="collapse" :id="'collapse-' + order.orderId">
-                                <div class="p-3">
-                                    <table class="table table-bordered table-striped mt-3">
-                                        <thead>
-                                            <tr>
-                                                <th>圖片</th>
-                                                <th>商品名稱</th>
+                <div class="order-details-expanded" v-if="isExpanded(order.orderId)">
+                    <table class="details-table">
+                        <thead>
+                            <tr class="tr-2">
+                                <th>圖片</th>
+                                <th>商品</th>
+                                <th>價格</th>
+                                <th>數量</th>
+                                <th>小計</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="item in order.orderDetails" :key="item.productId">
+                                <td>{{ item.productIng }}</td>
+                                <td>{{ item.productName }}</td>
+                                <td>${{ item.unitPrice }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>${{ item.unitPrice * item.quantity }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="additional-info">
+                        <p class="notes">備註: {{ order.orderNotes }}</p>
+                        <p class="order-time">訂單成立: {{ order.orderTime }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-                                                <th>$ 價格</th>
-                                                <th>數量</th>
-                                                <th>$ 小計</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="item in order.orderDetails" :key="item.productId">
-                                                <td>{{ item.productIng }}</td>
-                                                <td>{{ item.productName }}</td>
-                                                <td>${{ item.unitPrice }}</td>
-                                                <td>{{ item.quantity }}</td>
-                                                <td>${{ item.unitPrice * item.quantity }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                    <!-- <ul class="list-group">
-                                        <li class="list-group-item" "
-                                            >
-                                            {{ item.productName }} , ${{ item.unitPrice
-                                            }}元 x {{ item.quantity }} 份 , 小計：{{ item.unitPrice * item.quantity }} 元
-                                        </li>
-                                    </ul> -->
-                                    <div>
-                                        <p></p>
-                                        <p>訂單備註：{{ order.orderNotes }}</p>
-                                        <p>訂單成立日期：{{ order.orderTime }}</p>
-                                    </div>
-                                    <div class="text-end">
-                                        <strong>訂單金額：{{ order.orderTotalAmount }}</strong>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </td>
-
-                    </tr>
-                </template>
-            </tbody>
-        </table>
+        <div class="pagination-container">
+            <el-pagination background layout="prev, pager, next" :total="totalOrders" :current-page="page"
+                :page-size="size" @current-change="handlePageChange" />
+        </div>
     </div>
 </template>
+
 <style scoped>
-/* 確保箭頭有轉場動畫 */
-.bi {
-    transition: transform 0.2s ease-in-out;
-    display: inline-block;
-    /* 讓 transform 效果更穩定 */
+/* 使用提供的色板 */
+:root {
+    --color-dark: #0f0f0f;
+    --color-gray: #9f9f9f;
+    --color-orange: #f49851;
+    --color-light-bg: #fef3ea;
+    --color-card-bg: #ffffff;
 }
 
-/* 箭頭朝上時的旋轉 */
+/* 頁面背景與字體 */
+body {
+    background-color: var(--color-light-bg);
+    color: var(--color-dark);
+}
+
+.order-page-container {
+    background-color: var(--color-light-bg);
+    min-height: 100vh;
+    padding: 3rem 1.5rem;
+}
+
+.page-title {
+    color: #f49851;
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+}
+
+/* 訂單卡片 */
+.order-cards-wrapper {
+    display: grid;
+    gap: 2rem;
+}
+
+.order-card {
+    background-color: var(--color-card-bg);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* 圖片佔位符樣式 */
+.product-image-placeholder {
+    width: 100px;
+    height: 100px;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+
+/* 根據索引號碼隨機給予背景色，模擬不同的圖片 */
+.image-bg {
+    background-color: #beb3aa;
+    /* 橘色 */
+}
+
+
+
+.card-info {
+    flex-grow: 1;
+}
+
+.store-name {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--color-dark);
+}
+
+.main-product-name {
+    font-size: 1rem;
+    color: var(--color-gray);
+    margin-top: 0.25rem;
+}
+
+.pickup-details {
+    font-size: 0.9rem;
+    color: var(--color-gray);
+    margin-top: 0.5rem;
+}
+
+.detail-label {
+    font-weight: bold;
+    color: var(--color-dark);
+}
+
+.order-amount {
+    text-align: right;
+}
+
+.order-amount .label {
+    display: block;
+    color: var(--color-gray);
+    font-size: 0.9rem;
+}
+
+.order-amount .amount-value {
+    color: #f49851;
+    font-size: 1.75rem;
+    font-weight: bold;
+    margin-top: 0.25rem;
+    display: block;
+}
+
+.order-status-and-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 0.5px solid #e0e0e0;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+}
+
+.order-status {
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: white;
+}
+
+.status-CONFIRMED {
+    background-color: #f49851;
+}
+
+.status-PAID {
+    background-color: #4CAF50;
+}
+
+.status-CANCELLED {
+    background-color: #f44336;
+}
+
+.toggle-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: var(--color-orange);
+}
+
+.bi {
+    transition: transform 0.3s ease;
+}
+
 .bi-chevron-up {
     transform: rotate(180deg);
-    /* 這裡設定為180度，如果預設是朝右 */
 }
 
-/* 箭頭朝下時的旋轉 */
-.bi-chevron-down {
-    transform: rotate(270deg);
-    /* 這裡設定為270度，讓它從朝下變成朝右 */
+.order-details-expanded {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: rgba(255, 255, 255, 0.527);
+    backdrop-filter: blur(5px);
+    border-radius: 16px;
+    border: 1px solid rgba(240, 240, 240, 0.5);
+
 }
 
-.text-end {
-    text-align: end !important;
-    /* 將文字靠右對齊 */
+.details-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.details-table th,
+.details-table td {
+    padding: 0.5rem 0;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.details-table th {
+    color: var(--color-dark);
+    font-weight: bold;
+    padding-bottom: 0.75rem;
+}
+
+.details-table td {
+    color: var(--color-gray);
+}
+
+.additional-info {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--color-gray);
+}
+
+.additional-info p {
+    margin-bottom: 0.5rem;
+}
+
+/* 分頁器 */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
+}
+
+/* 針對行動裝置優化 */
+@media (max-width: 768px) {
+    .order-card {
+        padding: 1rem;
+    }
+
+    .card-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .order-amount {
+        text-align: center;
+        margin-top: 1rem;
+    }
+
+    .order-amount .amount-value {
+        font-size: 1.5rem;
+    }
+
+    .order-status-and-toggle {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+.tr-2 {
+    background-color: rgba(255, 255, 255);
+
 }
 </style>

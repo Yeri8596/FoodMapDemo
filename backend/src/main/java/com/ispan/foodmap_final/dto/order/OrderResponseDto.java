@@ -6,6 +6,9 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.hashids.Hashids;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Orders;
@@ -17,8 +20,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class OrderResponseDto {
-
-	private Integer orderId;
+	
+	
+	private static final Hashids hashids = new Hashids("ZSOFKDJIAJDJ1245", 6);
+	
+	private String orderId; // 裡面放hashid
+	
+//	private String hashId;
 
 	private Integer memberId;
 
@@ -42,13 +50,18 @@ public class OrderResponseDto {
 	private List<OrderDetailResponseDto> orderDetails;
 
 	private boolean isActive = true;
+	
+	
+	
+	
 
 	/**
 	 * 這個建構子是為了讓 Service 層能從 Orders 實體映射資料到 DTO。 
 	 * 這是無法用 Lombok 註解自動生成的，需要手動撰寫。
 	 */
 	public OrderResponseDto(Orders order) {
-		this.orderId = order.getId();
+//		this.orderId = order.getId();
+		this.orderId = hashids.encode(order.getId());
 		this.memberId = order.getMembers().getMemberId(); 
 		this.storeId = order.getStores().getId(); 
 		this.storeName = order.getStores().getName();
@@ -66,7 +79,7 @@ public class OrderResponseDto {
 					.map(detail -> {
 						OrderDetailResponseDto detailDto = new OrderDetailResponseDto();
 						detailDto.setDetailId(detail.getId());
-						detailDto.setOrderId(orderId);
+//						detailDto.setOrderId(orderId);
 						detailDto.setProductName(detail.getProducts().getName());
 						detailDto.setProductImg(detail.getProducts().getImage());
 						detailDto.setQuantity(detail.getQuantity());

@@ -79,7 +79,7 @@ export const useOrderStore = defineStore('order', () => {
     }
 
     // 找會員訂單
-    async function findMemberOrders(memberId) {
+    async function findMemberOrders(memberId, page, size) {
 
         Swal.fire({
             text: "Loading...",
@@ -89,13 +89,21 @@ export const useOrderStore = defineStore('order', () => {
 
         try {
 
-            const response = await axiosapi.get(`/api/orders/members/${memberId}`);
+            const response = await axiosapi.get(`/api/orders/members/${memberId}`, {
+                params: {
+                    page: page - 1,
+                    size: size
+
+                }
+            });
 
             console.log("response.data", response.data);
-            if (response.data && response.data.length > 0) {
-                orders.value = response.data;
+            if (response.data) {
+                orders.value = response.data.content;
+                totalOrders.value = response.data.totalElements;
             } else {
                 orders.value = [];
+                totalOrders.value = 0;
             }
             Swal.close();
 
@@ -257,15 +265,11 @@ export const useOrderStore = defineStore('order', () => {
             //1. 處理搜尋文字(searchText)
             let requestBody = {};
 
-            if (!isNaN(parseInt(searchText)) && isFinite(searchText)) {
+            if (searchText && searchText.trim() !== '') {
                 //如果是數字，只傳給orderId
-                requestBody.orderId = parseInt(searchText);
-
-            } else {
-                //如果是字串
-                requestBody.storeNameLike = searchText,
-                    requestBody.productNameLike = searchText
-
+                requestBody.searchText = searchText;
+                requestBody.storeNameLike = searchText;
+                requestBody.productNameLike = searchText;
             }
             //2. 處理日期範圍
             if (searchDate && searchDate.length === 2) {

@@ -22,6 +22,7 @@ public class SpringConfig implements WebMvcConfigurer {
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/api/**") // 你的後端 API 前綴
+				// 將 allowedOrigins 改為 allowedOriginPatterns
 				.allowedOrigins("http://localhost:5173") // 前端開發位址
 				.allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS").allowedHeaders("*")
 //				.allowedHeaders("/login/**")
@@ -38,11 +39,20 @@ public class SpringConfig implements WebMvcConfigurer {
 		registry.addInterceptor(jwtInterCeptor)
 				.addPathPatterns("/api/**") //過濾路徑
 				.excludePathPatterns(
+						// 登入/註冊
 						"/api/login/**",
 						"/api/loginPost",
 						"/api/register",
 						"/api/registerPost",
-						"/api/stores",
+						
+						// 店家 / 商品 查詢 → 放行
+						"/api/stores",				// 店家清單
+						"/api/stores/*",          	// 店家詳情
+						"/api/stores/*/photo",      // 放行店家圖片
+					    "/api/products/*/photo",    // 放行商品圖片
+					    "/api/products/findByStore",
+			            
+					    // 靜態資源
 						"/",
 						"/**/*.css", 
 						"/**/*.js",

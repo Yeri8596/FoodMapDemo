@@ -39,6 +39,9 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	@Query("from Orders o where o.members.memberId = ?1")
 	List<Orders> findOrdersByMemberId(Integer memberId);
 
+	@Query("from Orders o where o.members.memberId = ?1 order by o.orderTime DESC")
+	Page<Orders> findOrdersByMemberId(Integer memberId, Pageable pgb);
+
 	// 用產品名稱找訂單(member)
 	@Query("from Orders o join o.orderDetails od where od.products.name like %?1%")
 	List<Orders> findOrdersByProductNameLike(String productName);
@@ -66,7 +69,8 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	List<Orders> findByOrderTimeBetween(LocalDateTime startDate, LocalDateTime endDate);
 
 	@Query("from Orders o " + " JOIN o.stores s" + " JOIN o.orderDetails od" + " JOIN od.products p" + " WHERE"
-			+ " (?1 IS NULL OR o.id = ?1) AND" + " (s.name LIKE %?2% OR p.name LIKE %?3%) AND"
+			+ " (?1 IS NULL OR o.id = ?1) AND"
+			+ "((?2 IS NULL AND ?3 IS NULL) OR s.name LIKE %?2% OR p.name LIKE %?3%) AND "
 			+ " (?4 IS NULL OR o.status = ?4) AND" + " (?5 IS NULL OR o.orderTime >= ?5) AND"
 			+ " (?6 IS NULL OR o.orderTime <= ?6)")
 	Page<Orders> findOrdersCombind(Integer orderId, String storeNameLike, String productNameLike,
