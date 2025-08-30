@@ -1,5 +1,6 @@
 package com.ispan.foodmap_final.utils;
 
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Date;
@@ -23,37 +24,36 @@ public class JwtUtil {
 
 	@Value("${jwt.token.expire}")
 	private long expire;
+
+	@Value("${jwt.secret}")
+	private String secret;
+
 	private String issuer = "ispan";
 	private byte[] sharedKey; // 用在簽章
 
 	@PostConstruct
 	public void init() {
 		// 需要長度是512-bit的金鑰以便使用HS512演算法
-		sharedKey = new byte[64];
-
-		SecureRandom secureRandom = new SecureRandom();
-		secureRandom.nextBytes(sharedKey);
+//		sharedKey = new byte[64];
+//
+//		SecureRandom secureRandom = new SecureRandom();
+//		secureRandom.nextBytes(sharedKey);
+		sharedKey = secret.getBytes(StandardCharsets.UTF_8);
 	}
 
 	public String createToken(String data) {
 		Instant now = Instant.now();
-		Instant expire = now.plusSeconds(this.expire * 60 * 24);//一天
+		Instant expire = now.plusSeconds(this.expire * 60 * 24);// 一天
 		try {
 			// 建立HMAC signer
 			JWSSigner signer = new MACSigner(sharedKey);
 
 			// 準備JWT主體
-			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-					.issuer(issuer)
-					.issueTime(Date.from(now))
-					.expirationTime(Date.from(expire))
-					.subject(data)
-					.build();
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().issuer(issuer).issueTime(Date.from(now))
+					.expirationTime(Date.from(expire)).subject(data).build();
 
 			// 建立HMAC保護的JWT
-			SignedJWT signedJWT = new SignedJWT(
-					new JWSHeader(JWSAlgorithm.HS512),
-					claimsSet);
+			SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.HS512), claimsSet);
 			signedJWT.sign(signer);
 
 			// 產生Token

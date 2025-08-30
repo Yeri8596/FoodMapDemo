@@ -148,15 +148,10 @@
 
 <script setup>
 import axiosapi from '@/plugins/axios';
-import { ref, reactive, onMounted } from 'vue'
-import { useMemberStore } from '@/stores/member'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-
-import { decodeJwtPayload } from '@/util/JwtUtil';
-
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia';
-
 
 // router
 const router = useRouter()
@@ -166,30 +161,8 @@ const auth = useAuthStore()
 // 頭像預設
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
 
-// const memberId = 1;// 之後 JWT 換掉
-const memberStore = useMemberStore();
-
-//取得MemberId //還在調整中
-// const auth = useAuthStore()
-
-// const memberId = computed(() => {
-//     const p = auth.jwtPayload
-//     if (!p) return auth.userId || ''
-//     if (p.userId != null) return String(p.userId)
-//     if (typeof p.sub === 'string') {
-//     try { return String(JSON.parse(p.sub).userId ?? '') } catch {}
-//     }
-//     return auth.userId || ''
-// })
-
-
-// const memberId = decodeJwtPayload(token)
-
-
-
-
 // tab 狀態
-const activeTab = ref('profile')
+const activeTab = ref('profile');
 
 // 個人檔案
 const form = reactive({
@@ -204,7 +177,7 @@ const form = reactive({
 
 // 錯誤提示
 const errors = reactive({
-    realName: false,
+    name: false,
     passwordNotMatch: false
 })
 
@@ -214,6 +187,30 @@ const passwordForm = reactive({
     confirmPassword: ''
 })
 
+// 撈會員資料
+async function fetchProfile() {
+    try {
+        const res = await axiosapi.get('/api/members/profile')
+        auth.profile = res.data
+
+        form.name = res.data.name || ''
+        form.phone = res.data.phone || ''
+        form.gender = res.data.gender || '不提供'
+        form.birthday = res.data.birthday || ''
+        if (res.data.address && res.data.address.includes('市')) {
+            const [city, area] = res.data.address.split('市')
+            form.city = city + '市'
+            form.area = area || '信義區'
+        }
+        if (res.data.profilePicture) {
+            avatarUrl.value = "data:image/jpeg;base64," + res.data.profilePicture
+            form.profilePicture = res.data.profilePicture
+        }
+    } catch (err) {
+        console.error("載入會員資料失敗", err)
+    }
+}
+
 // 初始化表單（直接從 auth.profile 填入）
 onMounted(() => {
     if (!auth.isAuthed) {
@@ -221,26 +218,40 @@ onMounted(() => {
         return
     }
 
+    // 若已有 profile → 填表單
     if (auth.profile) {
-        form.name = auth.profile.name || ''
-        form.phone = auth.profile.phone || ''
-        form.gender = auth.profile.gender || '不提供'
-        form.birthday = auth.profile.birthday || ''
-        if (auth.profile.address && auth.profile.address.includes('市')) {
-            const [city, area] = auth.profile.address.split('市')
-            form.city = city + '市'
-            form.area = area || '信義區'
-        }
-        if (auth.profile.profilePicture) {
-            avatarUrl.value = "data:image/jpeg;base64," + auth.profile.profilePicture
-            form.profilePicture = auth.profile.profilePicture
-        }
+        initForm(auth.profile)
+    } else if (auth.token) {
+        // 有 token 沒 profile → 撈資料
+        fetchProfile()
+    } else {
+        // 沒 token，watch 等 token 載入再撈
+        watch(() => auth.token, (token) => {
+            if (token) fetchProfile()
+        })
     }
 })
 
+// 拆出填表單邏輯，避免重複
+function initForm(profile) {
+    form.name = profile.name || ''
+    form.phone = profile.phone || ''
+    form.gender = profile.gender || '不提供'
+    form.birthday = profile.birthday || ''
+    if (profile.address && profile.address.includes('市')) {
+        const [city, area] = profile.address.split('市')
+        form.city = city + '市'
+        form.area = area || '信義區'
+    }
+    if (profile.profilePicture) {
+        avatarUrl.value = "data:image/jpeg;base64," + profile.profilePicture
+        form.profilePicture = profile.profilePicture
+    }
+}
+
 // 更新個人資料
 async function submitForm() {
-    errors.realName = !form.name
+    errors.name = !form.name
     if (errors.name) return
 
     const request = {
@@ -256,6 +267,7 @@ async function submitForm() {
     try {
         await axiosapi.put('/api/members/info', request)
         alert('會員資料更新成功！')
+        fetchProfile() // 更新完再拉一次最新資料
         // 重新拉一次會員資料 → 確保 Navbar / Profile 同步
     } catch (err) {
         alert('更新失敗')

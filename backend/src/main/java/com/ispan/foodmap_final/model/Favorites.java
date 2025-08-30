@@ -35,11 +35,11 @@ public class Favorites {
 	private Integer favoriteId;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "members_id")
+	@JoinColumn(name = "members_id", referencedColumnName = "member_id")
 	private Members members;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "stores_id")
+	@JoinColumn(name = "stores_id", referencedColumnName = "store_id")
 	private Stores stores;
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")

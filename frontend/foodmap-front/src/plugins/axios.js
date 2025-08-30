@@ -1,3 +1,4 @@
+import router from "@/router/router";
 import axios from "axios";
 
 const axiosapi = axios.create({
@@ -8,8 +9,10 @@ const axiosapi = axios.create({
 
 // 每次請求帶上 token（支援記住我 or 只本次）
 axiosapi.interceptors.request.use((cfg) => {
-    const t = localStorage.getItem('token') ;
-    if (t) cfg.headers.Authorization = `Bearer ${t}`;
+    const t = localStorage.getItem('token') || sessionStorage.getItem('token');
+    if (t) {
+        cfg.headers.Authorization = `Bearer ${t}`;
+    }
     return cfg;
 });
 
@@ -19,6 +22,7 @@ axiosapi.interceptors.response.use(
     (err) => {
         if (err?.response?.status === 401) {
             localStorage.removeItem('token');
+            sessionStorage.removeItem('token');
             // 你也可以在這裡用 
             //window.location = '/login'
         }
@@ -30,12 +34,12 @@ axiosapi.interceptors.response.use(
 axiosapi.interceptors.response.use(
     res => res,
     err => {
-    const status = err?.response?.status
-    if (status === 403) {
-    const from = router.currentRoute.value.fullPath || '/'
-      router.push({ name: 'Error403', query: { to: '/' } }) // 或把 to 設為 from
-    }
-    return Promise.reject(err)
+        const status = err?.response?.status
+        if (status === 403) {
+            const from = router.currentRoute.value.fullPath || '/'
+            router.push({ name: 'Error403', query: { to: '/' } }) // 或把 to 設為 from
+        }
+        return Promise.reject(err)
     }
 )
 

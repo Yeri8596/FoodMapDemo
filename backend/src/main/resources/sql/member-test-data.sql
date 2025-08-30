@@ -5,12 +5,12 @@
 ----------------------------------------------------
 -- 建立使用者 (User)
 ----------------------------------------------------
-INSERT INTO dbo.users (user_id, user_email, user_password_hash, user_type) VALUES
-(1, 'member1@example.com', 'test123', 'MEMBER'),
-(2, 'member2@example.com', 'test123', 'MEMBER'),
-(3, 'member3@example.com', 'test123', 'MEMBER'),
-(4, 'store1@example.com', 'test123', 'STORE'),
-(5, 'store2@example.com', 'test123', 'STORE'),
+INSERT INTO dbo.users (user_email, user_password_hash, user_type) VALUES
+('member1@example.com', 'test123', 'MEMBER'),
+('member2@example.com', 'test123', 'MEMBER'),
+('member3@example.com', 'test123', 'MEMBER'),
+('store1@example.com', 'test123', 'STORE'),
+('store2@example.com', 'test123', 'STORE'),
 
 ----------------------------------------------------
 -- 建立會員 (Member)

@@ -37,32 +37,39 @@ public class JwtInterCeptor implements HandlerInterceptor {
 //        return true;
 //    }
 
-    @Override
-    public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object h) throws Exception {
-        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) return true;
+	@Override
+	public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object h) throws Exception {
+		String uri = req.getRequestURI();
+		if ("OPTIONS".equalsIgnoreCase(req.getMethod()))
+			return true;
 
-        String auth = req.getHeader("Authorization");
-        if (auth == null || !auth.startsWith("Bearer ")) {
-            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            res.setContentType("application/json;charset=UTF-8");
-            res.getWriter().write("{\"message\":\"Missing or bad Authorization header\"}");
-            System.out.println("[JWT] 401: missing/bad header, uri=" + req.getRequestURI());
-            return false;
-        }
-        String token = auth.substring(7);
-        String data = jwtUtil.validateToken(token); // 你的工具方法
-        if (data == null || data.isBlank()) {
-            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            res.setContentType("application/json;charset=UTF-8");
-            res.getWriter().write("{\"message\":\"Invalid or expired token\"}");
-            System.out.println("[JWT] 401: invalid/expired token, uri=" + req.getRequestURI());
-            return false;
-        }
-        req.setAttribute("authUser", new JSONObject(data));
-        
-        return true;
-    }
-    
+		// 放行 logoutPost
+		if (uri.contains("/api/logoutPost")) {
+			return true;
+		}
+
+		String auth = req.getHeader("Authorization");
+		if (auth == null || !auth.startsWith("Bearer ")) {
+			res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			res.setContentType("application/json;charset=UTF-8");
+			res.getWriter().write("{\"message\":\"Missing or bad Authorization header\"}");
+			System.out.println("[JWT] 401: missing/bad header, uri=" + req.getRequestURI());
+			return false;
+		}
+		String token = auth.substring(7);
+		String data = jwtUtil.validateToken(token); // 你的工具方法
+		if (data == null || data.isBlank()) {
+			res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			res.setContentType("application/json;charset=UTF-8");
+			res.getWriter().write("{\"message\":\"Invalid or expired token\"}");
+			System.out.println("[JWT] 401: invalid/expired token, uri=" + req.getRequestURI());
+			return false;
+		}
+		req.setAttribute("authUser", new JSONObject(data));
+
+		return true;
+	}
+
 //	// 測試過濾權限
 //    private void redirectToLogin(HttpServletResponse res, String uri) throws IOException {
 //        if (uri.startsWith("/member")) {
@@ -75,24 +82,19 @@ public class JwtInterCeptor implements HandlerInterceptor {
 //            res.sendRedirect("/");
 //        }
 //    }
-    
-    
-    
-    @Autowired
-    private JwtUtil jwtUtil;
 
-    private JSONObject processAuthorizationHeader(String auth) {
-        if (auth != null && auth.length() != 0 && auth.startsWith("Bearer ")) {
-            String token = auth.substring(7); // 移除前綴的'Bearer '
-            String data = jwtUtil.validateToken(token);
-            if (data != null && data.length() != 0) {
-                return new JSONObject(data);
-            }
-        }
-        return null;
-    }
-    
-    
-    
+	@Autowired
+	private JwtUtil jwtUtil;
+
+	private JSONObject processAuthorizationHeader(String auth) {
+		if (auth != null && auth.length() != 0 && auth.startsWith("Bearer ")) {
+			String token = auth.substring(7); // 移除前綴的'Bearer '
+			String data = jwtUtil.validateToken(token);
+			if (data != null && data.length() != 0) {
+				return new JSONObject(data);
+			}
+		}
+		return null;
+	}
 
 }

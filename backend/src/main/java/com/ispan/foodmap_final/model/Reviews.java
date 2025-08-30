@@ -35,12 +35,12 @@ public class Reviews {
 	private Integer reviewId;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "members_id")
+	@JoinColumn(name = "members_id", referencedColumnName = "member_id")
 	@JsonIgnore
 	private Members members;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "stores_id")
+	@JoinColumn(name = "stores_id", referencedColumnName = "store_id")
 	@JsonIgnore
 	private Stores stores;
 

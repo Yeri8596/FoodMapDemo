@@ -60,8 +60,9 @@ public class MembersController {
 			return ResponseEntity.status(401).build(); // 未登入
 		}
 
-		// 2. 從 authUser 拿 email → 查詢會員資料
+		// 2. 從 authUser 拿 id → 查詢會員資料
 		Integer userId = authUser.getInt("userId");
+
 		Optional<MemberResponseDto> optionalDto = membersService.findByUserId(userId);
 
 		if (optionalDto.isEmpty()) {

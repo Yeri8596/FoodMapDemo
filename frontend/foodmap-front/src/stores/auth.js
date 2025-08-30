@@ -2,8 +2,6 @@ import { defineStore } from 'pinia';
 import api from '@/plugins/axios';
 import { decodeJwtPayload } from '@/util/JwtUtil';
 
-
-
 function isExpired(token) {
     const p = decodeJwtPayload(token);
     if (!p?.exp) return false;               // 沒 exp 就不主動判斷過期
@@ -13,15 +11,12 @@ function isExpired(token) {
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
-        token: localStorage.getItem('token') || '',
-
-        email: localStorage.getItem('email') || '',
-        userId: localStorage.getItem('userId') || '',
-        userType: localStorage.getItem('userType') || '',
-        remember: false, // 記住我
-
-        profile: false, // 新增：存完整會員資料
-
+        token: localStorage.getItem('token') || sessionStorage.getItem('token') || '',
+        email: localStorage.getItem('email') || sessionStorage.getItem('email') || '',
+        userId: localStorage.getItem('userId') || sessionStorage.getItem('userId') || '',
+        userType: localStorage.getItem('userType') || sessionStorage.getItem('userType') || '',
+        remember: localStorage.getItem('remember') === '1', // 記住我
+        profile: null, // 新增：存完整會員資料
     }),
     getters: {
         isAuthed: (s) => !!s.token && !isExpired(s.token),
@@ -30,10 +25,6 @@ export const useAuthStore = defineStore('auth', {
         isMember: (s) => String(s.userType).toLowerCase() === 'member',
         isStore: (s) => String(s.userType).toLowerCase() === 'store',
 
-        // 若 state 沒同步過，也可臨時從 token 解析（保險）
-        // memberId: (s) => s.userId || extractClaims(s.token).userId,
-
-        // 安全取 memberId：優先 state.userId，否則從 token.sub 解析 (測試加上來 By錦鴻)
         memberId: (s) => {
             const payload = decodeJwtPayload(s.token);
             try {
@@ -43,64 +34,62 @@ export const useAuthStore = defineStore('auth', {
                 return s.userId || '';
             }
         },
-
-        // 改名為 resolvedUserType，避免和 state.userType 撞名 (測試加上來 By錦鴻)
-        // resolvedUserType: (s) => {
-        //     const payload = decodeJwtPayload(s.token);
-        //     try {
-        //         const subObj = payload?.sub ? JSON.parse(payload.sub) : {};
-        //         return s.userType || subObj.userType || '';
-        //     } catch {
-        //         return s.userType || '';
-        //     }
-        // },
     },
     actions: {
         setRemember(v) {
-
-            this.remember = !!v;
             this.remember = !!v;
             localStorage.setItem('remember', this.remember ? '1' : '');
-            // if (this.token) {
-            // 依「記住我」把 token 放正確的存放區
-            // if (this.remember) {
-            localStorage.setItem('token', this.token);
-            //     sessionStorage.removeItem('token'); }
-            // else { sessionStorage.setItem('token', this.token); localStorage.removeItem('token'); }
-            // }
+            if (this.token) {
+                this._persistToken(this.token);
+                this._persistProfile({
+                    email: this.email,
+                    userId: this.userId,
+                    userType: this.userType,
+                });
+                // 依「記住我」把 token 放正確的存放區
+                // if (this.remember) {
+                // localStorage.setItem('token', this.token);
+                //     sessionStorage.removeItem('token'); }
+                // else { sessionStorage.setItem('token', this.token); localStorage.removeItem('token'); }
+            }
         },
 
         _persistToken(token) {
             this.token = token || '';
-            enabled: true;
+
             // 記住我 → 存 localStorage；否則存 sessionStorage
-            // if (this.remember) {
-            localStorage.setItem('token', this.token);
-            //     sessionStorage.removeItem('token');
-            // } else {
-            //     sessionStorage.setItem('token', this.token);
-            //     localStorage.removeItem('token');
-            // }
+            if (this.remember) {
+                localStorage.setItem('token', this.token);
+                sessionStorage.removeItem('token');
+            } else {
+                sessionStorage.setItem('token', this.token);
+                localStorage.removeItem('token');
+            }
         },
         _persistProfile({ email, userId, userType }) {
             // enabled: true,
             this.email = email || '';
             this.userId = userId || '';
             this.userType = userType || '';
-            // if(this.email!=(null || '')){
+            if (this.remember) {
                 localStorage.setItem('email', this.email);
                 localStorage.setItem('userId', this.userId);
                 localStorage.setItem('userType', this.userType);
-            // }else{
-            //     return null;
-            // }
-
-
+                sessionStorage.removeItem('email');
+                sessionStorage.removeItem('userId');
+                sessionStorage.removeItem('userType');
+            } else {
+                sessionStorage.setItem('email', this.email);
+                sessionStorage.setItem('userId', this.userId);
+                sessionStorage.setItem('userType', this.userType);
+                localStorage.removeItem('email');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('userType');
+            }
         },
 
         async login(identifier, password, userType) {
             const { data } = await api.post('/api/loginPost', { email: identifier, password, userType });
-
             console.log(data);
 
             if (!data?.success || !data?.token) {
@@ -111,16 +100,12 @@ export const useAuthStore = defineStore('auth', {
             }
             // 儲存 token / userId / userType
             this._persistToken(data.token);
-
             this._persistProfile({ email: data.email || identifier, userId: data.userId, userType: data.userType });
-
-            enabled: true;
             // this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
-
 
             try {
                 const res = await api.get(`/api/members/profile`, {
-                    headers: { Authorization: `Bearer ${this.token}` }
+                    headers: { Authorization: `Bearer ${data.token}` }
                 });
                 this.profile = res.data;
             } catch (err) {
@@ -166,30 +151,35 @@ export const useAuthStore = defineStore('auth', {
                 console.error("載入會員資料失敗", err);
                 this.profile = null;
             }
-            
         },
 
         async logout() {
             try {
-                await api.post('/api/logoutPost', null, { withCredentials: true });
+                await api.post('/api/logoutPost', null, {
+                    headers: {
+                        Authorization: `Bearer ${this.token}`
+                    }
+                });
             } catch (e) {
-
+                console.error('登出失敗', e);
             }
 
             this.email = '';
             this.token = '';
             this.userId = '';
             this.userType = '';
-
-            localStorage.removeItem('email');
-
             this.profile = null;
 
-
             localStorage.removeItem('token');
-            localStorage.removeItem('userType');
+            localStorage.removeItem('email');
             localStorage.removeItem('userId');
+            localStorage.removeItem('userType');
+            localStorage.removeItem('remember');
+
             sessionStorage.removeItem('token');
+            sessionStorage.removeItem('email');
+            sessionStorage.removeItem('userId');
+            sessionStorage.removeItem('userType');
 
             ['token', 'access_token', 'refresh_token'].forEach((name) => {
                 document.cookie = `${name}=; Max-Age=0; path=/`;
@@ -199,7 +189,6 @@ export const useAuthStore = defineStore('auth', {
                     document.cookie = `${name}=; Max-Age=0; path=/; domain=${root}`;
                 }
             });
-
         },
     },
 });

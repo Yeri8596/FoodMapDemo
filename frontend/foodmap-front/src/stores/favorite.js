@@ -21,7 +21,6 @@ export const useFavoriteStore = defineStore('favorite', () => {
     }
 
     // 新增收藏
-
     async function addFavorite(memberId, storeId) {
         try {
             const response = await axiosapi.post(`/api/favorites`, {
@@ -37,7 +36,6 @@ export const useFavoriteStore = defineStore('favorite', () => {
     }
 
     // 取消收藏
-
     async function removeFavorite(memberId, storeId) {
         try {
 
@@ -51,30 +49,20 @@ export const useFavoriteStore = defineStore('favorite', () => {
         }
     }
 
-    //切換邏輯
+    // 切換收藏狀態
     async function toggleFavorite(memberId, storeId) {
-        if (isFavorite.value) {
-            await removeFavorite(memberId, storeId);
-        } else {
-            await addFavorite(memberId, storeId);
+        try {
+            const response = await axiosapi.post(`/api/favorites/toggle`, {
+                memberId, storeId
+            });
+            console.log("切換收藏結果:", response.data.favorited);
+            if (response.data) {
+                isFavorite.value = response.data.favorited;
+            }
+        } catch (error) {
+            console.error("切換收藏失敗", error);
         }
     }
-
-    // 切換單筆商店的收藏
-    // async function toggleFavorite(memberId, storeId) {
-    //     try {
-
-    //         const response = await axiosapi.post(`/api/favorites/toggle`, {
-    //             memberId, storeId
-    //         });
-    //         console.log("reponse.favorite", response.data.favorited);
-    //         if (response.data) {
-    //             isFavorite.value = response.data.favorited;
-    //         };
-    //     } catch (error) {
-    //         console.log("error", error);
-    //     }
-    // }
 
     return {
         isFavorite,

@@ -25,13 +25,19 @@ import lombok.Setter;
 @Table(name = "members")
 public class Members {
 
+	// 主鍵：會員編號
 	@Id
 	@Column(name = "member_id")
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer memberId;
 
-	@JoinColumn(name = "users_id")
+	// 一對一：對應 users 表，唯一且不可為空
 	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "users_id", // FK 欄位
+			referencedColumnName = "user_id", // 對應 User.userId
+			nullable = false, // 一定要有對應的 user
+			unique = true // 一個 user 只能對應一個 member
+	)
 	private User users;
 
 	@Column(name = "member_phone", length = 20)
