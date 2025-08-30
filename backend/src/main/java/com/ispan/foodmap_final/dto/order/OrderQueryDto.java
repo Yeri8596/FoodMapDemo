@@ -14,7 +14,7 @@ import lombok.Data;
 @Data
 public class OrderQueryDto {
 
-	private Integer orderId;
+	private String searchText; // 💡 新增這個通用搜尋欄位
 
 	private String storeNameLike;
 

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
@@ -16,6 +17,7 @@ import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ispan.foodmap_final.controller.CartRestController;
+import com.ispan.foodmap_final.controller.OrdersRestController;
 import com.ispan.foodmap_final.dto.order.OrderDetailDto;
 import com.ispan.foodmap_final.dto.order.OrderRequestDto;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
@@ -36,7 +38,6 @@ import com.ispan.foodmap_final.repository.StoresRepository;
 @Service
 public class OrderService {
 
-	private final CartRestController cartRestController;
 
 	// 放商業邏輯，不對資料庫下指令(DAO)
 
@@ -55,9 +56,10 @@ public class OrderService {
 	@Autowired
 	private ProductsRespository productRepo;
 
-	OrderService(CartRestController cartRestController) {
-		this.cartRestController = cartRestController;
-	}
+	@Autowired
+	private Hashids hashids;
+
+
 
 	// 1. 新增訂單
 	// 價格計算、庫存檢查、建立實體並儲存到資料庫
@@ -72,7 +74,7 @@ public class OrderService {
 	// 待研究EcPay 綠界金流串接API
 	// 回傳orderId
 	@Transactional
-	public Integer createOrder(OrderRequestDto orderDto) {
+	public String createOrder(OrderRequestDto orderDto) {
 
 		// 1-1.驗證會員和店家是否存在
 
@@ -159,9 +161,9 @@ public class OrderService {
 		}
 
 		Orders saveOrder = orderRepo.save(newOrder);
-		return saveOrder.getId();
-	}
 
+		return hashids.encode(saveOrder.getId());
+	}
 	// 2. 查詢訂單
 	// 根據訂單 ID 查詢單一訂單。
 	// 根據會員 ID 查詢該會員的所有訂單。
@@ -171,16 +173,19 @@ public class OrderService {
 	// 多條件查詢
 	public Page<OrderResponseDto> findOrderCombined(Integer orderId, String storeNameLike, String productNameLike,
 			Orders.orderStatus status, LocalDateTime startDate, LocalDateTime endDate, Integer page, Integer size) {
-
+		
+		System.out.println("內層service//////"+orderId);
+		
 		if (storeNameLike != null && storeNameLike.trim().isEmpty()) {
 			storeNameLike = null;
-		}
-		;
+			
+		}		;
 		if (productNameLike != null && productNameLike.trim().isEmpty()) {
 			productNameLike = null;
 		}
 		;
-
+//		System.out.println("storeNameLike" + storeNameLike);
+//		System.out.println("productNameLike" + productNameLike);
 		// 創建 Pageable 物件
 		// page: 頁碼 (從0開始), size: 每頁筆數
 		Pageable pgb = PageRequest.of(page, size);
@@ -197,24 +202,34 @@ public class OrderService {
 		PageRequest pgb = PageRequest.of(page, size);
 
 		Page<Orders> orders = orderRepo.findAll(pgb);
-//		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
+
 		return orders.map(OrderResponseDto::new);
 	}
 
 	// 查詢訂單by orderId
-	public Optional<OrderResponseDto> findOrdersByOrderId(Integer orderId) {
-		Optional<Orders> opOrders = orderRepo.findById(orderId);
+	public Optional<OrderResponseDto> findOrdersByOrderId(String hashId) {
 
-		return opOrders.map(OrderResponseDto::new);
+		long[] decodeLongIds = hashids.decode(hashId);
+
+		if (decodeLongIds.length > 0) {
+			long originLongId = decodeLongIds[0];
+			Integer orderId = (int) originLongId;
+			
+			Optional<Orders> opOrders = orderRepo.findById(orderId);
+
+			return opOrders.map(OrderResponseDto::new);
+		}
+		 // 5. 如果解碼失敗（陣列長度為0），直接回傳空的 Optional
+	    return Optional.empty();
 	}
 
 	// 查詢訂單by memberId
 	public Page<OrderResponseDto> findOrdersByMemberId(Integer memberId, Integer page, Integer size) {
-		
+
 		Pageable pgb = PageRequest.of(page, size);
-		
+
 		Page<Orders> orders = orderRepo.findOrdersByMemberId(memberId, pgb);
-		
+
 //		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return orders.map(OrderResponseDto::new);
 	}
@@ -262,8 +277,16 @@ public class OrderService {
 	}
 
 	// 查詢訂單by orderId或店名(admin)
-	public List<OrderResponseDto> findOrderByIdOrStoreName(Integer orderId, String storeNameLike,
+	public List<OrderResponseDto> findOrderByIdOrStoreName(String hashId, String storeNameLike,
 			String productNameLike) {
+		
+		long[] decodeLongIds = hashids.decode(hashId);
+		Integer orderId = null;
+		if (decodeLongIds.length > 0) {
+			long originLongId = decodeLongIds[0];
+			orderId = (int) originLongId;
+		}
+		
 		List<Orders> orders = orderRepo.findOrdersByIdOrStoreName(orderId, storeNameLike, productNameLike);
 		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return collect;
@@ -276,32 +299,39 @@ public class OrderService {
 		return collect;
 	}
 
-	// 以最新訂單排序，每頁5筆
-	public List<Orders> findLatestOrders() {
-		PageRequest pgb = PageRequest.of(0, 5, Sort.Direction.DESC, "orderTime");
-
-		Page<Orders> page = orderRepo.findLatestOrder(pgb);
-
-		List<Orders> result = page.getContent();
-
-		return result;
-	}
-
-	// 訂單第X頁切換
-	public Page<Orders> findOrderByPage(Integer pageNumber) {
-		PageRequest pgb = PageRequest.of(pageNumber - 1, 10, Direction.DESC, "orderTime");
-
-		Page<Orders> page = orderRepo.findAll(pgb);
-
-		return page;
-	}
+//	// 以最新訂單排序，每頁5筆
+//	public List<Orders> findLatestOrders() {
+//		PageRequest pgb = PageRequest.of(0, 5, Sort.Direction.DESC, "orderTime");
+//
+//		Page<Orders> page = orderRepo.findLatestOrder(pgb);
+//
+//		List<Orders> result = page.getContent();
+//
+//		return result;
+//	}
+//
+//	// 訂單第X頁切換
+//	public Page<Orders> findOrderByPage(Integer pageNumber) {
+//		PageRequest pgb = PageRequest.of(pageNumber - 1, 10, Direction.DESC, "orderTime");
+//
+//		Page<Orders> page = orderRepo.findAll(pgb);
+//
+//		return page;
+//	}
 
 	// 3.更新訂單狀態
 	@Transactional
-	public Orders updateStatus(Integer orderId, OrderStatusUpdateDto updateDto) {
-
+	public Orders updateStatus(String hashId, OrderStatusUpdateDto updateDto) {
+		
+		long[] decodeLongIds = hashids.decode(hashId);
+		Integer orderId = null;
+		if (decodeLongIds.length > 0) {
+			long originLongId = decodeLongIds[0];
+			orderId = (int) originLongId;
+		}
+		
 		Optional<Orders> opOrder = orderRepo.findById(orderId);
-
+		
 		if (!opOrder.isPresent()) {
 			throw new IllegalArgumentException("錯誤:輸入的訂單不得為空");
 		}
@@ -314,7 +344,15 @@ public class OrderService {
 
 	// 3.2 將訂單更新為Paid
 
-	public Orders markAsPaid(Integer orderId) {
+	public Orders markAsPaid(String hashId) {
+		
+		long[] decodeLongIds = hashids.decode(hashId);
+		Integer orderId = null;
+		if (decodeLongIds.length > 0) {
+			long originLongId = decodeLongIds[0];
+			orderId = (int) originLongId;
+		}
+		
 		Optional<Orders> opOrder = orderRepo.findById(orderId);
 		if (!opOrder.isPresent()) {
 			throw new IllegalArgumentException("錯誤:輸入的訂單不得為空");
@@ -326,7 +364,16 @@ public class OrderService {
 
 	// 4. 取消訂單
 	@Transactional
-	public Orders cancelOrder(Integer orderId) {
+	public Orders cancelOrder(String hashId) {
+		
+		long[] decodeLongIds = hashids.decode(hashId);
+		Integer orderId = null;
+		if (decodeLongIds.length > 0) {
+			long originLongId = decodeLongIds[0];
+			orderId = (int) originLongId;
+		}
+		
+		
 		Optional<Orders> opOrder = orderRepo.findById(orderId);
 		if (!opOrder.isPresent()) {
 			throw new IllegalArgumentException("錯誤:輸入的訂單不得為空");
@@ -344,8 +391,15 @@ public class OrderService {
 
 	// 5. 刪除訂單(軟刪除)
 	@Transactional
-	public Orders deleteOrdersById(Integer orderId) {
-
+	public Orders deleteOrdersById(String hashId) {
+		
+		long[] decodeLongIds = hashids.decode(hashId);
+		Integer orderId = null;
+		if (decodeLongIds.length > 0) {
+			long originLongId = decodeLongIds[0];
+			orderId = (int) originLongId;
+		}
+		
 		Optional<Orders> op = orderRepo.findById(orderId);
 		if (!op.isPresent()) {
 			throw new IllegalArgumentException("錯誤:查無此訂單");

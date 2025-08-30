@@ -6,7 +6,7 @@ import { useRoute } from "vue-router";
 
 const orderStore = useOrderStore();
 const route = useRoute();
-const orderId = Number(route.params.id);
+const orderId = route.params.id;
 const { adminNotes } = storeToRefs(orderStore);
 const currentStatus = ref('');
 

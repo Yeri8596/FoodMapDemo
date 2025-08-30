@@ -265,15 +265,11 @@ export const useOrderStore = defineStore('order', () => {
             //1. 處理搜尋文字(searchText)
             let requestBody = {};
 
-            if (!isNaN(parseInt(searchText)) && isFinite(searchText)) {
+            if (searchText && searchText.trim() !== '') {
                 //如果是數字，只傳給orderId
-                requestBody.orderId = parseInt(searchText);
-
-            } else {
-                //如果是字串
-                requestBody.storeNameLike = searchText,
-                    requestBody.productNameLike = searchText
-
+                requestBody.searchText = searchText;
+                requestBody.storeNameLike = searchText;
+                requestBody.productNameLike = searchText;
             }
             //2. 處理日期範圍
             if (searchDate && searchDate.length === 2) {

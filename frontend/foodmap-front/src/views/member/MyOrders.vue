@@ -41,7 +41,7 @@ const handlePageChange = (newPage) => {
                     <div class="product-image-placeholder" :class="`image-bg`"></div>
                     <div class="card-info">
                         <div class="store-name">{{ order.storeName }}</div>
-                        <div class="main-product-name">{{ order.orderDetails[0].productName }}</div>
+                        <div class="main-product-name">訂單編號：{{ order.orderId }}</div>
                         <div>
                             <span class="detail-label">取貨時間：</span>
                             <span class="detail-value">{{ order.pickupDate }} {{ order.pickupTime }}</span>

@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,27 +21,30 @@ public class EcpayService {
 	@Autowired
 	private OrderService orderService;
 
-	// 產生付款表單
-	public String ecpayCheckout(Integer orderId) {
+	@Autowired
+	private Hashids hashids;
 
-		Optional<OrderResponseDto> opOrder = orderService.findOrdersByOrderId(orderId);
-		OrderResponseDto dto = new OrderResponseDto();
-		if (opOrder.isPresent()) {
-			dto = opOrder.get();
-			dto.getOrderTotalAmount();
-		}
+	// 產生付款表單
+	public String ecpayCheckout(String hashId) {
+
+			Optional<OrderResponseDto> opOrder = orderService.findOrdersByOrderId(hashId);
+			OrderResponseDto dto = new OrderResponseDto();
+			if (opOrder.isPresent()) {
+				dto = opOrder.get();
+				dto.getOrderTotalAmount();
+			}
 
 //		System.out.println("ecpayCheckout內層" + orderId);
 //		String uuId = UUID.randomUUID().toString().replace("-", "");
 
-		String orderString = String.valueOf(orderId);
+//		String orderString = String.valueOf(orderId);
 
 		AllInOne all = new AllInOne("");
 
 		AioCheckOutALL obj = new AioCheckOutALL();
 
 		// MerchantTradeNo : 必填 特店訂單編號 (不可重複，因此需要動態產生)
-		obj.setMerchantTradeNo(new String("FoodMapWebSite" + orderString));
+		obj.setMerchantTradeNo(new String("FoodMapWebSite" + hashId));
 
 		obj.setMerchantTradeDate(new SimpleDateFormat("yyyy/MM/dd HH:mm:ss").format(new java.util.Date()));
 

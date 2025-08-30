@@ -7,7 +7,9 @@ public class OrderDetailResponseDto {
 	
 	private Integer detailId;
 	
-	private Integer orderId;
+	private String orderId;
+	
+//	private String hashId;
 	
 	private String productName;
 	

@@ -3,20 +3,22 @@ package com.ispan.foodmap_final.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
 import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.repository.OrderDetailsRepository;
-import com.ispan.foodmap_final.repository.OrdersRepositoy;
-import com.ispan.foodmap_final.repository.ProductsRespository;
 
 @Service
 public class OrderDetailService {
 
 	@Autowired
 	private OrderDetailsRepository odRepo;
+	
+	@Autowired
+	private Hashids hashids;
 
 	// od 通常沒有新稱、更新、刪除功能，通常寫在order中
 	
@@ -34,9 +36,9 @@ public class OrderDetailService {
 		
 		for(OrderDetails detail: detailList) {
 			OrderDetailResponseDto dto = new OrderDetailResponseDto();
+			
 			dto.setDetailId(detail.getId());
-			dto.setOrderId(detail.getOrders().getId());
-//			dto.setProductId(detail.getProducts().getId());
+			dto.setOrderId(hashids.encode(detail.getOrders().getId()));
 			dto.setProductImg(detail.getProducts().getImage());
 			dto.setUnitPrice(detail.getProducts().getPrice());
 			dto.setQuantity(detail.getQuantity());

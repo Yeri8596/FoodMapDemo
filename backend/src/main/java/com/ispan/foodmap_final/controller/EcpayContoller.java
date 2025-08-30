@@ -39,9 +39,9 @@ public class EcpayContoller {
 	 */
 	
 	@PostMapping("/ecpayCheckout/{orderId}")
-	public String ecpayCheckout(@PathVariable Integer orderId) {
-		System.out.println("ecpayCheckout" + orderId);
-		String aioCheckOutAllForm = ecpayService.ecpayCheckout(orderId);
+	public String ecpayCheckout(@PathVariable String hashId) {
+		System.out.println("ecpayCheckout" + hashId);
+		String aioCheckOutAllForm = ecpayService.ecpayCheckout(hashId);
 
 		return aioCheckOutAllForm;
 	}
@@ -106,12 +106,11 @@ public class EcpayContoller {
 				try {
 					System.out.println(merchantTradeNo);
 					System.out.println(rtnCode);
-					Integer orderId = Integer.valueOf(merchantTradeNo.replace("FoodMapWebSite", "")); // 前綴sasa要調整
-																										// 因為merchantTradeNo
-																										// 超過integer長度
-					orderService.markAsPaid(orderId);
+					String hashId = merchantTradeNo.replace("FoodMapWebSite", ""); 
+																										
+					orderService.markAsPaid(hashId);
 
-					System.out.println("✅ 已將 orderId " + orderId + " 設為 Paid");
+					System.out.println("✅ 已將 hashId " + hashId + " 設為 Paid");
 
 				} catch (Exception e) {
 					System.out.println("❌ 無法解析 orderId 或更新失敗：" + e.getMessage());
