@@ -67,17 +67,20 @@
                             <template #header>
                                 <h5 class="modal-title">新增菜單項目</h5>
                             </template>
+
                             <template #body>
-                                <AddProductForm ref="addProductForm" :categories="productCategories"
-                                    @product-added="handleAddProduct" />
+                                <AddProductForm
+                                ref="addProductForm"
+                                :categories="productCategories"
+                                @product-added="handleAddProduct"  
+                                />
                             </template>
+
                             <template #footer>
-                                <button type="button" class="btn btn-secondary"
-                                    @click="openAddProductModal = false">取消</button>
+                                <button type="button" class="btn btn-secondary" @click="closeAddProductModal">取消</button>
                                 <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
                             </template>
                         </Modal>
-
                         <a href="#" class="list-group-item list-group-item-action">
                             <i class="bi bi-power me-2"></i> 暫停線上營業
                         </a>
@@ -88,18 +91,16 @@
                 </div>
             </div>
 
-            <!-- 右側銷售趨勢 -->
             <div class="col-lg-8">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">近 7 日銷售趨勢</h5>
+                    <h5 class="mb-0">近 7 日銷售趨勢</h5>
                     </div>
                     <div class="card-body">
-                        <p class="text-center text-muted py-5">圖表顯示區塊</p>
+                    <canvas ref="salesChart"></canvas>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 </template>
@@ -109,6 +110,8 @@ import api from '@/plugins/axios'
 import Swal from 'sweetalert2'
 import Modal from '@/components/Modal.vue'
 import AddProductForm from '@/components/products/AddProductForm.vue'
+import { useBadgeStore } from '@/stores/badge';
+import Chart from 'chart.js/auto'
 
 export default {
     name: 'DashboardHome',
@@ -125,20 +128,32 @@ export default {
                 pendingOrders: 0,
                 rating: 0.0, // 初始為 0.0
             },
+            chart: null, // 保存圖表實例
             isAddModalVisible: false,
             productCategories: [],
             isLoading: true,
-        };
-    },
+            };
+        },
 
     // 第一次進入會跑 mounted
     mounted() {
         this.initDashboard();
+        this.$nextTick(() => this.loadSalesChart())
     },
 
     // 切頁回來（keep-alive）會跑 activated
     activated() {
         this.initDashboard();
+        this.loadSalesChart()
+
+    },
+
+    beforeUnmount() {              // ✅ 組件卸載時銷毀圖表
+    if (this.chart) this.chart.destroy()
+    },
+
+    deactivated() {                // ✅ keep-alive 離開時銷毀，避免重複綁定
+        if (this.chart) this.chart.destroy()
     },
 
     methods: {
@@ -150,18 +165,67 @@ export default {
         },
 
         // 總覽數據
-        async fetchDashboardData() {
-            this.isLoading = true;
-            try {
-                const response = await api.get("/api/stores/dashboard");
-                this.summary = { ...this.summary, ...response.data };
-            } catch (error) {
-                console.error("載入總覽數據失敗:", error);
-                Swal.fire('錯誤', '無法載入總覽數據，請稍後再試。', 'error');
-            } finally {
-                this.isLoading = false;
-            }
+        
+    async fetchDashboardData() {
+        this.isLoading = true
+        try {
+            const { data } = await api.get('/api/stores/dashboard')
+            this.summary = { ...this.summary, ...data }
+            const badge = useBadgeStore()
+            badge.setPending(this.summary.pendingOrders)
+        } catch (err) {
+            console.error('載入總覽數據失敗:', err)
+            Swal.fire('錯誤', '無法載入總覽數據，請稍後再試。', 'error')
+        } finally {
+            this.isLoading = false
+        }
         },
+
+    async loadSalesChart() {
+        try {
+        const { data } = await api.get('/api/stores/GET/analytics/last7days')
+        const labels  = data.map(d => d.date)
+        const revenue = data.map(d => d.revenue)
+
+    // 等待 DOM 有 canvas
+        await this.$nextTick()
+        const canvas = this.$refs.salesChart
+        if (!canvas || !(canvas instanceof HTMLCanvasElement)) {
+            console.error('找不到 canvas，ref:', canvas)
+            return
+        }
+        const ctx = canvas.getContext('2d')
+            if (!ctx) {
+            console.error('無法取得 2D context')
+            return
+        }
+
+        // 先銷毀舊圖表
+        if (this.chart) { this.chart.destroy(); this.chart = null }
+
+        this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+            label: '營收',
+            data: revenue,
+            borderColor: 'blue',
+            fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: true } }
+                }
+            })
+        } catch (e) {
+            console.error('載入銷售圖表失敗', e)
+        }
+    },
+
+
+
 
         // 平均評分
         async getAverageRating() {
@@ -202,20 +266,39 @@ export default {
             this.isAddModalVisible = false;
         },
         submitAddForm() {
-            if (this.$refs.addProductForm) {
-                this.$refs.addProductForm.submitForm();
+            const f = this.$refs.addProductForm;
+            if (f && typeof f.submitForm === 'function') {
+                // 子元件內部驗證&組 FormData 後，會 emit('product-added', formData)
+                f.submitForm();
             }
         },
-        handleAddProduct() {
-            this.closeAddProductModal();
-            Swal.fire({
-                icon: 'success',
-                title: '新增成功！',
-                text: '新的菜單項目已成功建立。',
-                timer: 1500,
-                showConfirmButton: false,
+        async handleAddProduct(formData) {
+        this.isLoading = true;
+        try {
+            await api.post('/api/products/POST/products', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
             });
+
+            this.closeAddProductModal();
+
+            // 儀表板不需要重載商品列表，但你有「平均評分/類別」等，可選擇是否重載其中一項
+            // 這裡我只保留提示；若要也更新圖表/數據，可在這裡呼叫 this.fetchDashboardData()
+            Swal.fire({
+            icon: 'success',
+            title: '新增成功！',
+            timer: 1500,
+            showConfirmButton: false,
+            });
+        } catch (error) {
+            Swal.fire({
+            icon: 'error',
+            title: '新增失敗',
+            text: error?.response?.data?.message || '請稍後再試。',
+            });
+        } finally {
+            this.isLoading = false;
         }
+        },
     }
 }
 </script>

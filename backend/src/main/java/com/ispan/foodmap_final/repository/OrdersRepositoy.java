@@ -8,7 +8,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.model.Orders;
 
 public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
@@ -24,20 +26,18 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	// 找出store的訂單，用最新下單時間排序(member)
 	@Query("from Orders o where o.stores.Id=?1 order by o.orderTime DESC")
 	List<Orders> findOrdersByStoreIdAndTime(Integer storeId, Pageable pageable);
-	
+
 	// 找出store的歷史訂單
 	@Query("from Orders o where o.stores.Id=?1 AND o.pickupDate < ?2 ")
 	List<Orders> findPastOrdersByStoreId(Integer storeId, LocalDate date);
-	
+
 	// 找出store的今天訂單
 	@Query("from Orders o where o.stores.Id=?1 AND o.pickupDate = ?2 ")
 	List<Orders> findTodayOrdersByStoreId(Integer storeId, LocalDate date);
-	
+
 	// 根據會員id找訂單(sa、member)
 	@Query("from Orders o where o.members.memberId = ?1")
 	List<Orders> findOrdersByMemberId(Integer memberId);
-	
-	
 
 	// 用產品名稱找訂單(member)
 	@Query("from Orders o join o.orderDetails od where od.products.name like %?1%")
@@ -72,6 +72,37 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 	Page<Orders> findOrdersCombind(Integer orderId, String storeNameLike, String productNameLike,
 			Orders.orderStatus status, LocalDateTime startDate, LocalDateTime endDate, Pageable pgb);
 
-	Page<Orders> findAll(Pageable pgb);
+	// 今日訂單且狀態不是已完成 亭雅
+	@Query("""
+			    SELECT o FROM Orders o
+			    WHERE o.stores.id = :storeId
+			      AND o.pickupDate = CURRENT_DATE
+			      AND o.status <> 'COMPLETED'
+			""")
+	List<OrderResponseDto> findTodayOrders(@Param("storeId") Integer storeId);
 
+	// 分辨歷史訂單->店家今天過後的訂單或狀態是已完成&已取消 亭雅
+	@Query("""
+			    SELECT o FROM Orders o
+			    WHERE o.stores.id = :storeId
+			      AND o.pickupDate < CURRENT_DATE
+			""")
+	List<OrderResponseDto> findHistoryOrders(@Param("storeId") Integer storeId);
+
+	// 儀錶板7天內銷售數據顯示
+	@Query(value = """
+			  SELECT
+			    CAST(o.order_time AS date)           AS d,
+			    COUNT(o.order_id)                    AS orders,
+			    COALESCE(SUM(o.order_total_amount),0) AS revenue
+			  FROM orders o
+			  WHERE o.store_id = :storeId
+			    AND o.order_time >= :start
+			  GROUP BY CAST(o.order_time AS date)
+			  ORDER BY d
+			""", nativeQuery = true)
+	List<Object[]> findLast7DaysSalesNative(@Param("storeId") Integer storeId,
+			@Param("start") java.time.LocalDateTime start);
+
+	Page<Orders> findAll(Pageable pgb);
 }

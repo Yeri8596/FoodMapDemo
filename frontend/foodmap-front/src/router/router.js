@@ -1,11 +1,7 @@
 // 首頁
 import Home from "@/views/Home.vue";
-
-
 import ReviewTest from "@/views/store/ReviewTest.vue";
-
 import Footer from "@/views/Footer.vue";
-
 
 // login
 import UserLogin from "@/views/login/UserLogin.vue";
@@ -14,10 +10,8 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
-
-// import test from "@/views/error/test.vue";
-
-// import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
+import StoreAdminOrdersHistory from "@/views/store/StoreAdminOrdersHistory.vue"
+import StoreAdminOrders from "@/views/store/StoreAdminOrders.vue";
 
 // admin
 import AdminOrders from "@/views/admin/AdminOrders.vue";
@@ -52,6 +46,7 @@ import StoreOrders from "@/views/store/StoreOrders.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
 // import StoreOrders from "@/views/store/StoreOrders.vue";
 import { useAuthStore } from '@/stores/auth';
+// import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
 
 //other
 import { createRouter, createWebHistory } from "vue-router";
@@ -59,6 +54,7 @@ import { name } from "dayjs/locale/zh-tw";
 
 //error
 import Error403 from "@/views/error/Error403.vue";
+// import test from "@/views/error/test.vue";
 
 //前台路由
 const routes = [
@@ -131,14 +127,14 @@ const routes = [
                 path: "/member/MemberFavorites",
                 component: MemberFavorites,
                 name: "MemberFavorites",
-                meta: { requiresAuth: true, requiresMember: true}
+                meta: { requiresAuth: true, requiresMember: true }
             },
 
             {
-                path: "/store/orderS",
+                path: "/store/orders",
                 component: StoreOrders,
                 name: "StoreOrders",
-                meta: { requiresAuth: true, requiresMember: true ,requiresStore: false },
+                meta: { requiresAuth: true, requiresMember: true, requiresStore: false },
             },
             {
                 path: "/admin/AdminOrders",
@@ -265,7 +261,6 @@ const routes = [
                 meta: { requiresAuth: true, requiresStore: true }
             },
             // {
-
             //     path: "error/Test",
             //     component: test,
             //     name: "test",
@@ -274,8 +269,6 @@ const routes = [
             //     path: "/store/orders",
             //     component: StoreOrders,
             //     name: "StoreOrders"
-
-
             // },
             // {
             //     path: "/store/orders/detail/:id",
@@ -284,16 +277,27 @@ const routes = [
             //     meta: { requiresAuth: true, requiresStore: true }
             // }
 
+            {
+                path: "storeadminordershistory",
+                component: StoreAdminOrdersHistory,
+                name: "StoreAdminOrdersHistory"
+
+            },
+            {
+                path: "storeadminorders",
+                component: StoreAdminOrders,
+                name: "StoreAdminOrders"
+
+            }
         ]
     },
 
 
     // Error 報錯頁面
-    
     {
-    path: '/error',
+        path: '/error',
         component: Error,
-        children:[
+        children: [
             {
                 path: "/Error403",
                 component: Error403,
@@ -339,8 +343,6 @@ const router = createRouter({
     routes
 });
 
-
-
 router.beforeEach((to) => {
     const auth = useAuthStore();
     if (to.meta.requiresAuth && !auth.isAuthed) {
@@ -348,20 +350,20 @@ router.beforeEach((to) => {
     }
 
     if (to.meta.requiresStore && !auth.isStore) {
-        if(auth.isAuthed){
+        if (auth.isAuthed) {
             // return { path: "/Error403" };
-            return {redirect:'/'};
-        }else{
+            return { redirect: '/' };
+        } else {
             return { path: "/login/StoreLogin" };
         }
-        }
+    }
 
     if (to.meta.requiresMember && !auth.isMember) {
-        if(auth.isAuthed){
+        if (auth.isAuthed) {
             // return { path: "/Error403" };
-            return {redirect:'/'};
-        }else{
-            return { path:"/login/MemberLogin"};
+            return { redirect: '/' };
+        } else {
+            return { path: "/login/MemberLogin" };
         }
     }
 

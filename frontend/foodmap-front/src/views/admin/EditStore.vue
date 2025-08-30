@@ -224,7 +224,7 @@ export default {
             }
             }
 
-            const normalizeTime = (t) => (t && t.length === 5 ? `${t}:00` : t);
+            const normalizeTime = (t) => (t ? String(t).slice(0, 5) : t);
 
             // 以 originalData 當底，覆蓋畫面上的值（確保欄位完整）
             const fullPayload = {

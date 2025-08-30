@@ -143,5 +143,11 @@ public class MembersService {
 
 		return Optional.empty();
 	}
+	
+	//超管儀表板數據
+	public long getTotalMembersCount() {
+		
+		return memberRepo.count();
+	}
 
 }

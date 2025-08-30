@@ -16,15 +16,18 @@
             <li class="nav-item">
                 <a href="#" class="nav-link" @click.prevent="toggleMenu('orders')">
                     訂單
+                    <span v-if="pending > 0" class="badge rounded-pill bg-danger ms-auto">{{ pending }}</span>
                     <i class="bi bi-chevron-down ms-auto"></i>
                 </a>
                 <ul class="submenu collapse" :class="{ show: openMenu === 'orders' }">
                     <li class="nav-item">
-                        <RouterLink class="nav-link">總覽</RouterLink>
+                        <RouterLink to="/admin/storeadminorders" class="nav-link">
+                            今日訂單總覽
+                            <span v-if="pending > 0" class="badge rounded-pill bg-danger ms-auto">{{ pending }}</span>
+                        </RouterLink>
                     </li>
                     <li class="nav-item">
-                        <RouterLink to="/orders/history" class="nav-link">歷史訂單
-                        </RouterLink>
+                        <RouterLink to="/admin/storeadminordershistory" class="nav-link">歷史訂單</RouterLink>
                     </li>
                 </ul>
             </li>
@@ -57,6 +60,9 @@
 </template>
 
 <script>
+import { mapState } from 'pinia';
+import { useBadgeStore } from '@/stores/badge';
+
 export default {
     name: 'AppSidebar',
     data() {
@@ -64,6 +70,10 @@ export default {
             // 用來追蹤當前哪個子選單是展開的
             openMenu: null,
         };
+    },
+    computed: {
+        // 會得到 this.pending（數字）
+        ...mapState(useBadgeStore, ['pending']),
     },
     methods: {
         // 點擊主選單時，切換對應子選單的展開/收合狀態
@@ -94,10 +104,6 @@ export default {
     --submenu-bg-color: #fffdf6;
 }
 </style>
-
-
-
-
 
 <style scoped>
 .sidebar {

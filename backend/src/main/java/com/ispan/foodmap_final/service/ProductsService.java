@@ -139,7 +139,7 @@ public class ProductsService {
 
 	// 根據產品ID查詢產品
 	public Optional<Products> findProductsById(Integer id) {
-
+		
 		return productsRepo.findById(id);
 
 	}
@@ -211,7 +211,7 @@ public class ProductsService {
 
 	// 軟刪除產品
 	public void deleteProductById(Integer id) {
-
+		
 		Products product = productsRepo.findById(id).orElseThrow(() -> new RuntimeException("找不到要刪除的商品，ID: " + id));
 
 		Integer storeId = AuthUtils.getCurrentStoreId();
