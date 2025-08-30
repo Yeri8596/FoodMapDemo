@@ -13,13 +13,19 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.model.User;
+import com.ispan.foodmap_final.repository.MemberRepository;
+import com.ispan.foodmap_final.repository.StoresRepository;
+import com.ispan.foodmap_final.service.MembersService;
+import com.ispan.foodmap_final.service.StoresService;
 import com.ispan.foodmap_final.service.UserService;
 import com.ispan.foodmap_final.utils.JwtUtil;
 
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class UserController {
 
 	@Autowired
@@ -28,6 +34,9 @@ public class UserController {
 	@Autowired
 	private JwtUtil jwtUtil;
 	
+	private final StoresRepository storeRepo;
+	
+	private final MemberRepository memberRepo;
 
 //	private User user;
 	
@@ -58,7 +67,9 @@ public class UserController {
 
 		// 呼叫model
 		User bean = userService.LoginUser(email, password);
+//		UserService member = userService.findMemberByUserId(null, null)
 
+		
 		// 回傳執行結果
 		if (bean == null) {
 			responseJson.put("success", false);
@@ -68,19 +79,38 @@ public class UserController {
 			responseJson.put("success", true);
 			responseJson.put("message", "登入成功");
 			// JWT begin
+			
+			//取得身分
+			String userType = bean.getUserType();
+			
+//			寫入JWT 物件
 			JSONObject subject = new JSONObject()
+					.put("email",bean.getEmail())
 					.put("userId", bean.getUserId())
 					.put("userType", bean.getUserType());
+
+//			條件判斷 依身分組加入memberid/storeid
+			if ("member".equalsIgnoreCase(userType)) {
+				subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()) );
+			}else if ("store".equalsIgnoreCase(userType)){
+				subject.put("store_id", storeRepo.findStoreIdByUserId(bean.getUserId()) );
+			}else {
+				subject.put("admin", 000);
+			}
+			
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
+			responseJson.put("userId",bean.getUserId());
 			responseJson.put("userType", bean.getUserType());
+			responseJson.put("email",bean.getEmail());
 
 			// JWT end
-
 		}
 		return responseJson.toString();
 	}
 		
+//	各待補
+	
 //	@PostMapping("/memberLoginPost")
 //	public String memberLogin(HttpSession session, @RequestBody String json) {
 //		JSONObject responseJson = new JSONObject();
@@ -109,7 +139,7 @@ public class UserController {
 //			responseJson.put("message", "登入成功");
 //			
 //	        // 2) 只信 DB 的 userType
-//	        String userType = user.getUserType().trim();
+//	        String userType = userService.findUsertypeByID(bean, password);
 //	        if (!"member".equalsIgnoreCase(userType)) {
 //	            String msg = "此入口僅限會員（member）登入";
 //	            return null;

@@ -151,8 +151,12 @@ import axiosapi from '@/plugins/axios';
 import { ref, reactive, onMounted } from 'vue'
 import { useMemberStore } from '@/stores/member'
 import { useRouter, useRoute } from 'vue-router'
+
+import { decodeJwtPayload } from '@/util/JwtUtil';
+
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia';
+
 
 // router
 const router = useRouter()
@@ -161,6 +165,28 @@ const auth = useAuthStore()
 
 // 頭像預設
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
+
+// const memberId = 1;// 之後 JWT 換掉
+const memberStore = useMemberStore();
+
+//取得MemberId //還在調整中
+// const auth = useAuthStore()
+
+// const memberId = computed(() => {
+//     const p = auth.jwtPayload
+//     if (!p) return auth.userId || ''
+//     if (p.userId != null) return String(p.userId)
+//     if (typeof p.sub === 'string') {
+//     try { return String(JSON.parse(p.sub).userId ?? '') } catch {}
+//     }
+//     return auth.userId || ''
+// })
+
+
+// const memberId = decodeJwtPayload(token)
+
+
+
 
 // tab 狀態
 const activeTab = ref('profile')

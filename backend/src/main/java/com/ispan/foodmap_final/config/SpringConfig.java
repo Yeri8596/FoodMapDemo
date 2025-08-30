@@ -24,7 +24,9 @@ public class SpringConfig implements WebMvcConfigurer {
 		registry.addMapping("/api/**") // 你的後端 API 前綴
 				.allowedOrigins("http://localhost:5173") // 前端開發位址
 				.allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS").allowedHeaders("*")
-				.allowCredentials(true);
+//				.allowedHeaders("/login/**")
+				.allowCredentials(true)
+				;
 
 		registry.addMapping("/") // 改免登入可看範圍
 				.allowedMethods("GET", "POST", "PUT", "DELETE");
@@ -32,8 +34,29 @@ public class SpringConfig implements WebMvcConfigurer {
 
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
-		registry.addInterceptor(jwtInterCeptor).addPathPatterns("/api/members/**"); // 過濾路徑
+
+		registry.addInterceptor(jwtInterCeptor)
+				.addPathPatterns("/api/**") //過濾路徑
+				.excludePathPatterns(
+						"/api/login/**",
+						"/api/loginPost",
+						"/api/register",
+						"/api/registerPost",
+						"/api/stores",
+						"/",
+						"/**/*.css", 
+						"/**/*.js",
+						"/**/*.png",
+						"/**/*.jpg",
+						"/**/*.jpeg", 
+						"/**/*.gif",
+						"/error/**"
+						); // 排除過濾路徑
+
+//		registry.addInterceptor(jwtInterCeptor)
+//				.addPathPatterns("/api/**") // 過濾路徑
 //				.excludePathPatterns("api/login/**", "api/register", "/"); // 排除過濾路徑
+
 	}
 
 	@Bean

@@ -1,6 +1,11 @@
 // 首頁
 import Home from "@/views/Home.vue";
+
+
+import ReviewTest from "@/views/store/ReviewTest.vue";
+
 import Footer from "@/views/Footer.vue";
+
 
 // login
 import UserLogin from "@/views/login/UserLogin.vue";
@@ -9,6 +14,9 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
+
+// import test from "@/views/error/test.vue";
+
 // import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
 
 // admin
@@ -16,7 +24,7 @@ import AdminOrders from "@/views/admin/AdminOrders.vue";
 import OrderDetail from "@/views/admin/OrderDetail.vue";
 import EditStore from "@/views/admin/EditStore.vue";
 import DashboardHome from "@/views/admin/DashboardHome.vue";
-import SuperAdminDashboard from "@/views/super-admin/SuperAdminDashboard.vue";
+import SuperAdminDashboard from "@/views/superAdmin/SuperAdminDashboard.vue";
 
 // layout
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
@@ -40,12 +48,17 @@ import DeletedProducts from "@/views/products/DeletedProducts.vue";
 
 // store
 import Stores from "@/views/store/Stores.vue";
+import StoreOrders from "@/views/store/StoreOrders.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
 // import StoreOrders from "@/views/store/StoreOrders.vue";
 import { useAuthStore } from '@/stores/auth';
 
 //other
 import { createRouter, createWebHistory } from "vue-router";
+import { name } from "dayjs/locale/zh-tw";
+
+//error
+import Error403 from "@/views/error/Error403.vue";
 
 //前台路由
 const routes = [
@@ -64,6 +77,7 @@ const routes = [
                 path: '', // 對應 /admin，顯示後台首頁
                 name: 'DashboardHome',
                 component: DashboardHome,
+                meta: { requiresAuth: false, requiresMember: true }
             },
             {
                 path: "/Footer",
@@ -73,24 +87,24 @@ const routes = [
             {
                 path: "stores",
                 component: Stores,
-                name: "Stores"
+                name: "Stores",
+                meta: { requiresAuth: false, requiresMember: false }
             },
 
             {
                 path: "/stores/menu/:id?",
                 component: Menu,
-                name: "Menu"
+                name: "Menu",
+                meta: { requiresAuth: false, requiresMember: false } //調整預設公開by 博文
             },
             {
                 path: '/member/profile',
                 component: MemberProfile,
-                name: 'MemberProfile'
+                name: 'MemberProfile',
+                meta: { requiresAuth: true, requiresMember: true },
             },
-            {
-                path: '/member/favorites',
-                component: MemberFavorites,
-                name: 'MemberFavorites'
-            },
+
+
             // {
             //     path: '/member/reviews',
             //     component: () => import('@/views/member/MyReviews.vue'),
@@ -114,36 +128,52 @@ const routes = [
             },
 
             {
-                path: "/admin/orders",
+                path: "/member/MemberFavorites",
+                component: MemberFavorites,
+                name: "MemberFavorites",
+                meta: { requiresAuth: true, requiresMember: true}
+            },
+
+            {
+                path: "/store/orderS",
+                component: StoreOrders,
+                name: "StoreOrders",
+                meta: { requiresAuth: true, requiresMember: true ,requiresStore: false },
+            },
+            {
+                path: "/admin/AdminOrders",
                 component: AdminOrders,
-                name: "AdminOrders"
+                name: "AdminOrders",
+                meta: { requiresAuth: true, requiresStore: false },
             },
             {
                 path: "/orderdetail/:id",
                 component: OrderDetail,
-                name: "OrderDetail"
+                name: "OrderDetail",
+                meta: { requiresAuth: true, requiresMember: false },
             },
             {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart",
-                meta: { requiresAuth: true, requiresMember: true }
+                meta: { requiresAuth: true, requiresMember: false }
             },
             {
                 path: "/cart/outside",
                 component: CartOutside,
                 name: "CartOutside",
-                meta: { requiresAuth: true, requiresMember: true }
+                meta: { requiresAuth: false, requiresMember: false }
             },
             {
                 path: "/cart/checkout/:memberId?/:storeId?",
                 component: Checkout,
                 name: "CartCheckout",
-                meta: { requiresAuth: true, requiresMember: true }
+                meta: { requiresAuth: true, requiresMember: false }
             }, {
                 path: "/cart/checkoutOK",
                 component: CheckOutOK,
-                name: "CartCheckoutOK"
+                name: "CartCheckoutOK",
+                meta: { requiresAuth: true, requiresMember: false },
             },
             {
                 path: "/login/UserLogin",
@@ -156,6 +186,14 @@ const routes = [
                 name: "AddStore"
             },
             {
+
+                path: "/store/reviewTest",
+                component: ReviewTest,
+                name: "ReviewTest",
+                meta: { requiresAuth: false, requiresMember: false },
+            },
+            {
+
                 path: "/login/UserRegister",
                 component: UserRegister,
                 name: "UserRegister",
@@ -194,7 +232,7 @@ const routes = [
                 path: '', // 對應 /admin，顯示後台首頁
                 component: DashboardHome,
                 name: 'DashboardHome',
-
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "stores",
@@ -211,36 +249,61 @@ const routes = [
             {
                 path: "productsunavailable",
                 component: ProductsAvailable,
-                name: "ProductsAvailable"
+                name: "ProductsAvailable",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "deletedproducts",
                 component: DeletedProducts,
-                name: "DeletedProducts"
+                name: "DeletedProducts",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "editstore",
                 component: EditStore,
-                name: "EditStore"
+                name: "EditStore",
+                meta: { requiresAuth: true, requiresStore: true }
             },
+            // {
+
+            //     path: "error/Test",
+            //     component: test,
+            //     name: "test",
+            // },
             // {
             //     path: "/store/orders",
             //     component: StoreOrders,
             //     name: "StoreOrders"
+
 
             // },
             // {
             //     path: "/store/orders/detail/:id",
             //     component: StoreOrderDetail,
             //     name: "StoreOrdersDetail"
-
+            //     meta: { requiresAuth: true, requiresStore: true }
             // }
+
         ]
     },
 
 
+    // Error 報錯頁面
+    
     {
-        path: '/super-admin',        // 所有超級後台路徑前綴
+    path: '/error',
+        component: Error,
+        children:[
+            {
+                path: "/Error403",
+                component: Error403,
+                name: "Error403",
+            },
+        ]
+    },
+
+    {
+        path: '/superAdmin',        // 所有超級後台路徑前綴
         component: SuperAdminLayout, // 這一整組都使用 SuperAdminLayout 版面
         // [重要] 使用路由守衛來保護此區塊
         // beforeEnter: (to, from, next) => {
@@ -259,11 +322,13 @@ const routes = [
                 path: '',
                 component: SuperAdminDashboard,
                 name: 'SuperAdminDashboard',
+                meta: { requiresAuth: true, requiresAdmin: true }
             },
             {
-                path: "/super-admin/store-management",
+                path: "/superAdmin/storeManagement",
                 component: Stores,
-                name: "SuperAdminStores"
+                name: "SuperAdminStores",
+                meta: { requiresAuth: true, requiresAdmin: true }
             },
         ]
     },
@@ -275,17 +340,31 @@ const router = createRouter({
 });
 
 
+
 router.beforeEach((to) => {
     const auth = useAuthStore();
     if (to.meta.requiresAuth && !auth.isAuthed) {
-        return { path: '/login/UserLogin', query: { redirect: to.fullPath } };
+        return { path: "/login/UserLogin", query: { redirect: to.fullPath } };
     }
+
     if (to.meta.requiresStore && !auth.isStore) {
-        return { path: '/login/UserLogin' };
-    }
+        if(auth.isAuthed){
+            // return { path: "/Error403" };
+            return {redirect:'/'};
+        }else{
+            return { path: "/login/StoreLogin" };
+        }
+        }
+
     if (to.meta.requiresMember && !auth.isMember) {
-        return { path: '/login/UserLogin' };
+        if(auth.isAuthed){
+            // return { path: "/Error403" };
+            return {redirect:'/'};
+        }else{
+            return { path:"/login/MemberLogin"};
+        }
     }
+
     if (to.meta.requiresAdmin && !auth.isAdmin) {
         return { path: '/' };
     }

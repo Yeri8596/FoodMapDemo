@@ -69,7 +69,8 @@ const toggleFavorite = async (store) => {
         });
 
         // 操作完 → 重新撈收藏清單
-        const favRes = await axios.get(`/api/favorites/members/${auth.profile.memberId}`);
+        const favRes = await axios.get(`/api/favorites/members/${auth.profile.memberId} `);
+        // 
         const favorites = favRes.data;
 
         stores.value = stores.value.map(s => ({
@@ -78,7 +79,7 @@ const toggleFavorite = async (store) => {
         }));
 
         // 顯示不同提示
-        const action = res.data.favorited ? "已加入收藏" : "已取消收藏";
+        const action = res.data.favoriteId ? "已加入收藏" : "已取消收藏";
         showToast(action);
     } catch (err) {
         console.error("收藏功能失敗", err);

@@ -63,18 +63,18 @@ public class JwtInterCeptor implements HandlerInterceptor {
         return true;
     }
     
-	// 測試過濾權限
-    private void redirectToLogin(HttpServletResponse res, String uri) throws IOException {
-        if (uri.startsWith("/member")) {
-            res.sendRedirect("/login/UserLogin");
-        } else if (uri.startsWith("/cart")) {
-            res.sendRedirect("/login/UserLogin");
-        } else if (uri.startsWith("/store")) {
-            res.sendRedirect("/login/UserLogin");
-        } else {
-            res.sendRedirect("/");
-        }
-    }
+//	// 測試過濾權限
+//    private void redirectToLogin(HttpServletResponse res, String uri) throws IOException {
+//        if (uri.startsWith("/member")) {
+//            res.sendRedirect("/login/MemberLogin");
+//        } else if (uri.startsWith("/cart")) {
+//            res.sendRedirect("/login/MemberLogin");
+//        } else if (uri.startsWith("/store")) {
+//            res.sendRedirect("/login/StoreLogin");
+//        } else {
+//            res.sendRedirect("/");
+//        }
+//    }
     
     
     
