@@ -13,9 +13,7 @@ function isExpired(token) {
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
-        token: localStorage.getItem('token')
-            // || sessionStorage.getItem('token') 
-            || '',
+        token: localStorage.getItem('token') || '',
 
         email: localStorage.getItem('email') || '',
         userId: localStorage.getItem('userId') || '',
@@ -89,9 +87,15 @@ export const useAuthStore = defineStore('auth', {
             this.email = email || '';
             this.userId = userId || '';
             this.userType = userType || '';
-            localStorage.setItem('email', this.email);
-            localStorage.setItem('userId', this.userId);
-            localStorage.setItem('userType', this.userType);
+            // if(this.email!=(null || '')){
+                localStorage.setItem('email', this.email);
+                localStorage.setItem('userId', this.userId);
+                localStorage.setItem('userType', this.userType);
+            // }else{
+            //     return null;
+            // }
+
+
         },
 
         async login(identifier, password, userType) {
@@ -110,6 +114,7 @@ export const useAuthStore = defineStore('auth', {
 
             this._persistProfile({ email: data.email || identifier, userId: data.userId, userType: data.userType });
 
+            enabled: true;
             // this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
 
 
@@ -136,17 +141,32 @@ export const useAuthStore = defineStore('auth', {
 
             if (isExpired(this.token)) {
                 await this.logout();
+                console.log('logout')
                 return;
             }
             // this._persistProfile(this.token);
             // decode JWT payload 取出 userId, userType
             const payload = decodeJwtPayload(this.token);
 
-            this._persistProfile({
-                email: payload?.email,
-                userId: payload?.userId,
-                userType: payload?.userType
-            });
+            // this._persistProfile({
+            //     email: payload?.email,
+            //     userId: payload?.userId,
+            //     userType: payload?.userType
+
+            // });
+
+            //測試登入資料載入
+
+            try {
+                const res = await api.get(`/api/members/profile`, {
+                    headers: { Authorization: `Bearer ${this.token}` }
+                });
+                this.profile = res.data;
+            } catch (err) {
+                console.error("載入會員資料失敗", err);
+                this.profile = null;
+            }
+            
         },
 
         async logout() {

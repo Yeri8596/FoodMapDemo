@@ -40,14 +40,17 @@ public class SpringConfig implements WebMvcConfigurer {
 				.excludePathPatterns(
 						"/api/login/**",
 						"/api/loginPost",
-						"api/register",
+						"/api/register",
+						"/api/registerPost",
+						"/api/stores",
 						"/",
 						"/**/*.css", 
 						"/**/*.js",
 						"/**/*.png",
 						"/**/*.jpg",
 						"/**/*.jpeg", 
-						"/**/*.gif"
+						"/**/*.gif",
+						"/error/**"
 						); // 排除過濾路徑
 
 //		registry.addInterceptor(jwtInterCeptor)

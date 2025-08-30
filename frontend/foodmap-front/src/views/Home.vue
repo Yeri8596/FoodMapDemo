@@ -29,6 +29,8 @@ onMounted(async () => {
     try {
         // 1. 取得所有店家清單
         const res = await axios.get("/api/stores");
+
+        
         stores.value = res.data;
 
         // 2. 取得會員的收藏清單

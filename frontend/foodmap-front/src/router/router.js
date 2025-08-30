@@ -55,7 +55,10 @@ import { useAuthStore } from '@/stores/auth';
 
 //other
 import { createRouter, createWebHistory } from "vue-router";
+import { name } from "dayjs/locale/zh-tw";
 
+//error
+import Error403 from "@/views/error/Error403.vue";
 
 //前台路由
 const routes = [
@@ -85,19 +88,20 @@ const routes = [
                 path: "stores",
                 component: Stores,
                 name: "Stores",
-                meta: { requiresAuth: false, requiresMember: true }
+                meta: { requiresAuth: false, requiresMember: false }
             },
 
             {
                 path: "/stores/menu/:id?",
                 component: Menu,
-                name: "Menu"
+                name: "Menu",
+                meta: { requiresAuth: false, requiresMember: false } //調整預設公開by 博文
             },
             {
                 path: '/member/profile',
                 component: MemberProfile,
                 name: 'MemberProfile',
-                meta: { requiresAuth: false, requiresMember: false },
+                meta: { requiresAuth: true, requiresMember: true },
             },
 
 
@@ -120,39 +124,39 @@ const routes = [
                 path: "/member/orders",
                 component: MyOrders,
                 name: "MyOrders",
-                meta: { requiresAuth: false, requiresMember: false, requiresStore: false }
+                meta: { requiresAuth: true, requiresMember: true, requiresStore: false }
             },
 
             {
                 path: "/member/MemberFavorites",
                 component: MemberFavorites,
                 name: "MemberFavorites",
-                meta: { requiresAuth: false, requiresMember: false, requiresStore: false }
+                meta: { requiresAuth: true, requiresMember: true}
             },
 
             {
                 path: "/store/orderS",
                 component: StoreOrders,
                 name: "StoreOrders",
-                meta: { requiresAuth: false, requiresMember: false },
+                meta: { requiresAuth: true, requiresMember: true ,requiresStore: false },
             },
             {
                 path: "/admin/AdminOrders",
                 component: AdminOrders,
                 name: "AdminOrders",
-                meta: { requiresAuth: false, requiresStore: false },
+                meta: { requiresAuth: true, requiresStore: false },
             },
             {
                 path: "/orderdetail/:id",
                 component: OrderDetail,
                 name: "OrderDetail",
-                meta: { requiresAuth: false, requiresMember: false },
+                meta: { requiresAuth: true, requiresMember: false },
             },
             {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart",
-                meta: { requiresAuth: false, requiresMember: false }
+                meta: { requiresAuth: true, requiresMember: false }
             },
             {
                 path: "/cart/outside",
@@ -164,12 +168,12 @@ const routes = [
                 path: "/cart/checkout/:memberId?/:storeId?",
                 component: Checkout,
                 name: "CartCheckout",
-                meta: { requiresAuth: false, requiresMember: false }
+                meta: { requiresAuth: true, requiresMember: false }
             }, {
                 path: "/cart/checkoutOK",
                 component: CheckOutOK,
                 name: "CartCheckoutOK",
-                meta: { requiresAuth: false, requiresMember: false },
+                meta: { requiresAuth: true, requiresMember: false },
             },
             {
                 path: "/login/UserLogin",
@@ -186,7 +190,7 @@ const routes = [
                 path: "/store/reviewTest",
                 component: ReviewTest,
                 name: "ReviewTest",
-                meta: { requiresAuth: false, requiresMember: true },
+                meta: { requiresAuth: false, requiresMember: false },
             },
             {
 
@@ -228,34 +232,37 @@ const routes = [
                 path: '', // 對應 /admin，顯示後台首頁
                 component: DashboardHome,
                 name: 'DashboardHome',
-
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "stores",
                 component: Stores,
                 name: "Stores",
-                meta: { requiresAuth: false, requiresStore: true }
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "products",
                 component: Products,
                 name: "Products",
-                meta: { requiresAuth: false, requiresStore: true }
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "productsunavailable",
                 component: ProductsAvailable,
-                name: "ProductsAvailable"
+                name: "ProductsAvailable",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "deletedproducts",
                 component: DeletedProducts,
-                name: "DeletedProducts"
+                name: "DeletedProducts",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             {
                 path: "editstore",
                 component: EditStore,
-                name: "EditStore"
+                name: "EditStore",
+                meta: { requiresAuth: true, requiresStore: true }
             },
             // {
 
@@ -263,22 +270,37 @@ const routes = [
             //     component: test,
             //     name: "test",
             // },
-
+            // {
             //     path: "/store/orders",
             //     component: StoreOrders,
             //     name: "StoreOrders"
+
 
             // },
             // {
             //     path: "/store/orders/detail/:id",
             //     component: StoreOrderDetail,
             //     name: "StoreOrdersDetail"
-
+            //     meta: { requiresAuth: true, requiresStore: true }
             // }
 
         ]
     },
 
+
+    // Error 報錯頁面
+    
+    {
+    path: '/error',
+        component: Error,
+        children:[
+            {
+                path: "/Error403",
+                component: Error403,
+                name: "Error403",
+            },
+        ]
+    },
 
     {
         path: '/superAdmin',        // 所有超級後台路徑前綴
@@ -300,11 +322,13 @@ const routes = [
                 path: '',
                 component: SuperAdminDashboard,
                 name: 'SuperAdminDashboard',
+                meta: { requiresAuth: true, requiresAdmin: true }
             },
             {
                 path: "/superAdmin/storeManagement",
                 component: Stores,
-                name: "SuperAdminStores"
+                name: "SuperAdminStores",
+                meta: { requiresAuth: true, requiresAdmin: true }
             },
         ]
     },
@@ -316,21 +340,35 @@ const router = createRouter({
 });
 
 
-// router.beforeEach((to) => {
-//     const auth = useAuthStore();
-//     if (to.meta.requiresAuth && !auth.isAuthed) {
-//         return { path: '/login/UserLogin', query: { redirect: to.fullPath } };
-//     }
-//     if (to.meta.requiresStore && !auth.isStore) {
-//         return { path: '/login/StoreLogin' };
-//     }
-//     if (to.meta.requiresMember && !auth.isMember) {
-//         return { path: '/login/MemberLogin' };
-//     }
-//     if (to.meta.requiresAdmin && !auth.isAdmin) {
-//         return { path: '/' };
-//     }
-// });
+
+router.beforeEach((to) => {
+    const auth = useAuthStore();
+    if (to.meta.requiresAuth && !auth.isAuthed) {
+        return { path: "/login/UserLogin", query: { redirect: to.fullPath } };
+    }
+
+    if (to.meta.requiresStore && !auth.isStore) {
+        if(auth.isAuthed){
+            // return { path: "/Error403" };
+            return {redirect:'/'};
+        }else{
+            return { path: "/login/StoreLogin" };
+        }
+        }
+
+    if (to.meta.requiresMember && !auth.isMember) {
+        if(auth.isAuthed){
+            // return { path: "/Error403" };
+            return {redirect:'/'};
+        }else{
+            return { path:"/login/MemberLogin"};
+        }
+    }
+
+    if (to.meta.requiresAdmin && !auth.isAdmin) {
+        return { path: '/' };
+    }
+});
 
 // 先寫跳轉登入 後續在分流角色
 
