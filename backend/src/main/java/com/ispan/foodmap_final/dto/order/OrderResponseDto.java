@@ -79,7 +79,7 @@ public class OrderResponseDto {
 					.map(detail -> {
 						OrderDetailResponseDto detailDto = new OrderDetailResponseDto();
 						detailDto.setDetailId(detail.getId());
-//						detailDto.setOrderId(orderId);
+						detailDto.setOrderId(orderId);
 						detailDto.setProductName(detail.getProducts().getName());
 						detailDto.setProductImg(detail.getProducts().getImage());
 						detailDto.setQuantity(detail.getQuantity());
