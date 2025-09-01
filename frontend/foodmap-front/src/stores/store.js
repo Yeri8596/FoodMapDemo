@@ -22,7 +22,7 @@ export const useStoreStore = defineStore('store', () => {
 
             const response = await axiosapi.get(`/api/stores/${storeId}`);
 
-            console.log("response.store", response.data);
+            // console.log("response.store", response.data);
             if (response.data) {
                 store.value = response.data;
             } else {
@@ -41,14 +41,12 @@ export const useStoreStore = defineStore('store', () => {
         }
     }
 
-    async function checkIsFavorite() {
 
-    }
 
 
 
     return {
-        findStore, store, checkIsFavorite
+        findStore, store
 
     }
 })

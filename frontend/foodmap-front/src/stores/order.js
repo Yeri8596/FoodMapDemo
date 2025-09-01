@@ -57,7 +57,7 @@ export const useOrderStore = defineStore('order', () => {
                 }
             });
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data && response.data.content && response.data.content.length > 0) {
                 orders.value = response.data.content;
                 totalOrders.value = response.data.totalElements;
@@ -97,7 +97,7 @@ export const useOrderStore = defineStore('order', () => {
                 }
             });
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data) {
                 orders.value = response.data.content;
                 totalOrders.value = response.data.totalElements;
@@ -131,7 +131,7 @@ export const useOrderStore = defineStore('order', () => {
 
             const response = await axiosapi.get(`/api/orders/stores/${storeId}`);
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data && response.data.length > 0) {
                 orders.value = response.data;
             } else {
@@ -165,7 +165,7 @@ export const useOrderStore = defineStore('order', () => {
 
             const response = await axiosapi.get(`/api/orders/${orderId}`);
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data) {
                 order.value = response.data;
 

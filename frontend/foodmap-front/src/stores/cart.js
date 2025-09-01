@@ -29,7 +29,7 @@ export const useCartStore = defineStore('cart', () => {
     async function findCartByMember(memberId) {
         try {
             const response = await axiosapi.get(`/api/cart/members/${memberId}`)
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data && response.data.storeCarts && response.data.storeCarts.length > 0) {
                 carts.value = response.data;
             } else {
@@ -52,7 +52,7 @@ export const useCartStore = defineStore('cart', () => {
             })
 
             if (response.data && response.data.storeCarts) {
-                console.log("response.cart", response.data);
+                // console.log("response.cart", response.data);
                 // cart.value = response.data;
                 cart.value = response.data;
             } else {
@@ -75,7 +75,7 @@ export const useCartStore = defineStore('cart', () => {
             });
 
             if (response.data) {
-                console.log("response.qty", response.data);
+                // console.log("response.qty", response.data);
                 // cart.value = response.data;
                 return response.data;
             } else {
@@ -102,14 +102,6 @@ export const useCartStore = defineStore('cart', () => {
             })
             console.log("購物車商品數量加入成功");
             // 操作成功後，重新查詢並更新 carts
-
-            // Swal.fire({
-            //     title: "成功！",
-            //     text: "已成功加入購物車！",
-            //     icon: "success",
-            //     timer: 1500,
-            //     showConfirmButton: false
-            // });
 
             // cart.value = response.data;
             await findCartByMember(memberId);
@@ -155,7 +147,7 @@ export const useCartStore = defineStore('cart', () => {
                     productId: productId,
                     quantity: quantity
                 })
-                console.log("購物車商品數量更新成功", response.data);
+                // console.log("購物車商品數量更新成功", response.data);
 
             } else {
                 response = await axiosapi.post("/api/cart/add", {
@@ -163,7 +155,7 @@ export const useCartStore = defineStore('cart', () => {
                     productId: productId,
                     quantity: quantity
                 })
-                console.log("購物車商品數量加入成功", response.data);
+                // console.log("購物車商品數量加入成功", response.data);
             }
 
             cart.value = response.data;
@@ -259,7 +251,7 @@ export const useCartStore = defineStore('cart', () => {
         try {
             const ecpayForm = await axiosapi.post(`/api/payment/ecpayCheckout/${orderId}`);
 
-            console.log("取得綠界表單HTML", ecpayForm.data);
+            // console.log("取得綠界表單HTML", ecpayForm.data);
             const div = document.createElement('div');
 
             div.innerHTML = ecpayForm.data;
@@ -273,7 +265,7 @@ export const useCartStore = defineStore('cart', () => {
                 document.body.appendChild(form);
                 form.submit();
                 document.body.removeChild(form);
-                console.log('綠界付款表單已在新分頁提交');
+                // console.log('綠界付款表單已在新分頁提交');
                 // 你可以選擇導向一個「等待付款結果」或「我的訂單」頁面
                 // router.push('/cart/payment-pending'); 
             } else {
