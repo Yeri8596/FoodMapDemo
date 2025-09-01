@@ -2,7 +2,7 @@
 import { useProductStore } from '@/stores/product';
 import { useStoreStore } from '@/stores/store';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useCartStore } from '@/stores/cart';
 import { useFavoriteStore } from '@/stores/favorite';
 import { storeToRefs } from 'pinia';
@@ -29,8 +29,8 @@ const isFavorited = computed(() => isFavorite.value === true);
 
 // 從登入資訊取得 memberId
 // const memberId = computed(() => auth.profile?.memberId);
-const memberId = ref(1);
-
+// const memberId = computed(() => auth.profile?.memberId);
+const memberId = computed(() => auth.memberId);
 //控制彈出視窗的狀態
 const isModalVisible = ref(false);
 const selectedProduct = ref(null);
@@ -57,13 +57,15 @@ const closeModal = () => {
 onMounted(async () => {
     await productStore.findProduct(storeId);
     await storeStore.findStore(storeId);
-
-    // 如果已登入才撈購物車與收藏清單
-    if (memberId.value) {
-        await cartStore.findCartByMemberAndStore(memberId.value, storeId);
-        await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
-    }
 });
+
+watch(memberId, async (newMemberId) => {
+    // 如果已登入才撈購物車與收藏清單
+    if (newMemberId) {
+        await cartStore.findCartByMemberAndStore(newMemberId, storeId);
+        await favoriteStore.findStoreIsFavorite(newMemberId, storeId);
+    }
+}, { immediate: true })
 
 const storeDetail = computed(() => {
     return storeStore.store;
@@ -156,7 +158,7 @@ const goToReview = () => {
 
             <!-- 店名 + 收藏 -->
             <div class="store-header">
-                <h2 class="store-name">{{ storeDetail.name }}</h2>
+                <h2 class="store-name"> {{ storeDetail.name }}</h2>
                 <button class="favorite-button" @click="toggleFavorite">
                     <i class="bi" :class="isFavorited ? 'bi-heart-fill text-danger' : 'bi-heart'"></i>
                 </button>

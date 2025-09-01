@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/api/cart")
-public class CartRestController {
+public class CartController {
 
 	@Autowired
 	private CartService cartService;
@@ -93,9 +93,10 @@ public class CartRestController {
 	// 將商品新增至購物車or 更新購物車單一商品的數量
 	@PostMapping("/add")
 	public ResponseEntity<CartMemberDto> addToCart(
-
 			@RequestBody CartRequestDto cartDto) {
-
+		
+		System.out.println(cartDto);
+		
 		// 若資料不存在回傳400 Bad Request
 		if (cartDto.getMemberId() == null || cartDto.getProductId() == null) {
 			return ResponseEntity.badRequest().build();

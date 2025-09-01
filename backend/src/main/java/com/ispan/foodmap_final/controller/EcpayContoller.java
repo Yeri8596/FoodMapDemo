@@ -39,9 +39,9 @@ public class EcpayContoller {
 	 */
 	
 	@PostMapping("/ecpayCheckout/{orderId}")
-	public String ecpayCheckout(@PathVariable String hashId) {
-		System.out.println("ecpayCheckout" + hashId);
-		String aioCheckOutAllForm = ecpayService.ecpayCheckout(hashId);
+	public String ecpayCheckout(@PathVariable String orderId) {
+		System.out.println("ecpayCheckout" + orderId);
+		String aioCheckOutAllForm = ecpayService.ecpayCheckout(orderId);
 
 		return aioCheckOutAllForm;
 	}

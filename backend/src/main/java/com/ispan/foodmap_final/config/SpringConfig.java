@@ -44,6 +44,7 @@ public class SpringConfig implements WebMvcConfigurer {
 						"/api/loginPost",
 						"/api/register",
 						"/api/registerPost",
+						"/api/payment/return",  //0901苔英新增：綠界付款成功回傳後呼叫資料
 						
 						// 店家 / 商品 查詢 → 放行
 						"/api/stores",				// 店家清單

@@ -5,14 +5,14 @@ import { storeToRefs } from "pinia";
 import { onMounted, ref } from "vue";
 
 const authStore = useAuthStore();
-// const { memberId } = storeToRefs(authStore);
-const memberId = ref(1); // 先寫死
+const memberId = authStore.memberId;
+
 const cartStore = useCartStore();
 const { carts } = storeToRefs(cartStore);
 
 onMounted(() => {
-    if (memberId.value) {
-        cartStore.findCartByMember(memberId.value);
+    if (memberId) {
+        cartStore.findCartByMember(memberId);
     }
 });
 

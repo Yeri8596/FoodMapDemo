@@ -1,4 +1,5 @@
 <script setup>
+import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { storeToRefs } from 'pinia';
 import { computed, onMounted, ref } from 'vue';
@@ -7,8 +8,9 @@ import { useRoute } from 'vue-router';
 const cartStore = useCartStore();
 
 const route = useRoute();
-// const memberId = Number(route.params.memberId);
-const memberId = 1;
+
+const authStore = useAuthStore();
+const memberId = authStore.memberId;
 const storeId = Number(route.params.storeId);
 
 // 訂單備註

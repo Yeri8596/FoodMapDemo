@@ -105,7 +105,7 @@
 
                         <!-- 名稱與ID -->
                         <div class="d-flex flex-column text-start">
-                            <strong>{{ !auth.isAuthed ? '訪客' :auth.userType }}</strong>
+                            <strong>{{ !auth.isAuthed ? '訪客' : auth.userType }}</strong>
                             <small class="text-muted">{{ auth.email || '未登入' }}</small>
                         </div>
                     </button>
@@ -163,7 +163,7 @@
                             <RouterLink class="dropdown-item" :to="{ name: 'MemberFavorites' }">我的收藏</RouterLink>
                         </li>
                         <li v-if="auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MyOrders'}">訂單管理</RouterLink>
+                            <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }">訂單管理</RouterLink>
                         </li>
 
                         <!-- 登出 -->
@@ -190,11 +190,11 @@ const auth = useAuthStore();
 
 // 取 Pinia 狀態
 const cartStore = useCartStore();
-const { memberCartCount } = storeToRefs(cartStore);
+// const { memberCartCount } = storeToRefs(cartStore);
 
-// onMounted(() => {
-//     cartStore.findCartByMember(1); //先預設memberId=1
-// })
+onMounted(() => {
+    cartStore.findCartByMember(auth.memberId);
+})
 
 //開始取得token資訊
 // onMounted(() => {

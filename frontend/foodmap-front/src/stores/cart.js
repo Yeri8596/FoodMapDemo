@@ -244,7 +244,7 @@ export const useCartStore = defineStore('cart', () => {
             };
             const request = new Order(rawData);
             const response = await axiosapi.post('/api/orders/create', request);
-            console.log("訂單建立成功", response.data);
+            // console.log("訂單建立成功", response.data);
             await findCartByMember(cart.value.memberId);
             orderId.value = response.data;
 

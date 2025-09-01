@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/orders")
-public class OrdersRestController {
+public class OrdersController {
 
 	@Autowired
 	private OrderService orderService;

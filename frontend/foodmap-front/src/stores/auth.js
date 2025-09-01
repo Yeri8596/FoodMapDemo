@@ -4,7 +4,7 @@ import { decodeJwtPayload } from '@/util/JwtUtil';
 
 function isExpired(token) {
     const p = decodeJwtPayload(token);
-    if (!p?.exp) return false;               // 沒 exp 就不主動判斷過期
+    if (!p?.exp) return false;              // 沒 exp 就不主動判斷過期
     const nowSec = Math.floor(Date.now() / 1000);
     return p.exp <= nowSec;
 }
@@ -15,6 +15,7 @@ export const useAuthStore = defineStore('auth', {
         email: localStorage.getItem('email') || sessionStorage.getItem('email') || '',
         userId: localStorage.getItem('userId') || sessionStorage.getItem('userId') || '',
         userType: localStorage.getItem('userType') || sessionStorage.getItem('userType') || '',
+        memberId: localStorage.getItem('memberId') || sessionStorage.getItem('memberId') || '',
         remember: localStorage.getItem('remember') === '1', // 記住我
         profile: null, // 新增：存完整會員資料
     }),
@@ -24,16 +25,6 @@ export const useAuthStore = defineStore('auth', {
         isAdmin: (s) => String(s.userType).toLowerCase() === 'admin', // 視你的實際字樣調整
         isMember: (s) => String(s.userType).toLowerCase() === 'member',
         isStore: (s) => String(s.userType).toLowerCase() === 'store',
-
-        memberId: (s) => {
-            const payload = decodeJwtPayload(s.token);
-            try {
-                const subObj = payload?.sub ? JSON.parse(payload.sub) : {};
-                return s.userId || subObj.userId || '';
-            } catch {
-                return s.userId || '';
-            }
-        },
     },
     actions: {
         setRemember(v) {
@@ -45,12 +36,8 @@ export const useAuthStore = defineStore('auth', {
                     email: this.email,
                     userId: this.userId,
                     userType: this.userType,
+                    memberId: this.memberId,
                 });
-                // 依「記住我」把 token 放正確的存放區
-                // if (this.remember) {
-                // localStorage.setItem('token', this.token);
-                //     sessionStorage.removeItem('token'); }
-                // else { sessionStorage.setItem('token', this.token); localStorage.removeItem('token'); }
             }
         },
 
@@ -66,25 +53,29 @@ export const useAuthStore = defineStore('auth', {
                 localStorage.removeItem('token');
             }
         },
-        _persistProfile({ email, userId, userType }) {
-            // enabled: true,
+        _persistProfile({ email, userId, userType, memberId }) {
             this.email = email || '';
             this.userId = userId || '';
             this.userType = userType || '';
+            this.memberId = memberId || '';
             if (this.remember) {
                 localStorage.setItem('email', this.email);
                 localStorage.setItem('userId', this.userId);
                 localStorage.setItem('userType', this.userType);
+                localStorage.setItem('memberId', this.memberId);
                 sessionStorage.removeItem('email');
                 sessionStorage.removeItem('userId');
                 sessionStorage.removeItem('userType');
+                sessionStorage.removeItem('memberId');
             } else {
                 sessionStorage.setItem('email', this.email);
                 sessionStorage.setItem('userId', this.userId);
                 sessionStorage.setItem('userType', this.userType);
+                sessionStorage.setItem('memberId', this.memberId);
                 localStorage.removeItem('email');
                 localStorage.removeItem('userId');
                 localStorage.removeItem('userType');
+                localStorage.removeItem('memberId');
             }
         },
 
@@ -101,21 +92,25 @@ export const useAuthStore = defineStore('auth', {
             // 儲存 token / userId / userType
             this._persistToken(data.token);
             this._persistProfile({ email: data.email || identifier, userId: data.userId, userType: data.userType });
-            // this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
 
             try {
+                // 修正：使用 template literal 的正確語法
                 const res = await api.get(`/api/members/profile`, {
                     headers: { Authorization: `Bearer ${data.token}` }
                 });
                 this.profile = res.data;
+                this.memberId = res.data.memberId;
+                // 再更新 local/sessionStorage
+                this._persistProfile({
+                    email: this.email,
+                    userId: this.userId,
+                    userType: this.userType,
+                    memberId: this.memberId,
+                });
             } catch (err) {
                 console.error("載入會員資料失敗", err);
                 this.profile = null;
             }
-
-            // 苔英新增：可以解析token回來的字串拿出userId存到pinia，後續就可使用
-            // const subObject = JSON.parse(payload.sub);
-            // const userId = subObject.userId;
 
             return data;
         },
@@ -129,24 +124,21 @@ export const useAuthStore = defineStore('auth', {
                 console.log('logout')
                 return;
             }
-            // this._persistProfile(this.token);
-            // decode JWT payload 取出 userId, userType
             const payload = decodeJwtPayload(this.token);
 
-            // this._persistProfile({
-            //     email: payload?.email,
-            //     userId: payload?.userId,
-            //     userType: payload?.userType
-
-            // });
-
-            //測試登入資料載入
-
             try {
+                // 修正：使用 template literal 的正確語法
                 const res = await api.get(`/api/members/profile`, {
                     headers: { Authorization: `Bearer ${this.token}` }
                 });
                 this.profile = res.data;
+                this.memberId = res.data.memberId;
+                this._persistProfile({
+                    email: this.email,
+                    userId: this.userId,
+                    userType: this.userType,
+                    memberId: this.memberId,
+                });
             } catch (err) {
                 console.error("載入會員資料失敗", err);
                 this.profile = null;
@@ -155,6 +147,7 @@ export const useAuthStore = defineStore('auth', {
 
         async logout() {
             try {
+                // 修正：使用 template literal 的正確語法
                 await api.post('/api/logoutPost', null, {
                     headers: {
                         Authorization: `Bearer ${this.token}`
@@ -164,23 +157,22 @@ export const useAuthStore = defineStore('auth', {
                 console.error('登出失敗', e);
             }
 
+            // 清空 state
             this.email = '';
             this.token = '';
             this.userId = '';
             this.userType = '';
+            this.memberId = '';
             this.profile = null;
 
-            localStorage.removeItem('token');
-            localStorage.removeItem('email');
-            localStorage.removeItem('userId');
-            localStorage.removeItem('userType');
-            localStorage.removeItem('remember');
+            // 逐一移除 localStorage / sessionStorage
+            const keys = ['token', 'email', 'userId', 'userType', 'memberId', 'remember'];
+            keys.forEach((k) => {
+                localStorage.removeItem(k);
+                sessionStorage.removeItem(k);
+            });
 
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('email');
-            sessionStorage.removeItem('userId');
-            sessionStorage.removeItem('userType');
-
+            // 清掉 cookie（避免殘留）
             ['token', 'access_token', 'refresh_token'].forEach((name) => {
                 document.cookie = `${name}=; Max-Age=0; path=/`;
                 const host = location.hostname.split('.');
