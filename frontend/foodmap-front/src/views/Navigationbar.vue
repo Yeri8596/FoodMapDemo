@@ -105,7 +105,7 @@
 
                         <!-- 名稱與ID -->
                         <div class="d-flex flex-column text-start">
-                            <strong>{{ !auth.isAuthed ? '訪客' :auth.userType }}</strong>
+                            <strong>{{ !auth.isAuthed ? '訪客' : auth.userType }}</strong>
                             <small class="text-muted">{{ auth.email || '未登入' }}</small>
                         </div>
                     </button>
@@ -163,7 +163,10 @@
                             <RouterLink class="dropdown-item" :to="{ name: 'MemberFavorites' }">我的收藏</RouterLink>
                         </li>
                         <li v-if="auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MyOrders'}">訂單管理</RouterLink>
+                            <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }">訂單管理</RouterLink>
+                        </li>
+                        <li v-if="auth.isAuthed">
+                            <RouterLink class="dropdown-item" :to="{ name: 'MyReservations' }">我的訂位</RouterLink>
                         </li>
 
                         <!-- 登出 -->

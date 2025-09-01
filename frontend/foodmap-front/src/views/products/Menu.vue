@@ -9,6 +9,12 @@ import { storeToRefs } from 'pinia';
 import ProductModal from './ProductModal.vue';
 import { useAuthStore } from '@/stores/auth';
 import ReviewSection from '@/components/stores/ReviewSection.vue';
+import { useReservationStore } from '@/stores/reservation';
+import dayjs from 'dayjs';
+
+/* 引入 driver.js */
+import { driver } from 'driver.js';
+import "driver.js/dist/driver.css";
 
 const route = useRoute();
 const router = useRouter();
@@ -19,6 +25,7 @@ const storeStore = useStoreStore();
 const cartStore = useCartStore();
 const favoriteStore = useFavoriteStore();
 const auth = useAuthStore();
+const reservationStore = useReservationStore();
 
 const isReviewVisible = ref(false);
 const openReview = () => isReviewVisible.value = true;
@@ -60,6 +67,12 @@ onMounted(async () => {
     if (memberId.value) {
         await cartStore.findCartByMemberAndStore(memberId.value, storeId);
         await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
+    }
+
+
+    // 登入後才自動啟動引導
+    if (auth.isAuthed) {
+        startTour();
     }
 });
 
@@ -110,7 +123,6 @@ const getCartQuantity = (productId) => {
 //     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
 // }
 
-
 //將商品分類
 const group = computed(() => {
     const categories = {};
@@ -131,6 +143,122 @@ const group = computed(() => {
 const goToReview = () => {
     router.push({ name: 'MemberReviews', query: { storeId } });
 };
+
+/* 引導方法 */
+function startTour() {
+    if (!auth.isAuthed) {
+        console.log("未登入，不啟動引導");
+        return;
+    }
+
+    // 第一次登入才跑
+    if (localStorage.getItem("hasSeenTour") === "1") {
+        console.log("已經看過引導，不再重複顯示");
+        return;
+    }
+
+    const tour = driver({
+        showProgress: true, // 顯示進度條 (1/3, 2/3...)
+        steps: [
+            {
+                element: ".store-name",
+                popover: {
+                    title: "店家名稱",
+                    description: "這裡顯示店家名稱",
+                    side: "bottom"
+                }
+            },
+            {
+                element: ".favorite-button",
+                popover: {
+                    title: "收藏功能",
+                    description: "按這裡可以收藏店家",
+                    side: "bottom"
+                }
+            },
+            {
+                element: ".store-rating",
+                popover: {
+                    title: "店家評分",
+                    description: "這裡顯示店家的平均分數與評論數",
+                    side: "bottom"
+                }
+            }
+        ],
+    });
+
+    tour.drive();
+
+    // 標記已經看過
+    localStorage.setItem("hasSeenTour", "1");
+}
+
+/* resetTour 測試用 */
+function resetTour() {
+    localStorage.removeItem("hasSeenTour");
+    alert("已重置導覽，下次登入後會再次顯示");
+}
+
+// 訂位彈窗控制
+const isReservationVisible = ref(false);
+const step = ref(0);
+
+// 表單資料
+const form = ref({
+    memberId: auth.memberId || null,
+    storeId: null, // 由外部傳入
+    reservationTime: "",
+    reservationPeople: 1,
+    reservationNote: "",
+    reservationStatus: "待確認"
+})
+
+// 開啟訂位表單
+function openReservation() {
+    form.value.memberId = auth.memberId
+    form.value.storeId = storeDetail.id
+    isReservationVisible.value = true
+    step.value = 0
+}
+
+// Stepper 控制
+function nextStep() {
+    if (step.value < 2) step.value++
+}
+function prevStep() {
+    if (step.value > 0) step.value--
+}
+
+// 提交訂位
+async function submitReservation() {
+    try {
+        const payload = {
+            ...form.value,
+            storeId: storeDetail.value.id, // 確保有帶到店家 ID
+            reservationTime: form.value.reservationTime
+                ? dayjs(form.value.reservationTime).format("YYYY-MM-DD HH:mm:ss")
+                : null
+        };
+
+        console.log("送出的 payload:", payload);
+
+        const res = await reservationStore.createReservation(payload);
+
+        if (res.success) {
+            alert("訂位成功！");
+            // 新增完自動刷新會員的訂位清單
+            if (auth.profile?.memberId) {
+                await reservationStore.fetchReservationsByMember(auth.profile.memberId);
+            }
+            isReservationVisible.value = false;
+        } else {
+            alert("訂位失敗：" + res.message);
+        }
+    } catch (err) {
+        console.error("訂位錯誤", err);
+        alert("發生錯誤，請稍後再試");
+    }
+}
 </script>
 
 <template>
@@ -140,6 +268,11 @@ const goToReview = () => {
     </div>
 
     <div class="spacer"></div>
+
+    <!-- 測試按鈕（正式上線可以刪掉） -->
+    <div class="text-center my-3">
+        <button class="btn btn-warning btn-sm" @click="resetTour">重置導覽（測試用）</button>
+    </div>
 
     <!-- 店家資訊 -->
     <div class="store-info-container">
@@ -183,6 +316,11 @@ const goToReview = () => {
                 <button class="btn btn-light btn-sm ms-2" @click="openInfo">
                     更多資訊
                 </button>
+
+                <!-- 訂位按鈕 -->
+                <button class="btn btn-success btn-sm ms-2" @click="openReservation">
+                    我要訂位
+                </button>
             </div>
 
             <!-- 評論彈窗 -->
@@ -224,6 +362,38 @@ const goToReview = () => {
                 </div>
                 <template #footer>
                     <el-button type="primary" @click="closeInfo">關閉</el-button>
+                </template>
+            </el-dialog>
+
+            <!-- 訂位彈窗 -->
+            <el-dialog v-model="isReservationVisible" width="600px" top="10vh" center>
+                <template #header>
+                    <h4 class="fw-bold">新增訂位</h4>
+                </template>
+
+                <el-steps :active="step" finish-status="success" align-center>
+                    <el-step title="選擇時間" />
+                    <el-step title="填寫人數" />
+                    <el-step title="備註確認" />
+                </el-steps>
+
+                <div v-if="step === 0" class="mt-3">
+                    <el-date-picker v-model="form.reservationTime" type="datetime" placeholder="選擇訂位時間"
+                        style="width: 100%;" />
+                </div>
+
+                <div v-if="step === 1" class="mt-3">
+                    <el-input-number v-model="form.reservationPeople" :min="1" label="人數" />
+                </div>
+
+                <div v-if="step === 2" class="mt-3">
+                    <el-input v-model="form.reservationNote" type="textarea" placeholder="備註（可選填）" :rows="3" />
+                </div>
+
+                <template #footer>
+                    <el-button v-if="step > 0" @click="prevStep">上一步</el-button>
+                    <el-button v-if="step < 2" type="primary" @click="nextStep">下一步</el-button>
+                    <el-button v-if="step === 2" type="success" @click="submitReservation">送出訂位</el-button>
                 </template>
             </el-dialog>
 

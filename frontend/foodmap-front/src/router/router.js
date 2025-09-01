@@ -33,9 +33,10 @@ import CheckOutOK from "@/views/member/CheckOutOK.vue";
 import Checkout from "@/views/member/Checkout.vue";
 import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
-import Menu from "@/views/products/Menu.vue";
+import MyReservations from "@/views/member/MyReservations.vue";
 
 // product
+import Menu from "@/views/products/Menu.vue";
 import Products from "@/views/products/Products.vue";
 import ProductsAvailable from "@/views/products/ProductsAvailable.vue";
 import DeletedProducts from "@/views/products/DeletedProducts.vue";
@@ -86,7 +87,6 @@ const routes = [
                 name: "Stores",
                 meta: { requiresAuth: false, requiresMember: false }
             },
-
             {
                 path: "/stores/menu/:id?",
                 component: Menu,
@@ -99,37 +99,24 @@ const routes = [
                 name: 'MemberProfile',
                 meta: { requiresAuth: true, requiresMember: true },
             },
-
-
-            // {
-            //     path: '/member/reviews',
-            //     component: () => import('@/views/member/MyReviews.vue'),
-            //     name: 'MyReviews'
-            // },
-            // {
-            //     path: '/member/reserve',
-            //     component: () => import('@/views/member/ReservationForm.vue'),
-            //     name: 'ReservationForm'
-            // },
-            // {
-            //     path: '/member/reservations',
-            //     component: () => import('@/views/member/MemberReservations.vue'),
-            //     name: 'MemberReservations'
-            // },
+            {
+                path: '/member/reservations',
+                component: MyReservations,
+                name: 'MyReservations',
+                meta: { requiresAuth: true, requiresMember: true }
+            },
             {
                 path: "/member/orders",
                 component: MyOrders,
                 name: "MyOrders",
                 meta: { requiresAuth: true, requiresMember: true, requiresStore: false }
             },
-
             {
                 path: "/member/MemberFavorites",
                 component: MemberFavorites,
                 name: "MemberFavorites",
                 meta: { requiresAuth: true, requiresMember: true }
             },
-
             {
                 path: "/store/orders",
                 component: StoreOrders,
