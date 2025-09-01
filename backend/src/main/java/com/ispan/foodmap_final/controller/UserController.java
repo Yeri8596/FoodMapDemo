@@ -1,5 +1,12 @@
 package com.ispan.foodmap_final.controller;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Date;
+
+import org.hibernate.usertype.UserType;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
@@ -30,6 +38,9 @@ public class UserController {
 
 	@Autowired
 	private UserService userService;
+	
+	@Autowired
+	private StoresService storeService;
 	
 	@Autowired
 	private JwtUtil jwtUtil;
@@ -111,54 +122,66 @@ public class UserController {
 		
 //	各待補
 	
-//	@PostMapping("/memberLoginPost")
-//	public String memberLogin(HttpSession session, @RequestBody String json) {
-//		JSONObject responseJson = new JSONObject();
-//		// 接收資料
-//		JSONObject obj = new JSONObject(json);
-//		String email = obj.isNull("email") ? null : obj.getString("email");
-//		String password = obj.isNull("password") ? null : obj.getString("password");
-//
-//		// 驗證資料
-//		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
-//			responseJson.put("success", false);
-//			responseJson.put("message", "請輸入帳號與密碼");
-//			return responseJson.toString();
-//		}
-//
-//		// 呼叫model
-//		User bean = userService.LoginUser(email, password);
-//
-//		// 回傳執行結果
-//		if (bean == null) {
-//			responseJson.put("success", false);
-//			responseJson.put("message", "登入失敗");
-//		} else {
-//			session.setAttribute("user", bean);
-//			responseJson.put("success", true);
-//			responseJson.put("message", "登入成功");
-//			
-//	        // 2) 只信 DB 的 userType
-//	        String userType = userService.findUsertypeByID(bean, password);
-//	        if (!"member".equalsIgnoreCase(userType)) {
-//	            String msg = "此入口僅限會員（member）登入";
-//	            return null;
-//	            
-//	        }
-//			
-//			// JWT begin
-//			JSONObject subject = new JSONObject()
-//					.put("userId", bean.getUserId())
-//					.put("userType", bean.getUserType());
-//			String token = jwtUtil.createToken(subject.toString());
-//			responseJson.put("token", token);
-//			responseJson.put("userType", bean.getUserType());
-//
-//			// JWT end
-//
-//		}
-//		return responseJson.toString();
-//	}
+	@PostMapping("/memberLoginPost")
+	public String memberLogin(HttpSession session, @RequestBody String json) {
+		JSONObject responseJson = new JSONObject();
+		// 接收資料
+		JSONObject obj = new JSONObject(json);
+		String email = obj.isNull("email") ? null : obj.getString("email");
+		String password = obj.isNull("password") ? null : obj.getString("password");
+//		前端寫入
+//		String usertype = obj.getString("usertype");
+		
+		// 驗證資料
+		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
+			responseJson.put("success", false);
+			responseJson.put("message", "請輸入帳號與密碼");
+			return responseJson.toString();
+		}	
+
+		// 呼叫model
+		User bean = userService.LoginUser(email, password);
+
+		// 2) 只信 DB 的 userType
+		String userType = userService.findUsertypeByID(bean, password);
+		
+		// 回傳執行結果
+		if (bean == null) {
+			responseJson.put("success", false);
+			responseJson.put("message", "登入失敗");
+		}else if(!"member".equalsIgnoreCase(userType) ){
+			responseJson.put("success", false);
+			responseJson.put("message", "非一般會員帳號");			
+        }else{
+			session.setAttribute("user", bean);
+			responseJson.put("success", true);
+			responseJson.put("message", "登入成功");
+			
+	       
+
+			
+			// JWT begin
+			JSONObject subject = new JSONObject()
+					.put("email",bean.getEmail())
+					.put("userId", bean.getUserId())
+					.put("userType", bean.getUserType());
+
+			subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()) );
+
+			String token = jwtUtil.createToken(subject.toString());
+			responseJson.put("token", token);
+			responseJson.put("userId",bean.getUserId());
+			responseJson.put("userType", bean.getUserType());
+			responseJson.put("email",bean.getEmail());
+			
+			// JWT end
+
+		}
+		return responseJson.toString();
+		
+	}
+
+	//註冊
 	
 	@GetMapping("/register") //註冊
 	public String userReg() {
@@ -196,9 +219,84 @@ public class UserController {
 	}
 	
 	
+//	一般會員註冊
+	@PostMapping("/memberRegisterPost")
+	 public String memberRegister(@RequestBody String body, HttpSession session) {
+       JSONObject obj = new JSONObject(body);
+       String email    = obj.isNull("email")    ? null : obj.getString("email");
+       String password = obj.isNull("password") ? null : obj.getString("password");
+       String name = obj.isNull("name") ? null : obj.getString("name");
+       
+       String b = obj.optString("birthday", null);
+       Date birthday = null;
+       if (b != null && !b.isBlank()) {
+           birthday = Date.from(LocalDate.parse(b)
+               .atStartOfDay(ZoneId.of("Asia/Taipei")).toInstant());
+       }
+       
+       String phone = obj.isNull("phone") ? null : obj.getString("phone");
+       String type = obj.isNull("userType") ? null : obj.getString("userType");
+       
+       JSONObject responseJson = new JSONObject();
+
+       if (email == null || email.isBlank() || password == null || password.isBlank()) {
+           responseJson.put("success", false);
+           responseJson.put("message", "輸入資料不完整");
+           return responseJson.toString();
+       }
+
+	        // 嘗試建立使用者（已存在則回 null）
+	       User bean = userService.registermember(email, password,name,birthday,phone,type);
+	       
+	       if (bean == null) {
+	            responseJson.put("success", false);
+	            responseJson.put("message", "帳號已存在或資料不完整");
+	            
+	            return responseJson.toString();
+	        }
+	          
+	        responseJson .put("success", true);
+	        responseJson .put("message", "註冊成功，請登入");
+	        responseJson .put("redirect", "/");  // 前端可依此跳頁
+	        return  responseJson.toString();
+	}
 	
-	
-	
+//	===========================================
+//	商家註冊 測試中 by 博文
+	@PostMapping("/storeRegisterPost")
+	 public String storeRegister(@RequestBody String body, HttpSession session,StoreRegisterDto storeRegisterDto) {
+       JSONObject obj = new JSONObject(body);
+       String email    = obj.isNull("email")    ? null : obj.getString("email");
+       String password = obj.isNull("password") ? null : obj.getString("password");
+       String name = obj.isNull("name") ? null : obj.getString("name");
+       String description = obj.isNull("description") ? null : obj.getString("description");
+       String address =obj.isNull("address") ? null : obj.getString("address");
+       String phone = obj.isNull("phone") ? null : obj.getString("phone");
+       String type = obj.isNull("userType") ? null : obj.getString("userType");
+       
+       JSONObject responseJson = new JSONObject();
+
+       if (email == null || email.isBlank() || password == null || password.isBlank()) {
+           responseJson.put("success", false);
+           responseJson.put("message", "輸入資料不完整");
+           return responseJson.toString();
+       }
+
+	        // 嘗試建立使用者（已存在則回 null）
+	       User bean = userService.registerStore(storeRegisterDto,email, password ,type);
+	       
+	       if (bean == null) {
+	            responseJson.put("success", false);
+	            responseJson.put("message", "帳號已存在或資料不完整");
+	            
+	            return responseJson.toString();
+	        }
+	          
+	        responseJson .put("success", true);
+	        responseJson .put("message", "已註冊成功，請待管理員審核上架");
+	        responseJson .put("redirect", "/");  // 前端可依此跳頁
+	        return  responseJson.toString();
+	}
 	
 	@GetMapping("/memberProfile") //跳轉個人頁面
 	public String userInfo(HttpSession session, Model model) {

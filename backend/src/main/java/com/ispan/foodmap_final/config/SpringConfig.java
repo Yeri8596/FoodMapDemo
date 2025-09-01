@@ -44,6 +44,10 @@ public class SpringConfig implements WebMvcConfigurer {
 						"/api/loginPost",
 						"/api/register",
 						"/api/registerPost",
+						"/api/memberLoginPost",
+						"/api/storeLoginPost",
+						"/api/memberRegisterPost",
+						"/api/storeRegisterPost",
 						
 						// 店家 / 商品 查詢 → 放行
 						"/api/stores",				// 店家清單
