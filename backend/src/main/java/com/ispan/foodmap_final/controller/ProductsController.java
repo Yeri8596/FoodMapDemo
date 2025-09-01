@@ -30,6 +30,7 @@ import com.ispan.foodmap_final.service.ProductsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
@@ -47,9 +48,11 @@ public class ProductsController {
 	@Operation(summary = "顯示所有菜單&關鍵字查詢", description = "顯示所有菜單&關鍵字查詢")
 	@ApiResponse(responseCode = "200", description = "顯示所有菜單&關鍵字查詢成功")
 	public List<ProductsDto> getProducts(@RequestParam(required = false) String keyword,
-			@RequestParam(required = false) Integer categoryId) {
-		System.out.println(keyword);
-		return productsService.findProductsByStoreId(categoryId, keyword);
+			@RequestParam(required = false) Integer categoryId,HttpServletRequest request) {
+		
+		Integer storeId = (Integer) request.getAttribute("storeId");
+
+		return productsService.findProductsByStoreId(storeId,categoryId, keyword);
 
 	}
 
@@ -57,8 +60,9 @@ public class ProductsController {
 	@Operation(summary = "顯示已下架菜單&關鍵字查詢", description = "顯示已下架菜單&關鍵字查詢")
 	@ApiResponse(responseCode = "200", description = "顯示已下架菜單&關鍵字查詢成功")
 	public List<ProductsDto> getUnavaliableProducts(@RequestParam(required = false) String keyword,
-			@RequestParam(required = false) Integer categoryId) {
-		return productsService.findProductsUnavaliableByStoreId(categoryId, keyword);
+			@RequestParam(required = false) Integer categoryId,HttpServletRequest request) {
+		Integer storeId = (Integer) request.getAttribute("storeId");
+		return productsService.findProductsUnavaliableByStoreId(storeId,categoryId, keyword);
 
 	}
 
@@ -124,21 +128,25 @@ public class ProductsController {
 	@Operation(summary = "查看刪除產品資料", description = "查看刪除產品資料")
 	@ApiResponse(responseCode = "200", description = "查看刪除產品資料成功")
 	public List<ProductsDto> getDeletedProdcuts(@RequestParam(required = false) Integer categoryId,
-			@RequestParam(required = false) String keyword) {
+			@RequestParam(required = false) String keyword,HttpServletRequest request) {
+		
+		Integer storeId = (Integer) request.getAttribute("storeId");
 
-		return productsService.findDeletedProductsByStoreId(categoryId, keyword);
+		return productsService.findDeletedProductsByStoreId(storeId,categoryId, keyword);
 
 	}
 	
 	@DeleteMapping("/DELETE/products/{id}")
 	@Operation(summary = "店家刪除底下的產品資料", description = "店家刪除底下的產品資料")
 	@ApiResponse(responseCode = "204", description = "店家刪除底下的產品資料成功")
-	public ResponseEntity<Void> deleteProduct(@PathVariable Integer id){
+	public ResponseEntity<Void> deleteProduct(@PathVariable Integer id,HttpServletRequest request){
 		
+		Integer storeId = (Integer) request.getAttribute("storeId");
+
 		Optional<Products> productsOp = productsService.findProductsById(id);
 
 		if (productsOp.isPresent()) {
-			productsService.deleteProductById(id);
+			productsService.deleteProductById(id,storeId);
 			return ResponseEntity.noContent().build();
 
 		}
@@ -151,10 +159,12 @@ public class ProductsController {
 	@PutMapping("/PUT/{id}/deleteproducts")
 	@Operation(summary = "復原刪除產品", description = "復原刪除產品")
 	@ApiResponse(responseCode = "200", description = "復原刪除產品成功")
-	public ResponseEntity<String> setProduct(@PathVariable Integer id) {
+	public ResponseEntity<String> setProduct(@PathVariable Integer id,HttpServletRequest request) {
+
+		Integer storeId = (Integer) request.getAttribute("storeId");
 
 		try {
-			productsService.SetProduct(id); // 若找不到或非本人會丟例外
+			productsService.SetProduct(id,storeId); // 若找不到或非本人會丟例外
 
 			return ResponseEntity.ok("商品已成功復原");
 
@@ -171,14 +181,41 @@ public class ProductsController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("系統錯誤，請稍後再試");
 		}
 	}
+	
+    @PutMapping("/PUT/{id}/unavailability")
+    @Operation(summary = "下架產品" ,description = "下架產品")
+    @ApiResponse(responseCode = "204", description = "下架產品成功")
+    public ResponseEntity<String> setProductUnavailability(@PathVariable Integer id,HttpServletRequest request) {
+      
+    	Integer storeId = (Integer) request.getAttribute("storeId");
+        try {
+            productsService.unavailableProduct(id,storeId);  // 若找不到或非本人會丟例外
+            
+            return ResponseEntity.ok("商品已成功下架");
+            
+        } catch (NoSuchElementException e) {
+            
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("找不到該商品");
+            
+        } catch (SecurityException e) {
+            
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("您無權下架此商品");
+            
+        } catch (Exception e) {
+            
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("系統錯誤，請稍後再試");
+        }
+    }
+	
 
 	@PutMapping("/PUT/{id}/availability")
 	@Operation(summary = "下架產品重新上架", description = "下架產品重新上架")
 	@ApiResponse(responseCode = "200", description = "重新上架成功")
-	public ResponseEntity<String> setProductAvailability(@PathVariable Integer id) {
-
+	public ResponseEntity<String> setProductAvailability(@PathVariable Integer id,HttpServletRequest request) {
+		
+		Integer storeId = (Integer) request.getAttribute("storeId");
 		try {
-			productsService.availableProduct(id); // 若找不到或非本人會丟例外
+			productsService.availableProduct(id,storeId); // 若找不到或非本人會丟例外
 
 			return ResponseEntity.ok("商品已成功上架");
 

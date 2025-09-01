@@ -42,7 +42,7 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
 //	 USERID查詢STORE
 	
     @Query("select s.id from Stores s where s.user.id = :userId")
-    Optional<Integer> findStoreIdByUserId(@Param("userId") Integer userId);
+	Integer findStoreIdByUserId(@Param("userId") Integer userId);
 
 }
 

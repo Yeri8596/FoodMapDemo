@@ -57,7 +57,7 @@
                 </thead>
                 <tbody>
                     <tr v-if="isLoading">
-                        <td colspan="6" class="text-center p-4">
+                        <td colspan="" class="text-center p-4">
                             <div class="spinner-border text-primary" role="status">
                             <span class="visually-hidden">Loading...</span>
                             </div>
@@ -65,7 +65,7 @@
                         </td>
                     </tr>
                     <tr v-else-if="products.length === 0">
-                        <td colspan="6" class="text-center p-4 text-muted">
+                        <td colspan="7" class="text-center p-4 text-muted">
                             <i class="bi bi-cup-straw fs-4"></i>
                             <p class="mt-2 mb-0">目前菜單是空的喔~</p>
                         </td>
@@ -86,8 +86,8 @@
                             <strong>{{ product.name }}</strong>
                         </div>
                         </td>
-                        <td class="text-muted">{{ product.description || '-' }}</td>
-                        <td class="text-muted">{{ product.deletedAt }}</td>
+                        <td class="product-description">{{ product.description || '-' }}</td>
+                        <td class="product-deletedAt">{{ product.deletedAt }}</td>
                         <td class="text-end fw-bold">${{ product.price }}</td>
                         <td class="text-center">
                             <button class="btn btn-outline-success btn-sm" @click="setProductavailable(product)">

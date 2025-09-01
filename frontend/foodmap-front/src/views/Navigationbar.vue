@@ -152,7 +152,7 @@
                             <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家登入</RouterLink>
                         </li>
                         <li v-if="!auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }">店家註冊</RouterLink>
+                            <RouterLink class="dropdown-item" :to="{ name: 'AddStore' }">店家註冊</RouterLink>
                         </li>
 
                         <!-- 已登入才顯示會員功能 -->

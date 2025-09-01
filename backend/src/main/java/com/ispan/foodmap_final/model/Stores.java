@@ -62,6 +62,9 @@ public class Stores {
 
 	@Column(name = "longitude")
 	private Double longitude;
+	
+	@Column(name = "open_status", nullable = false)
+	private Boolean openStatus = false; //預設關閉
 
 	@Lob
 	@Column(name = "store_photo")

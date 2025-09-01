@@ -53,10 +53,16 @@ public class OrderDetailService {
 //	}
 
 	// 查詢店家自有訂單內的明細 亭雅
-	public List<OrderDetailResponseDto> findStoreOrderDeatils(Integer orderId) {
+	public List<OrderDetailResponseDto> findStoreOrderDeatils(Integer storeId,String hashId) {
 		// 用orderid找od
-
-		Integer storeId = AuthUtils.getCurrentStoreId();
+		
+        // hashId 要先解碼變成orderId，再去資料庫查詢
+        long[] decodeLongIds = hashids.decode(hashId);
+        Integer orderId = null;
+        if (decodeLongIds.length > 0) {
+            long originLongId = decodeLongIds[0];
+            orderId = (int) originLongId;
+        }
 
 		List<OrderDetails> detailList = odRepo.findByStoreIdAndOrderId(storeId, orderId);
 
@@ -65,7 +71,7 @@ public class OrderDetailService {
 		for (OrderDetails detail : detailList) {
 			OrderDetailResponseDto dto = new OrderDetailResponseDto();
 			dto.setDetailId(detail.getId());
-			dto.setOrderId(detail.getOrders().getId());
+            dto.setOrderId(hashids.encode(detail.getOrders().getId())); //查詢後的資料要先加鹽出去變hashId
 			dto.setProductName(detail.getProducts().getName());
 			dto.setProductImg(detail.getProducts().getImage());
 			dto.setUnitPrice(detail.getProducts().getPrice());

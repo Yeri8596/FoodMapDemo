@@ -28,6 +28,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserController {
 
+    private final StoresService storesService;
+
 	@Autowired
 	private UserService userService;
 	
@@ -37,6 +39,7 @@ public class UserController {
 	private final StoresRepository storeRepo;
 	
 	private final MemberRepository memberRepo;
+
 
 //	private User user;
 	
@@ -83,17 +86,24 @@ public class UserController {
 			//取得身分
 			String userType = bean.getUserType();
 			
+			
+			
 //			寫入JWT 物件
 			JSONObject subject = new JSONObject()
 					.put("email",bean.getEmail())
 					.put("userId", bean.getUserId())
 					.put("userType", bean.getUserType());
 
+			Object relatedId = null;
 //			條件判斷 依身分組加入memberid/storeid
 			if ("member".equalsIgnoreCase(userType)) {
-				subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()) );
+				relatedId = memberRepo.findMemberIdByUserId(bean.getUserId());
+				subject.put("member_id", relatedId);
+				responseJson.put("memberId", relatedId);
 			}else if ("store".equalsIgnoreCase(userType)){
-				subject.put("store_id", storeRepo.findStoreIdByUserId(bean.getUserId()) );
+				relatedId = storeRepo.findStoreIdByUserId(bean.getUserId());
+			    subject.put("store_id", relatedId);
+			    responseJson.put("storeId", relatedId);
 			}else {
 				subject.put("admin", 000);
 			}
@@ -188,16 +198,23 @@ public class UserController {
 	            responseJson.put("message", "帳號已存在或資料不完整");
 	            return responseJson.toString();
 	        }
-	          
+	     
 	        responseJson .put("success", true);
 	        responseJson .put("message", "註冊成功，請登入");
+	        responseJson.put("userId", bean.getUserId());       //亭雅加的
+	        responseJson.put("userType", bean.getUserType());   //亭雅加的
 	        responseJson .put("redirect", "/");  // 前端可依此跳頁
+	        
+	        //亭雅加的:註冊完就登入，也回 token
+	        JSONObject subject = new JSONObject()
+	        .put("email", bean.getEmail())
+	        .put("userId", bean.getUserId())
+	        .put("userType", bean.getUserType());
+	        String token = jwtUtil.createToken(subject.toString());
+	        responseJson.put("token", token);
+	        
 	        return  responseJson.toString();
 	}
-	
-	
-	
-	
 	
 	
 	@GetMapping("/memberProfile") //跳轉個人頁面

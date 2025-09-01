@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
@@ -57,6 +58,9 @@ public abstract class AdminService {
 
 	@Autowired
 	private ProductsRespository productRepo;
+	
+	@Autowired
+	private Hashids hashids;
 
 //	user email查詢用戶
 
@@ -228,8 +232,15 @@ public abstract class AdminService {
 //	orderDetail 訂單細節
 
 	// 查詢訂單內的明細
-	public List<OrderDetailResponseDto> findODByOrderId(Integer orderId) {
+	public List<OrderDetailResponseDto> findODByOrderId(String hashId) {
 		// 用orderid找od
+		
+		 long[] decodeLongIds = hashids.decode(hashId);
+	        Integer orderId = null;
+	        if (decodeLongIds.length > 0) {
+	            long originLongId = decodeLongIds[0];
+	            orderId = (int) originLongId;
+	        }
 		List<OrderDetails> detailList = odRepo.findODByOrderId(orderId);
 
 		List<OrderDetailResponseDto> dtoList = new ArrayList<>();
@@ -237,7 +248,7 @@ public abstract class AdminService {
 		for (OrderDetails detail : detailList) {
 			OrderDetailResponseDto dto = new OrderDetailResponseDto();
 			dto.setDetailId(detail.getId());
-			dto.setOrderId(detail.getOrders().getId());
+			dto.setOrderId(hashids.encode(detail.getOrders().getId()));
 //			dto.setProductId(detail.getProducts().getId());
 			dto.setProductImg(detail.getProducts().getImage());
 			dto.setUnitPrice(detail.getProducts().getPrice());

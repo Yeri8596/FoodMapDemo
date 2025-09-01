@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -19,6 +20,7 @@ import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.Orders;
+import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.model.User;
@@ -96,9 +98,8 @@ public class StoresService {
 	}
 
 	// 店家只能看到自己的資料
-	public StoresDto adminFindStoresById() {
+	public StoresDto adminFindStoresById(Integer storeId) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 		Stores dto = storesRepo.findById(storeId).orElseThrow(() -> new RuntimeException("查無此店家"));
 		return convertToDto(dto);
 	}
@@ -218,9 +219,7 @@ public class StoresService {
 
 	// 只能編輯自己店家資料
 	@Transactional
-	public Stores editStoreById(StoresDto storeDto, MultipartFile photo) throws IOException {
-
-		Integer storeId = AuthUtils.getCurrentStoreId();
+	public Stores editStoreById(StoresDto storeDto, MultipartFile photo,Integer storeId) throws IOException {
 
 		// 根據 ID 從資料庫找出要更新的店家 Entity
 		// .orElseThrow 會在找不到店家時直接拋出例外，讓後續程式碼不會執行，更安全
@@ -329,6 +328,44 @@ public class StoresService {
 			BigDecimal revenue = (r[2] == null) ? BigDecimal.ZERO : new BigDecimal(r[2].toString());
 			return new SalesPointDto(date, orders, revenue);
 		}).collect(Collectors.toList());
+	}
+	
+	// 暫停營業
+	public Stores unOpenStore(Integer storeId) {
+
+		Stores stores = storesRepo.findById(storeId).orElseThrow(() -> new NoSuchElementException("找不到此店家ID: " + storeId));
+
+		if (!stores.getId().equals(storeId)) {
+			throw new SecurityException("無法暫停營業");
+		}
+
+		stores.setOpenStatus(false);
+		return storesRepo.save(stores);
+
+	}
+	
+	
+	
+	// 查看目前營業狀態
+	public boolean isStoreOpen(Integer storeId) {
+	    Stores stores = storesRepo.findById(storeId)
+	        .orElseThrow(() -> new NoSuchElementException("找不到此店家ID: " + storeId));
+	    // ★ 避免 NULL 被自動拆箱
+	    return Boolean.TRUE.equals(stores.getOpenStatus());
+	}
+	
+	//恢復營業
+	public Stores openStore(Integer storeId) {
+
+		Stores stores = storesRepo.findById(storeId).orElseThrow(() -> new NoSuchElementException("找不到此店家ID: " + storeId));
+
+		if (!stores.getId().equals(storeId)) {
+			throw new SecurityException("無法恢復營業");
+		}
+
+		stores.setOpenStatus(true);
+		return storesRepo.save(stores);
+
 	}
 
 }

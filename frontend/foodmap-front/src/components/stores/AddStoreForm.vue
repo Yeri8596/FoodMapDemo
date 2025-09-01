@@ -40,7 +40,7 @@
                             required />
                     </div>
                     <div class="col-md-6">
-                        <StoresCategory :categories="categories" v-model="newStore.storeCategoryId" />
+                        <StoresCategory class="form-select form-input w-100" :categories="categories" v-model="newStore.storeCategoryId" />
                     </div>
                     <div class="col-12">
                         <label for="storeDesc" class="form-label">店家介紹 (選填)</label>
@@ -140,7 +140,7 @@ export default {
             switch (this.step) {
                 case 1: return "0%";
                 case 2: return "50%";
-                case 3: return "100%";
+                case 3: return "93%";
                 default: return "0%";
             }
         }
@@ -148,7 +148,6 @@ export default {
 
     created() {
         this.generateTimeOptions();
-        this.getCategories();
     },
 
     methods: {
@@ -165,23 +164,22 @@ export default {
 
         async goToNextStep() {
             if (!this.registerForm.email || !this.registerForm.password) {
-                Swal.fire('提示', '請輸入完整的註冊資料！', 'warning');
-                return;
+                return Swal.fire('提示', '請輸入完整的註冊資料！', 'warning');
             }
             this.isLoading = true;
             try {
 
-                const apiUrl = "/user/registerPost";
-                const response = await axios.post(apiUrl, this.registerForm);
-                // 還不知道怎麼取得ID，先這樣
-                const newUserId = response.data.userId;
-                if (!newUserId) {
-                    throw new Error("註冊成功，但未收到使用者 ID！");
-                }
+                const { data } = await axios.post('/api/registerPost', this.registerForm)
+                if (!data.success) throw new Error(data.message || '註冊失敗')
 
                 // 將獲取到的 ID，存到 data 中的 newStore 物件裡
-                this.newStore.userId = newUserId;
+                this.newStore.userId = data.userId;
                 console.log('註冊成功，獲取到使用者 ID:', this.newStore.userId)
+            if (data.token) {localStorage.setItem('token', data.token)
+                axios.defaults.headers.common.Authorization = `Bearer ${data.token}`
+            }
+                this.step = 2
+                await this.getCategories()
             } catch (error) {
                 console.error("註冊失敗:", error);
                 Swal.fire({
@@ -253,109 +251,148 @@ export default {
 </script>
 
 <style scoped>
+/* ===== 卡片容器（縮小＋置中） ===== */
 .form-card {
-    border-radius: 15px;
-    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
-    color: #5a3e1b;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+  color: #5a3e1b;
+  max-width: 600px;   /* 視窗較小，想再小可調到 760~820 */
+  margin: 0 auto;     /* 置中 */
+  padding: 24px 28px;
 }
 
+/* 標題 */
 .card-title {
-    font-weight: bold;
-    color: #d35400;
+  font-weight: bold;
+  color: #d35400;
 }
 
-.form-input {
-    border-radius: 10px;
-    border: 1px solid #ffb74d;
-    transition: all 0.3s;
+/* ===== 表單控件：統一 input / select / textarea 外觀 ===== */
+.form-card .form-control,
+.form-card .form-select {
+  height: 42px;                 /* textarea 例外，見下方 */
+  border-radius: 10px;
+  border: 1px solid #ffb74d;
+  background-color: #fff;
+  font-size: 0.95rem;
+  transition: all .2s ease;
+  width: 100%;
 }
 
-.form-input:focus {
-    border-color: #ff9800;
-    box-shadow: 0 0 8px rgba(255, 152, 0, 0.3);
+.form-card .form-control:focus,
+.form-card .form-select:focus,
+.form-card .form-input:focus {
+  border-color: #ff9800;
+  box-shadow: 0 0 8px rgba(255, 152, 0, 0.3);
 }
 
+/* 你原本使用的 class，也保留圓角設定 */
+.form-input { border-radius: 10px; }
+
+/* textarea 不被 42px 壓扁 */
+.form-card textarea.form-control {
+  height: auto;
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* ===== 按鈕：文字精準置中 ===== */
 .btn-warm {
-    background-color: #ff9800;
-    border: none;
-    color: #fff;
-    border-radius: 12px;
-    padding: 10px 30px;
-    transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;          /* 與表單高度相近 */
+  padding: 0 30px;       /* 左右內距 */
+  line-height: 1;        /* 避免 line-height 影響垂直置中 */
+  background-color: #ff9800;
+  border: none;
+  color: #fff;
+  border-radius: 12px;
+  transition: all 0.3s;
 }
-
-.btn-warm:hover {
-    background-color: #fb8c00;
+.btn.btn-warm.btn-lg {   /* 即使有 .btn-lg 也固定高度 */
+  height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
+.btn-warm:hover { background-color: #fb8c00; }
 
+/* 預覽圖片 */
 .preview-img {
-    max-width: 250px;
-    border-radius: 12px;
-    border: 2px solid #ffb74d;
+  max-width: 250px;
+  border-radius: 12px;
+  border: 2px solid #ffb74d;
 }
 
-/* ✅ 美化進度條 */
+/* ===== 進度條 ===== */
 .progress-container {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 40px 0;
-    padding: 0 10px;
+  --circle: 40px;             /* 圓點直徑 */
+  --rail-h: 4px;              /* 底線高度 */
+  --edge: calc(var(--circle) / 2 + 8px); /* 底線離容器兩側的縮進（= 圓半徑 + 微調 8px） */
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;                     /* 取消額外間距，視覺更齊 */
+  margin: 32px 0;
+  padding: 0 24px;            /* 外框留白（不影響底線起迄） */
 }
 
 .progress-step {
-    position: relative;
-    text-align: center;
-    flex: 1;
+  flex: 1 1 0;
+  text-align: center;
+  position: relative;
 }
 
 .circle {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #ffe0b2;
-    color: #a05a2c;
-    font-weight: bold;
-    line-height: 40px;
-    margin: 0 auto 8px;
-    z-index: 2;
-    position: relative;
-    transition: all 0.3s ease;
+  width: var(--circle);
+  height: var(--circle);
+  line-height: var(--circle);
+  border-radius: 50%;
+  background: #ffe0b2;
+  color: #a05a2c;
+  font-weight: bold;
+  margin: 0 auto 8px;
+  z-index: 2;                 /* 蓋在底線上 */
+  position: relative;
+  box-shadow: 0 1px 0 rgba(0,0,0,.06);
+  transition: all .25s ease;
 }
-
 .progress-step.active .circle {
-    background: #ff9800;
-    color: #fff;
-    box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+  background: #ff9800;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255,152,0,.45);
 }
 
-.label {
-    font-size: 14px;
-    font-weight: bold;
-    color: #a05a2c;
-}
-
-.progress-line {
-    position: absolute;
-    top: 20px;
-    /* 對齊圓點中心 */
-    left: 10%;
-    width: 80%;
-    height: 4px;
-    background: #ffe0b2;
-    z-index: 1;
-    border-radius: 2px;
-}
-
+/* 底線：從第一顆圓點中心到最後一顆圓點中心 */
+.progress-line,
 .progress-line-fill {
-    position: absolute;
-    top: 20px;
-    left: 10%;
-    height: 4px;
-    background: #ff9800;
-    z-index: 1;
-    border-radius: 2px;
-    transition: width 0.4s ease;
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: calc(var(--circle) / 2);   /* 對齊圓心 */
+  height: var(--rail-h);
+  border-radius: var(--rail-h);
+  transform: translateY(-50%);    /* 真正置中到圓心 */
+  z-index: 1;
+}
+.progress-line {
+  background: #ffe0b2;
+}
+
+/* 進度填充：寬度用內聯 style 綁定（0% / 50% / 100%），端點圓角更順眼 */
+.progress-line-fill {
+  background: #ff9800;
+  width: 0;               /* 由 :style 綁定覆蓋 */
+  right: auto;            /* 讓 width 生效，從左往右延伸 */
+  transition: width .35s ease-in-out;
+}
+
+/* ===== 小螢幕微調（可選） ===== */
+@media (max-width: 576px) {
+  .form-card { max-width: 92vw; padding: 16px 18px; }
+  .circle { width: 34px; height: 34px; line-height: 34px; }
+  .progress-line, .progress-line-fill { top: 17px; left: 17px; right: 17px; }
 }
 </style>
+
