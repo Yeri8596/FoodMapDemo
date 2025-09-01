@@ -124,6 +124,12 @@
                             hidden />
 
                         <div class="mb-3">
+                            <label class="form-label">舊密碼 <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" v-model="passwordForm.oldPassword" required
+                                autocomplete="current-password" />
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label">新密碼 <span class="text-danger">*</span></label>
                             <input type="password" class="form-control" v-model="passwordForm.newPassword" required
                                 autocomplete="new-password" />
@@ -183,6 +189,7 @@ const errors = reactive({
 
 // 修改密碼表單
 const passwordForm = reactive({
+    oldPassword: '',
     newPassword: '',
     confirmPassword: ''
 })
@@ -280,13 +287,20 @@ async function updatePassword() {
     errors.passwordNotMatch = passwordForm.newPassword !== passwordForm.confirmPassword
     if (errors.passwordNotMatch) return
 
+    if (!passwordForm.oldPassword) {
+        alert('請輸入舊密碼')
+        return
+    }
+
     const request = {
         memberId: auth.profile?.memberId,
+        oldPassword: passwordForm.oldPassword,
         password: passwordForm.newPassword
     }
     try {
         await axiosapi.put('/api/members/password', request)
         alert('密碼更新成功！')
+        passwordForm.oldPassword = ''
         passwordForm.newPassword = ''
         passwordForm.confirmPassword = ''
     } catch (err) {

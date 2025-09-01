@@ -68,7 +68,6 @@ public class MembersService {
 	/**
 	 * 修改會員密碼（屬於資料庫寫入操作）
 	 */
-
 	public boolean updatePassword(MemberUpdateRequestDto request) {
 		Optional<Members> op = memberRepo.findById(request.getMemberId());
 
@@ -76,7 +75,19 @@ public class MembersService {
 			Members member = op.get();
 			User user = member.getUsers();
 
-			// 使用 BCrypt 加密密碼再轉成 byte[]
+			if (user == null || user.getPassword() == null) {
+				return false; // 沒關聯到 User 或密碼是空的
+			}
+
+			// 把 DB 裡存的 byte[] → String
+			String currentPasswordHash = new String(user.getPassword());
+
+			// 驗證舊密碼是否正確
+			if (!passwordEncoder.matches(request.getOldPassword(), currentPasswordHash)) {
+				return false; // 舊密碼錯誤，不更新
+			}
+
+			// 舊密碼正確 → 更新新密碼
 			String encodedPassword = passwordEncoder.encode(request.getPassword());
 			user.setPassword(encodedPassword.getBytes());
 
@@ -143,10 +154,10 @@ public class MembersService {
 
 		return Optional.empty();
 	}
-	
-	//超管儀表板數據
+
+	// 超管儀表板數據
 	public long getTotalMembersCount() {
-		
+
 		return memberRepo.count();
 	}
 

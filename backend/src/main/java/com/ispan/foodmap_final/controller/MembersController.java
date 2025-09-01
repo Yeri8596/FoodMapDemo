@@ -78,13 +78,20 @@ public class MembersController {
 	 */
 	@PutMapping("/password")
 	public ResponseEntity<String> updatePassword(@RequestBody MemberUpdateRequestDto request) {
+		// 先檢查會員是否存在
+		Optional<Members> op = memberRepo.findById(request.getMemberId());
+		if (op.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("密碼更新失敗，會員不存在");
+		}
+
+		Members member = op.get();
 		boolean updated = membersService.updatePassword(request);
 
-		if (updated) {
-			return ResponseEntity.ok("密碼更新成功");
-		} else {
-			return ResponseEntity.badRequest().body("密碼更新失敗，會員不存在");
+		if (!updated) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("舊密碼錯誤，請重新輸入");
 		}
+
+		return ResponseEntity.ok("密碼更新成功");
 	}
 
 	/**

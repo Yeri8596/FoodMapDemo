@@ -28,8 +28,8 @@ const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解�
 const isFavorited = computed(() => isFavorite.value === true);
 
 // 從登入資訊取得 memberId
-// const memberId = computed(() => auth.profile?.memberId);
-const memberId = ref(1);
+const memberId = computed(() => auth.memberId);
+// const memberId = ref(1);
 
 //控制彈出視窗的狀態
 const isModalVisible = ref(false);
@@ -39,14 +39,12 @@ const selectedProduct = ref(null);
 const openModal = (product) => {
     selectedProduct.value = product;
     isModalVisible.value = true;
-
 }
 
 // 更多資訊彈窗控制
 const isInfoVisible = ref(false);
 const openInfo = () => isInfoVisible.value = true;
 const closeInfo = () => isInfoVisible.value = false;
-
 
 // 關閉彈出視窗
 const closeModal = () => {
@@ -78,7 +76,7 @@ const toggleFavorite = async () => {
     // const currentStatus = isFavorite.value;
     // favoriteStore.isFavorite = !currentStatus;
     // favoriteStore.toggleFavorite(memberId, storeId);
-    if (!memberId.value) {
+    if (!auth.isAuthed) {
         router.push({ name: "MemberLogin", query: { redirect: route.fullPath } });
         return;
     }
