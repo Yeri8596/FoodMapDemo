@@ -4,7 +4,6 @@ import java.util.Base64;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -157,8 +156,27 @@ public class MembersService {
 
 	// 超管儀表板數據
 	public long getTotalMembersCount() {
-
 		return memberRepo.count();
+	}
+
+	// 把 entity 轉成 dto
+	public MemberResponseDto toDto(Members member) {
+		User user = member.getUsers();
+		MemberResponseDto dto = new MemberResponseDto();
+
+		dto.setMemberId(member.getMemberId());
+		dto.setEmail(user.getEmail());
+		dto.setUserType(user.getUserType());
+		dto.setName(member.getName());
+		dto.setPhone(member.getPhone());
+		dto.setBirthday(member.getBirthday());
+		dto.setGender(member.getGender());
+		dto.setAddress(member.getAddress());
+
+		if (member.getProfilePicture() != null) {
+			dto.setProfilePicture(Base64.getEncoder().encodeToString(member.getProfilePicture()));
+		}
+		return dto;
 	}
 
 }

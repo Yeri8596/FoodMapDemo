@@ -33,29 +33,19 @@ public class FavoriteController {
 	public ResponseEntity<FavoriteResponseDto> createFavorite(@RequestBody FavoriteRequestDto request) {
 		Favorites favorite = favoritesService.addFavorite(request.getMemberId(), request.getStoreId());
 
-		FavoriteResponseDto response = new FavoriteResponseDto();
-
 		if (favorite != null) {
-			response.setSuccess(true);
-			response.setMessage("新增收藏成功");
-			response.setFavorited(true);
-			response.setFavoriteId(favorite.getFavoriteId());
-			response.setMemberId(request.getMemberId());
-			response.setStoreId(request.getStoreId());
-			response.setStoreName(favorite.getStores().getName());
-			response.setStoreImage(favorite.getStores().getPhoto());
-			response.setStoreAddress(favorite.getStores().getAddress());
-			response.setCreatedAt(favorite.getCreatedAt());
-			response.setUpdatedAt(favorite.getUpdatedAt());
-			response.setFavorited(favorite.getIsActive());
+			FavoriteResponseDto dto = favoritesService.toDto(favorite);
 
-			return ResponseEntity.ok(response);
+			dto.setSuccess(true);
+			dto.setMessage("新增收藏成功");
+			return ResponseEntity.ok(dto);
 		} else {
-			response.setSuccess(false);
-			response.setMessage("新增失敗：會員或店家不存在");
-			response.setFavorited(false);
+			FavoriteResponseDto dto = new FavoriteResponseDto();
 
-			return ResponseEntity.badRequest().body(response);
+			dto.setSuccess(false);
+			dto.setMessage("新增失敗：會員或店家不存在");
+			dto.setFavorited(false);
+			return ResponseEntity.badRequest().body(dto);
 		}
 	}
 
@@ -65,29 +55,20 @@ public class FavoriteController {
 	@GetMapping("/{id}")
 	public ResponseEntity<FavoriteResponseDto> getFavoriteById(@PathVariable Integer id) {
 		Optional<Favorites> op = favoritesService.findById(id);
-		FavoriteResponseDto response = new FavoriteResponseDto();
-
 		if (op.isPresent()) {
 			Favorites favorite = op.get();
-			response.setSuccess(true);
-			response.setMessage("查詢成功");
-			response.setFavorited(favorite.getIsActive());
-			response.setFavoriteId(favorite.getFavoriteId());
-			response.setMemberId(favorite.getMembers().getMemberId());
-			response.setStoreId(favorite.getStores().getId());
-			response.setStoreName(favorite.getStores().getName());
-			response.setStoreImage(favorite.getStores().getPhoto());
-			response.setStoreAddress(favorite.getStores().getAddress());
-			response.setCreatedAt(favorite.getCreatedAt());
-			response.setUpdatedAt(favorite.getUpdatedAt());
+			FavoriteResponseDto dto = favoritesService.toDto(favorite);
 
-			return ResponseEntity.ok(response);
+			dto.setSuccess(true);
+			dto.setMessage("查詢成功");
+			return ResponseEntity.ok(dto);
 		} else {
-			response.setSuccess(false);
-			response.setMessage("查無此收藏");
-			response.setFavorited(false);
+			FavoriteResponseDto dto = new FavoriteResponseDto();
 
-			return ResponseEntity.status(404).body(response);
+			dto.setSuccess(false);
+			dto.setMessage("查無此收藏");
+			dto.setFavorited(false);
+			return ResponseEntity.status(404).body(dto);
 		}
 	}
 
@@ -99,23 +80,24 @@ public class FavoriteController {
 			@PathVariable Integer storeId) {
 		boolean deleted = favoritesService.removeFavorite(memberId, storeId);
 
-		FavoriteResponseDto response = new FavoriteResponseDto();
 		if (deleted) {
-			response.setSuccess(true);
-			response.setMessage("刪除成功");
-			response.setFavorited(false); // 刪除後狀態：未收藏
-			response.setMemberId(memberId);
-			response.setStoreId(storeId);
+			FavoriteResponseDto dto = new FavoriteResponseDto();
 
-			return ResponseEntity.ok(response);
+			dto.setSuccess(true);
+			dto.setMessage("刪除成功");
+			dto.setFavorited(false);
+			dto.setMemberId(memberId);
+			dto.setStoreId(storeId);
+			return ResponseEntity.ok(dto);
 		} else {
-			response.setSuccess(false);
-			response.setMessage("刪除失敗，收藏不存在");
-			response.setFavorited(false);
-			response.setMemberId(memberId);
-			response.setStoreId(storeId);
+			FavoriteResponseDto dto = new FavoriteResponseDto();
 
-			return ResponseEntity.status(404).body(response);
+			dto.setSuccess(false);
+			dto.setMessage("刪除失敗，收藏不存在");
+			dto.setFavorited(false);
+			dto.setMemberId(memberId);
+			dto.setStoreId(storeId);
+			return ResponseEntity.status(404).body(dto);
 		}
 	}
 
@@ -126,43 +108,31 @@ public class FavoriteController {
 	public ResponseEntity<FavoriteResponseDto> exists(@PathVariable Integer memberId, @PathVariable Integer storeId) {
 		boolean ok = favoritesService.isFavorited(memberId, storeId);
 
-		FavoriteResponseDto response = new FavoriteResponseDto();
+		FavoriteResponseDto dto = new FavoriteResponseDto();
 
-		response.setSuccess(true);
-		response.setMessage(ok ? "已收藏" : "未收藏");
-		response.setFavorited(ok);
-		response.setMemberId(memberId);
-		response.setStoreId(storeId);
-
-		return ResponseEntity.ok(response);
+		dto.setSuccess(true);
+		dto.setMessage(ok ? "已收藏" : "未收藏");
+		dto.setFavorited(ok);
+		dto.setMemberId(memberId);
+		dto.setStoreId(storeId);
+		return ResponseEntity.ok(dto);
 	}
 
 	/**
 	 * 會員的收藏清單（依建立時間由新到舊）
 	 */
 	@GetMapping("/members/{memberId}")
-	public List<FavoriteResponseDto> listByMember(@PathVariable Integer memberId) {
+	public ResponseEntity<List<FavoriteResponseDto>> listByMember(@PathVariable Integer memberId) {
 		List<Favorites> list = favoritesService.findByMemberId(memberId);
 		List<FavoriteResponseDto> result = new ArrayList<>();
 
 		for (Favorites favorite : list) {
-			FavoriteResponseDto response = new FavoriteResponseDto();
-
-			response.setSuccess(true);
-			response.setMessage("OK");
-			response.setFavorited(favorite.getIsActive());
-			response.setFavoriteId(favorite.getFavoriteId());
-			response.setMemberId(favorite.getMembers().getMemberId());
-			response.setStoreId(favorite.getStores().getId());
-			response.setStoreName(favorite.getStores().getName());
-			response.setStoreImage(favorite.getStores().getPhoto());
-			response.setStoreAddress(favorite.getStores().getAddress());
-			response.setCreatedAt(favorite.getCreatedAt());
-			response.setUpdatedAt(favorite.getUpdatedAt());
-
-			result.add(response);
+			FavoriteResponseDto dto = favoritesService.toDto(favorite); // 轉 dto
+			dto.setSuccess(true);
+			dto.setMessage("查詢成功");
+			result.add(dto);
 		}
-		return result;
+		return ResponseEntity.ok(result);
 	}
 
 	/**
@@ -183,37 +153,29 @@ public class FavoriteController {
 		// 呼叫 service 切換收藏狀態
 		boolean changeFavorite = favoritesService.changeFavorite(request.getMemberId(), request.getStoreId());
 
-		// 建立回傳用的 DTO
-		FavoriteResponseDto response = new FavoriteResponseDto();
-
 		// 判斷目前的狀態
 		if (changeFavorite) {
 			// 切換後是「已收藏」的狀態 → 再查回那一筆收藏資料
 			Favorites favorite = favoritesService.addFavorite(request.getMemberId(), request.getStoreId());
 
-			// 回傳收藏成功的資料
-			response.setSuccess(true);
-			response.setMessage("已加入收藏");
-			response.setFavorited(true);
-			response.setFavoriteId(favorite.getFavoriteId());
-			response.setMemberId(request.getMemberId());
-			response.setStoreId(request.getStoreId());
-			response.setStoreName(favorite.getStores().getName());
-			response.setStoreImage(favorite.getStores().getPhoto());
-			response.setCreatedAt(favorite.getCreatedAt());
-			response.setUpdatedAt(favorite.getUpdatedAt());
+			// 建立回傳用的 DTO
+			FavoriteResponseDto dto = favoritesService.toDto(favorite);
 
-			return ResponseEntity.ok(response);
+			// 回傳收藏成功的資料
+			dto.setSuccess(true);
+			dto.setMessage("已加入收藏");
+			return ResponseEntity.ok(dto);
 		} else {
 			// 切換後是「取消收藏」的狀態
-			response.setSuccess(true);
-			response.setMessage("已取消收藏");
-			response.setFavorited(false);
-			response.setFavoriteId(null);
-			response.setMemberId(request.getMemberId());
-			response.setStoreId(request.getStoreId());
+			FavoriteResponseDto dto = new FavoriteResponseDto();
 
-			return ResponseEntity.ok(response);
+			dto.setSuccess(true);
+			dto.setMessage("已取消收藏");
+			dto.setFavorited(false);
+			dto.setFavoriteId(null);
+			dto.setMemberId(request.getMemberId());
+			dto.setStoreId(request.getStoreId());
+			return ResponseEntity.ok(dto);
 		}
 	}
 

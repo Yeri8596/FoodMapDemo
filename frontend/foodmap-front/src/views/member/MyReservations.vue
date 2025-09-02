@@ -19,7 +19,7 @@
                     <tr v-for="res in reservationStore.reservations" :key="res.reservationId"
                         :class="{ 'table-secondary': res.reservationStatus === '取消訂位' }">
                         <td>{{ formatDate(res.reservationTime) }}</td>
-                        <td>{{ res.storeId }}</td>
+                        <td>{{ res.storeName }}</td>
                         <td>{{ res.reservationPeople }}</td>
                         <td>{{ res.reservationNote || '-' }}</td>
                         <td>

@@ -18,6 +18,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MemberResponseDto {
+	private boolean success;
+
+	private String message;
+
 	private Integer memberId;
 
 	// User 表的欄位

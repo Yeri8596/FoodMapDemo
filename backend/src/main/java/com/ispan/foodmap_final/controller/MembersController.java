@@ -4,12 +4,10 @@ import java.util.Optional;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.ispan.foodmap_final.dto.member.MemberResponseDto;
 import com.ispan.foodmap_final.dto.member.MemberUpdateRequestDto;
@@ -35,89 +33,119 @@ public class MembersController {
 	private MemberRepository memberRepo;
 
 	/**
-	 * 查詢會員基本資料（不含密碼）
+	 * 查詢會員基本資料
 	 */
 	@GetMapping("/{memberId}")
 	public ResponseEntity<MemberResponseDto> getMember(@PathVariable Integer memberId) {
-
 		Optional<MemberResponseDto> op = membersService.findById(memberId);
 
 		if (op.isPresent()) {
-			return ResponseEntity.ok(op.get());
+			MemberResponseDto dto = op.get();
+			dto.setSuccess(true);
+			dto.setMessage("查詢成功");
+			return ResponseEntity.ok(dto);
 		} else {
-			return ResponseEntity.notFound().build();
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(false);
+			dto.setMessage("查無此會員");
+			return ResponseEntity.status(404).body(dto);
 		}
 	}
 
 	/**
-	 * 用 userId 去找對應會員回傳會員的基本資料（不含密碼）
+	 * 用 userId 查詢會員（JWT）
 	 */
 	@GetMapping("/profile")
 	public ResponseEntity<MemberResponseDto> getProfile(HttpServletRequest request) {
-		// 1. 從 Interceptor 中取得 authUser
 		JSONObject authUser = (JSONObject) request.getAttribute("authUser");
 		if (authUser == null) {
-			return ResponseEntity.status(401).build(); // 未登入
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(false);
+			dto.setMessage("未登入");
+			return ResponseEntity.status(401).body(dto);
 		}
 
-		// 2. 從 authUser 拿 id → 查詢會員資料
 		Integer userId = authUser.getInt("userId");
+		Optional<MemberResponseDto> op = membersService.findByUserId(userId);
 
-		Optional<MemberResponseDto> optionalDto = membersService.findByUserId(userId);
-
-		if (optionalDto.isEmpty()) {
-			return ResponseEntity.status(404).build(); // 找不到會員
+		if (op.isPresent()) {
+			MemberResponseDto dto = op.get();
+			dto.setSuccess(true);
+			dto.setMessage("查詢成功");
+			return ResponseEntity.ok(dto);
+		} else {
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(false);
+			dto.setMessage("找不到會員");
+			return ResponseEntity.status(404).body(dto);
 		}
-
-		// 3. 成功 → 直接回 DTO，不包任何東西
-		return ResponseEntity.ok(optionalDto.get());
 	}
 
 	/**
 	 * 修改會員密碼
 	 */
 	@PutMapping("/password")
-	public ResponseEntity<String> updatePassword(@RequestBody MemberUpdateRequestDto request) {
-		// 先檢查會員是否存在
+	public ResponseEntity<MemberResponseDto> updatePassword(@RequestBody MemberUpdateRequestDto request) {
 		Optional<Members> op = memberRepo.findById(request.getMemberId());
+
 		if (op.isEmpty()) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("密碼更新失敗，會員不存在");
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(false);
+			dto.setMessage("密碼更新失敗，會員不存在");
+			return ResponseEntity.status(404).body(dto);
 		}
 
-		Members member = op.get();
 		boolean updated = membersService.updatePassword(request);
-
 		if (!updated) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("舊密碼錯誤，請重新輸入");
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(false);
+			dto.setMessage("舊密碼錯誤，請重新輸入");
+			return ResponseEntity.badRequest().body(dto);
 		}
 
-		return ResponseEntity.ok("密碼更新成功");
+		MemberResponseDto dto = new MemberResponseDto();
+		dto.setSuccess(true);
+		dto.setMessage("密碼更新成功");
+		return ResponseEntity.ok(dto);
 	}
 
 	/**
-	 * 修改會員個人資料（姓名、電話、地址、大頭貼等）
+	 * 修改會員個人資料
 	 */
 	@PutMapping("/info")
-	public ResponseEntity<String> updateMemberInfo(@RequestBody MemberUpdateRequestDto request) {
+	public ResponseEntity<MemberResponseDto> updateMemberInfo(@RequestBody MemberUpdateRequestDto request) {
 		boolean updated = membersService.updateMemberInfo(request);
 
 		if (updated) {
-			return ResponseEntity.ok("會員資料更新成功");
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(true);
+			dto.setMessage("會員資料更新成功");
+			return ResponseEntity.ok(dto);
 		} else {
-			return ResponseEntity.badRequest().body("會員資料更新失敗，會員不存在");
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(false);
+			dto.setMessage("會員資料更新失敗，會員不存在");
+			return ResponseEntity.badRequest().body(dto);
 		}
 	}
 
 	/**
-	 * 這是測試用 API，開發中查資料用，可改為正式用途
+	 * 測試用 API
 	 */
 	@GetMapping("/testGetByUserId")
-	public MemberResponseDto getMemberByUserId(@RequestParam Integer userId) {
-		Members member = memberRepo.findByUsers_UserId(userId);
-		if (member == null) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "查無對應會員");
-		}
-		return new MemberResponseDto(member);
-	}
+	public ResponseEntity<MemberResponseDto> getMemberByUserId(@RequestParam Integer userId) {
+		Optional<MemberResponseDto> op = membersService.findByUserId(userId);
 
+		if (op.isPresent()) {
+			MemberResponseDto dto = op.get();
+			dto.setSuccess(true);
+			dto.setMessage("查詢成功");
+			return ResponseEntity.ok(dto);
+		} else {
+			MemberResponseDto dto = new MemberResponseDto();
+			dto.setSuccess(false);
+			dto.setMessage("查無對應會員");
+			return ResponseEntity.status(404).body(dto);
+		}
+	}
 }

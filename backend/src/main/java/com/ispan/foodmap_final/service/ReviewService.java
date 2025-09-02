@@ -324,4 +324,18 @@ public class ReviewService {
 		return avg != null ? Math.round(avg * 10.0) / 10.0 : 0.0;
 	}
 
+	// 把 entity 轉成 dto
+	public ReviewResponseDto toDto(Reviews review) {
+		ReviewResponseDto dto = new ReviewResponseDto();
+
+		dto.setReviewId(review.getReviewId());
+		dto.setUserName(review.getMembers().getName());
+		dto.setRating(review.getRating());
+		dto.setContent(review.getContent());
+		dto.setCreatedAt(review.getCreatedAt());
+		dto.setLikesCount(review.getLikesCount());
+
+		return dto;
+	}
+
 }

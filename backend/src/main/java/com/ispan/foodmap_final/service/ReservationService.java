@@ -12,6 +12,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ispan.foodmap_final.dto.reservation.ReservationResponseDto;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Reservations;
 import com.ispan.foodmap_final.model.Stores;
@@ -229,6 +230,23 @@ public class ReservationService {
 	@Transactional(readOnly = true)
 	public Reservations findLatestReservationByMember(Integer memberId) {
 		return reservationRepo.findTopByMember_MemberIdOrderByCreatedTimeDesc(memberId).orElse(null);
+	}
+
+	// 把 entity 轉成 dto
+	public ReservationResponseDto toDto(Reservations reservation) {
+		ReservationResponseDto dto = new ReservationResponseDto();
+
+		dto.setReservationId(reservation.getReservationId());
+		dto.setMemberId(reservation.getMember().getMemberId());
+		dto.setStoreId(reservation.getStore().getId());
+		dto.setStoreName(reservation.getStore().getName());
+		dto.setReservationTime(reservation.getReservationTime());
+		dto.setReservationPeople(reservation.getReservationPeople());
+		dto.setReservationNote(reservation.getReservationNote());
+		dto.setReservationStatus(reservation.getReservationStatus());
+		dto.setCreatedTime(reservation.getCreatedTime());
+
+		return dto;
 	}
 
 }

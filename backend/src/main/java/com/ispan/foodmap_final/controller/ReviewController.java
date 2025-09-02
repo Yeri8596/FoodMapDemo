@@ -44,16 +44,9 @@ public class ReviewController {
 		// 判斷是否新增成功
 		if (review != null) {
 			// 建立回傳物件
-			ReviewResponseDto response = new ReviewResponseDto();
+			ReviewResponseDto dto = new ReviewResponseDto();
 
-			response.setReviewId(review.getReviewId());
-			response.setUserName(review.getMembers().getName());
-			response.setRating(review.getRating());
-			response.setContent(review.getContent());
-			response.setCreatedAt(review.getCreatedAt());
-			response.setLikesCount(review.getLikesCount());
-
-			return ApiResponse.success("新增成功", response);
+			return ApiResponse.success("新增成功", dto);
 		} else {
 			return ApiResponse.fail("新增失敗，會員或店家不存在");
 		}
@@ -64,20 +57,13 @@ public class ReviewController {
 	 */
 	@GetMapping("/{id}")
 	public ApiResponse<ReviewResponseDto> getReviewById(@PathVariable Integer id) {
-		Optional<Reviews> reviewOpt = reviewService.findById(id);
+		Optional<Reviews> op = reviewService.findById(id);
 
-		if (reviewOpt.isPresent()) {
-			Reviews review = reviewOpt.get();
-			ReviewResponseDto response = new ReviewResponseDto();
+		if (op.isPresent()) {
+			Reviews review = op.get();
+			ReviewResponseDto dto = reviewService.toDto(review);
 
-			response.setReviewId(review.getReviewId());
-			response.setUserName(review.getMembers().getName());
-			response.setRating(review.getRating());
-			response.setContent(review.getContent());
-			response.setCreatedAt(review.getCreatedAt());
-			response.setLikesCount(review.getLikesCount());
-
-			return ApiResponse.success("查詢成功", response);
+			return ApiResponse.success("查詢成功", dto);
 		} else {
 			return ApiResponse.fail("查無此留言");
 		}
@@ -90,20 +76,13 @@ public class ReviewController {
 	public ApiResponse<ReviewResponseDto> updateReview(@PathVariable Integer id,
 			@RequestBody ReviewRequestDto request) {
 
-		Optional<Reviews> updateReview = reviewService.updateReview(id, request.getRating(), request.getContent());
+		Optional<Reviews> op = reviewService.updateReview(id, request.getRating(), request.getContent());
 
-		if (updateReview.isPresent()) {
-			Reviews review = updateReview.get();
-			ReviewResponseDto response = new ReviewResponseDto();
+		if (op.isPresent()) {
+			Reviews review = op.get();
+			ReviewResponseDto dto = reviewService.toDto(review);
 
-			response.setReviewId(review.getReviewId());
-			response.setUserName(review.getMembers().getName());
-			response.setRating(review.getRating());
-			response.setContent(review.getContent());
-			response.setCreatedAt(review.getCreatedAt());
-			response.setLikesCount(review.getLikesCount());
-
-			return ApiResponse.success("更新成功", response);
+			return ApiResponse.success("更新成功", dto);
 		} else {
 			return ApiResponse.fail("更新失敗，留言不存在");
 		}
