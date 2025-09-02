@@ -84,16 +84,12 @@ onMounted(() => {
 
 /* 商店購物車卡片外層容器 */
 .store-cards-wrapper {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    /* 自動適應，最小寬度 280px */
+    display: flex;
+    flex-wrap: wrap;
     gap: 2rem;
     justify-content: center;
-    /* 水平居中 */
     max-width: 1000px;
-    /* 限制最大寬度 */
     margin: 0 auto;
-    /* 居中 */
 }
 
 /* 商店購物車卡片 */
@@ -104,10 +100,10 @@ onMounted(() => {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    /* 垂直排列圖片和內容 */
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     text-align: center;
-    /* 內容居中 */
+    width: 300px;
+    /* 固定寬度，與 grid 設置保持一致 */
 }
 
 .store-cart-card:hover {
@@ -233,6 +229,8 @@ onMounted(() => {
 
     .store-cart-card {
         flex-direction: column;
+        width: 100%;
+        /* 在小螢幕上寬度佔滿 */
     }
 
     .card-image-section {

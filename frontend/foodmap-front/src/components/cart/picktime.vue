@@ -56,10 +56,12 @@ const timeStart = computed(() => {
 
 const router = useRouter();
 const cartStore = useCartStore();
+const emit = defineEmits(['close-modal']);
 
 const savePickup = () => {
     if (date.value && time.value) {
         cartStore.setPickInfo(date.value, time.value);
+        emit('close-modal');
         Swal.fire({
             text: "儲存成功",
             icon: 'success'
@@ -67,14 +69,17 @@ const savePickup = () => {
     }
 }
 
+// 新增一個取消的方法，直接發出關閉事件
+const cancelPickup = () => {
+    emit('close-modal');
+}
+
 </script>
 
 
 <template>
 
-    <div>
-        {{ date }} {{ time }}
-    </div>
+
     <div class="demo-date-picker">
         <div class="block">
             <span class="demonstration">取貨日期</span>
@@ -88,8 +93,11 @@ const savePickup = () => {
         </div>
     </div>
     <div class="button-container">
+        <el-button @click="cancelPickup">取消</el-button>
         <el-button type="primary" @click="savePickup">儲存</el-button>
+
     </div>
+
 
 </template>
 

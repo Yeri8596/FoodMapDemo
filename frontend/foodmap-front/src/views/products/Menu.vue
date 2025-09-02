@@ -28,9 +28,8 @@ const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解�
 const isFavorited = computed(() => isFavorite.value === true);
 
 // 從登入資訊取得 memberId
-// const memberId = computed(() => auth.profile?.memberId);
-// const memberId = computed(() => auth.profile?.memberId);
 const memberId = computed(() => auth.memberId);
+
 //控制彈出視窗的狀態
 const isModalVisible = ref(false);
 const selectedProduct = ref(null);
@@ -77,9 +76,6 @@ const productDetail = computed(() => {
 
 // 收藏按鈕點擊
 const toggleFavorite = async () => {
-    // const currentStatus = isFavorite.value;
-    // favoriteStore.isFavorite = !currentStatus;
-    // favoriteStore.toggleFavorite(memberId, storeId);
     if (!memberId.value) {
         router.push({ name: "MemberLogin", query: { redirect: route.fullPath } });
         return;
@@ -108,11 +104,6 @@ const getCartQuantity = (productId) => {
     }
     return 0;
 }
-
-// 處理從productModal發出的事件，更新商品頁面已加入購物車的商品數量(pinia已處理好，暫時不需要)
-// const handleCartUpdate = async () => {
-//     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
-// }
 
 
 //將商品分類
@@ -153,7 +144,7 @@ const goToReview = () => {
             <img :src="`http://localhost:8080/api/stores/${storeDetail.id}/photo`" alt="店家圖片" class="store-img" />
         </div>
 
-        <!-- 右：店名 + 評論  -->
+        <!-- 右：店名 + 評論  -->
         <div class="store-info">
 
             <!-- 店名 + 收藏 -->
@@ -166,11 +157,11 @@ const goToReview = () => {
 
             <!-- 評論與星等 -->
             <!-- <div class="store-info-line">
-                        <span class="fluent-color--star-32"></span>
-                        <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
-                        <span class="tdesign--time-filled"></span>
-                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
-                    </div> -->
+                        <span class="fluent-color--star-32"></span>
+                        <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
+                        <span class="tdesign--time-filled"></span>
+                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
+                    </div> -->
 
             <!-- 評分 + 查看評論 + 更多資訊 -->
             <div class="store-rating">
@@ -278,8 +269,8 @@ const goToReview = () => {
 }
 
 .img-fluid {
-    max-width: 80%;
-    height: 400px;
+    max-width: 100%;
+    height: 500px;
 }
 
 .map--food {
@@ -577,6 +568,10 @@ const goToReview = () => {
     /* 新增：底部灰色線條 */
     border-bottom: 1px solid #f0f0f0;
     cursor: pointer;
+    min-height: 80px;
+    /* 新增: 固定最小高度 */
+    width: 100%;
+    /* 新增: 確保寬度一致 */
 }
 
 .product-item:last-child {
@@ -587,6 +582,8 @@ const goToReview = () => {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
+    width: calc(100% - 70px);
+    /* 新增: 根據圖片寬度計算剩餘寬度 */
 }
 
 .product-name-and-quantity {
@@ -600,11 +597,16 @@ const goToReview = () => {
     height: 60px;
     object-fit: cover;
     border-radius: 8px;
+    flex-shrink: 0;
 }
 
 .product-name {
     font-size: 16px;
     font-weight: bold;
+    flex-grow: 1;
+    /* 新增: 讓名稱佔據剩餘空間 */
+    word-break: break-all;
+    /* 新增: 斷行處理長文字 */
 }
 
 .product-price {
@@ -613,17 +615,18 @@ const goToReview = () => {
     font-weight: bold;
     text-align: right;
     margin-top: auto;
+    flex-shrink: 0;
+    /* 新增: 防止價格被擠壓 */
 }
 
 /* 新增的 CSS 樣式 */
 .category-grid {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 20px;
 }
 
 .category-card {
-    flex: 1 1 calc(33.333% - 14px);
     border: 1px solid #e0e0e0;
     border-radius: 8px;
     padding: 15px;

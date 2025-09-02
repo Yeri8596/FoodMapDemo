@@ -9,8 +9,8 @@ import Swal from "sweetalert2";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-const route = useRoute(); //負責讀取當前路由的資訊(網址)，查詢機
-const router = useRouter(); //負責控制路由的行為，導航機
+const route = useRoute();
+const router = useRouter();
 
 const authStore = useAuthStore();
 const memberId = authStore.memberId;
@@ -24,214 +24,469 @@ const { store } = storeToRefs(storeStore);
 const radioPickup = ref('1');
 
 const detail = computed(() => {
-    // return cartStore.cart.storeCarts?.[0]; //加上?避免畫面未載入時無資料報錯
-    return cartStore.carts?.storeCarts?.find(c => c.storeId === storeId); //加上?避免畫面未載入時無資料報錯
+    return cartStore.carts?.storeCarts?.find(c => c.storeId === storeId);
 });
 
-// 計算某商店的商品數量
 const totalQty = computed(() => {
-
     if (detail.value?.items?.length) {
         return detail.value.items.reduce((sum, item) => sum + item.quantity, 0);
     }
     return 0;
-
-
 });
 
 onMounted(async () => {
     await cartStore.findCartByMember(memberId);
-    // cartStore.cart.storeCarts = cartStore.carts.storeCarts.filter(c => c.storeId === storeId);
     await storeStore.findStore(storeId);
-
 });
+
+// 新增的狀態，用於控制彈跳視窗的顯示
+const isTimeModalVisible = ref(false);
 
 function checkTime() {
     if (cartStore.pickupDate === null || cartStore.pickupTime === '' || cartStore.pickupTime === null) {
         Swal.fire({
             title: "請輸入取貨日期及時間",
-            icon: "warning"
+            icon: "warning",
+            confirmButtonColor: '#f49851',
+            customClass: {
+                popup: 'swal2-container--custom',
+                confirmButton: 'swal2-confirm--custom'
+            }
         });
-        return; //驗證失敗不跳轉
-
+        return;
     }
-    //驗證成功，手動進行頁面跳轉
     router.push({
         name: 'CartCheckout',
         params: { memberId: memberId, storeId: detail.value.storeId }
     });
-
 }
 
+function openTimeModal() {
+    isTimeModalVisible.value = true;
+}
 
-
-
+function closeTimeModal() {
+    isTimeModalVisible.value = false;
+}
 </script>
 
 <template>
-
-    <div class="center-wrapper">
-        <h2>
-            <span class="mynaui--cart"></span>
-            一般商品購物車
-        </h2>
-
-        <br>
-        <div>
-            <div>
-                <el-steps style="max-width: 500px; align-items: flex-start" :active="1" align-center>
+    <div class="main-container">
+        <div class="header-section">
+            <h1 class="header-title">購物車</h1>
+            <div class="steps-container">
+                <el-steps :active="1" align-center>
                     <el-step title="Step 1" description="確認明細" />
                     <el-step title="Step 2" description="確認結帳" />
                 </el-steps>
             </div>
-            <div class="div1">
-                <h5>商店：{{ store?.name }}</h5>
-                <span class="streamline-plump--phone-solid"></span>
-                {{ store?.phone }}
+        </div>
+        <div class="content-wrapper">
+            <!-- 商店資訊 -->
+            <div class="info-card store-info-card">
+                <h5 class="card-title">店家資訊</h5>
+                <p class="card-text store-name-text">
+                    <span class="bi bi-shop me-2"></span>
+                    {{ store?.name }}
+                </p>
+                <p class="card-text phone-text">
+                    <span class="bi bi-telephone-fill me-2"></span>
+                    {{ store?.phone }}
+                </p>
             </div>
-            <div class="div1">
-                <h5>取餐方式</h5>
 
-                <div class="mb-2 ml-4">
-                    <el-radio-group v-model="radioPickup">
-                        <el-radio value="1" size="large" default>自取</el-radio>
-                    </el-radio-group>
-                    <div>
-                        <el-icon>
-                            <MapLocation />
-                        </el-icon>
-                        取貨地址 <a
-                            :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`"
-                            target="_blank" class="map-button">{{ store?.address }}</a>
+            <!-- 取餐方式 -->
+            <div class="info-card pickup-card">
+                <h5 class="card-title">取餐方式</h5>
+                <el-radio-group v-model="radioPickup" class="radio-group-custom">
+                    <el-radio value="1" size="large" default>自取</el-radio>
+                </el-radio-group>
+                <p class="card-text address-text">
+                    <span class="bi bi-geo-alt-fill me-2"></span>
+                    取貨地址
+                    <a :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`"
+                        target="_blank" class="map-link">
+                        {{ store?.address }}
+                    </a>
+                </p>
+                <div class="time-picker-container">
+                    <h5 class="card-title mt-4">預定取貨時間</h5>
+                    <el-button @click="openTimeModal" class="time-picker-btn">
+                        <span v-if="cartStore.pickupDate">
+                            {{ cartStore.pickupDate }} {{ cartStore.pickupTime }}
+                        </span>
+                        <span v-else>
+                            請選擇取貨時間
+                        </span>
+                    </el-button>
+                </div>
+            </div>
 
+            <!-- 彈跳視窗 -->
+            <el-dialog v-model="isTimeModalVisible" title="選擇取貨時間" width="30%" center>
+                <Picktime @close-modal="closeTimeModal" />
+            </el-dialog>
+
+            <!-- 餐點內容 -->
+            <div class="info-card meal-card">
+                <h5 class="card-title">餐點內容</h5>
+                <hr class="divider">
+                <div v-if="totalQty > 0" class="meal-list">
+                    <div v-for="item in detail.items" :key="item.productId" class="meal-item">
+                        <div class="meal-info">
+                            <span class="meal-name">{{ item.productName }}</span>
+                            <span class="meal-price">$ {{ item.unitPrice }} 元</span>
+                        </div>
+                        <div class="quantity-control">
+                            <el-button class="quantity-btn"
+                                @click="cartStore.minusCartItem(memberId, item.productId, detail.storeId, -1)">
+                                <el-icon>
+                                    <Remove />
+                                </el-icon>
+                            </el-button>
+                            <span class="quantity-display">{{ item.quantity }}</span>
+                            <el-button class="quantity-btn add-btn"
+                                @click="cartStore.addCartItem(memberId, item.productId, 1)">
+                                <el-icon>
+                                    <CirclePlus />
+                                </el-icon>
+                            </el-button>
+                            <el-button class="delete-btn"
+                                @click="cartStore.deleteCartByProduct(memberId, item.productId, detail.storeId)">
+                                <el-icon :size="20">
+                                    <Delete />
+                                </el-icon>
+                            </el-button>
+                        </div>
                     </div>
                 </div>
-                <br>
-                <h5>預定取貨時間</h5>
-                <Picktime />
-
-            </div>
-            <div class="div1">
-                <h5>餐點內容</h5>
-                <div v-if="totalQty > 0" class="div2" v-for="item in detail.items" :key="item.productId">
-                    <p>{{ item.productName }}</p>
-                    <p>$ {{ item.unitPrice }} 元 </p>
-                    <div class="quantity-control">
-                        <el-button @click="cartStore.minusCartItem(memberId, item.productId, detail.storeId, -1)">
-                            <el-icon>
-                                <Remove />
-                            </el-icon>
-                        </el-button>
-                        <p>{{ item.quantity }}</p>
-                        <el-button @click="cartStore.addCartItem(memberId, item.productId, 1)">
-                            <el-icon color="#2894FF">
-                                <CirclePlus />
-                            </el-icon>
-                        </el-button>
-                        <el-button @click="cartStore.deleteCartByProduct(memberId, item.productId, detail.storeId)">
-                            <el-icon :size="20" color="#FF7575">
-                                <Delete />
-                            </el-icon></el-button>
-                    </div>
-                </div>
-                <div v-else>
+                <div v-else class="empty-cart-message">
                     <h5>您的購物車是空的</h5>
                 </div>
-
             </div>
 
-
-
-
-
-            <div class="div1">
-                <h5>結帳明細</h5>
-                <hr>
-                <div>
-                    <p>商品 x {{ totalQty }} </p>
+            <!-- 結帳明細 -->
+            <div class="info-card checkout-card">
+                <h5 class="card-title">結帳明細</h5>
+                <hr class="divider">
+                <div class="summary-row">
+                    <p class="summary-text">商品 x {{ totalQty }}</p>
+                    <p class="summary-price">$ {{ detail?.totalAmount ?? 0 }} 元</p>
                 </div>
-                <hr>
-                </hr>
-                <h5 style="color: red;">總金額：$ {{ detail?.totalAmount ?? 0 }} 元</h5>
+                <hr class="divider">
+                <div class="total-row">
+                    <h5 class="total-text">總金額：</h5>
+                    <h5 class="total-price">$ {{ detail?.totalAmount ?? 0 }} 元</h5>
+                </div>
             </div>
 
-            <div class="div1">
-                <el-button type="info">繼續加購</el-button>
-
-                <el-button type="danger" @click="checkTime">確認訂單</el-button>
-
+            <div class="button-section">
+                <el-button type="info" class="action-btn" @click="router.go(-1)">繼續加購</el-button>
+                <el-button type="warning" class="action-btn checkout-btn" @click="checkTime">確認訂單</el-button>
             </div>
         </div>
-
-        <br>
     </div>
 </template>
+
 <style scoped>
-.center-wrapper {
-    max-width: 600px;
-    /* 設定一個最大寬度，避免內容過寬 */
-    margin-left: auto;
-    margin-right: auto;
+/* 顏色變數 */
+:root {
+    --primary-black: #0f0f0f;
+    --secondary-gray: #9f9f9f;
+    --accent-orange: #f49851;
+    --background-cream: #fef3ea;
+}
+
+/* 引入 Google Fonts - Inter */
+/* @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+    font-family: 'Inter', sans-serif;
+} */
+
+/* 全域樣式 */
+body {
+    background-color: var(--background-cream);
+    color: var(--primary-black);
+}
+
+.main-container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.header-section {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.header-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-black);
+    margin-bottom: 10px;
+}
+
+.steps-container {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.content-wrapper {
+    display: grid;
+    gap: 20px;
+}
+
+.info-card {
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #eee;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary-black);
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--accent-orange);
+    padding-bottom: 8px;
+}
+
+.card-text {
+    font-size: 1rem;
+    color: #444;
+    margin-bottom: 8px;
+}
+
+.map-link {
+    color: var(--accent-orange);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.map-link:hover {
+    text-decoration: underline;
+}
+
+.time-picker-container {
+    margin-top: 10px;
+}
+
+.time-picker-btn {
+    width: 100%;
+    height: 40px;
+    font-size: 1rem;
+    background-color: #f8f8f8;
+    color: #444;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.time-picker-btn:hover {
+    background-color: #f0f0f0;
+}
+
+/* 餐點內容 */
+.meal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.meal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background-color: #f8f8f8;
+    border-radius: 10px;
+}
+
+.meal-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.meal-name {
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--primary-black);
+}
+
+.meal-price {
+    font-weight: 600;
+    color: var(--accent-orange);
 }
 
 .quantity-control {
     display: flex;
-    /* 啟用 Flexbox 佈局 */
-    align-items: top;
-    /* 讓子元素在垂直方向上居中對齊 */
+    align-items: center;
     gap: 10px;
-    /* 在子元素之間增加間距，讓排版更美觀 */
 }
 
-.div1 {
-    width: 500px;
-    margin: 20px;
-    padding: 30px;
-    background-color: #f8f7f7;
-    border: 1px solid #ccc;
+.quantity-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid #ddd;
     border-radius: 8px;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+    transition: all 0.2s ease;
 }
 
-.div2 {
-    width: 300px;
-    margin: 20px;
+.quantity-btn:hover {
+    background-color: #f0f0f0;
+}
+
+.quantity-btn .el-icon {
+    font-size: 1rem;
+    color: var(--primary-black);
+}
+
+.add-btn .el-icon {
+    color: #f49851;
+}
+
+.quantity-display {
+    font-weight: 600;
+    color: var(--primary-black);
+    font-size: 1rem;
+    min-width: 20px;
+    text-align: center;
+}
+
+.delete-btn {
+    border: none;
+    background-color: transparent;
+    transition: color 0.2s ease;
+}
+
+.delete-btn:hover .el-icon {
+    color: red !important;
+}
+
+.delete-btn .el-icon {
+    color: var(--secondary-gray);
+    transition: color 0.2s ease;
+}
+
+.empty-cart-message {
+    text-align: center;
+    color: var(--secondary-gray);
     padding: 20px;
-    background-color: #f8f7f7;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-.map-button {
+/* 結帳明細 */
+.divider {
+    border: none;
+    border-top: 1px dashed #e0e0e0;
+    margin: 15px 0;
+}
 
-    display: inline-block;
-    padding: 12px 24px;
-    background-color: white;
-    color: gray;
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 16px;
+.summary-row,
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.summary-text,
+.summary-price {
+    font-size: 1rem;
+    color: #444;
+}
+
+.total-text,
+.total-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent-orange);
+}
+
+/* 按鈕 */
+.button-section {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.action-btn {
+    flex: 1;
+    margin: 0 5px;
+    border-radius: 10px;
     font-weight: bold;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s, transform 0.2s;
+    height: 50px;
 }
 
-.streamline-plump--phone-solid {
-    display: inline-block;
-    width: 15px;
-    height: 15px;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23158ee3' d='M46.483 14.556C45.925 32.293 31.372 46.5 13.5 46.5c-6.833 0-12-5.335-12-12.069a4.5 4.5 0 0 1 2.829-4.178l6.165-2.466a5.5 5.5 0 0 1 5.932 1.217l3.076 3.077c.136.136.289.152.382.124a18.55 18.55 0 0 0 12.32-12.32c.029-.094.013-.247-.123-.383l-3.077-3.076a5.5 5.5 0 0 1-1.217-5.932l2.466-6.165A4.5 4.5 0 0 1 34.431 1.5c7.365 0 12.166 5.861 12.052 13.056'/%3E%3C/svg%3E");
+.checkout-btn {
+    background-color: #f49851;
+    /* This is #f49851 */
+    border-color: var(--accent-orange);
+    color: #fff;
+    /* This sets the text color to white */
 }
 
-.mynaui--cart {
-    display: inline-block;
-    width: 24px;
-    height: 24px;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23676869' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M16.5 21a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3m-8 0a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3M3.71 5.4h15.214c1.378 0 2.373 1.27 1.995 2.548l-1.654 5.6C19.01 14.408 18.196 15 17.27 15H8.112c-.927 0-1.742-.593-1.996-1.452zm0 0L3 3'/%3E%3C/svg%3E");
+.checkout-btn:hover {
+    background-color: #e68a44;
+    border-color: #e68a44;
+}
+
+/* 響應式佈局 */
+@media (min-width: 768px) {
+    .content-wrapper {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "store pickup"
+            "meals meals"
+            "checkout checkout"
+            "buttons buttons";
+    }
+
+    .store-info-card {
+        grid-area: store;
+    }
+
+    .pickup-card {
+        grid-area: pickup;
+    }
+
+    .meal-card {
+        grid-area: meals;
+    }
+
+    .checkout-card {
+        grid-area: checkout;
+    }
+
+    .button-section {
+        grid-area: buttons;
+        justify-content: center;
+        gap: 20px;
+    }
+}
+</style>
+
+<style scoped>
+/* El-Dialog 客製化 */
+.swal2-container--custom .swal2-popup {
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.swal2-confirm--custom {
+    background-color: var(--accent-orange) !important;
+    border: none !important;
+}
+
+.swal2-confirm--custom:hover {
+    background-color: #e68a44 !important;
 }
 </style>
