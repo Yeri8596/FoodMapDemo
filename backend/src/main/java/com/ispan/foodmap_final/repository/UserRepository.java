@@ -20,4 +20,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
 	User findUserIdByEmail(String email);
 	
+	User findUserTypeByEmail(String email);
+	
 }

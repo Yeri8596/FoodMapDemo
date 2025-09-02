@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.model.Stores;
@@ -19,8 +20,8 @@ import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.repository.UserRepository;
 
-import jakarta.transaction.Transactional;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
+
 
 @Service
 @Transactional
@@ -45,14 +46,19 @@ public class UserService {
 		return userId;
 	}
 
-	public User findUserByEmail(User userId, String email) {
+	public String findUsertypeByEmail(String email) {
 
-		return userId;
+		return userRepo.findUserTypeByEmail(email).getUserType();
 	}
 	
 	public String findUsertypeByID(User userId, String userType) {
 
 		return userType;
+	}
+	
+	public Optional<User> findUserByEmail(String email) {
+
+		return userRepo.findByEmail(email);
 	}
 
 	// 註冊
@@ -105,8 +111,9 @@ public class UserService {
 			return null;
 		}
 	}
-
-	public User registerStore(StoreRegisterDto storeRegisterDto,String email,String pwd,String userType) {
+// 		StoreRegisterDto storeRegisterDto,
+	@Transactional(rollbackFor = Exception.class)
+	public User registerStore(String email,String pwd,String userType) {
 		if (userRepo.existsByEmail(email)) {
 			return null; // 已存在
 		} else {
@@ -120,17 +127,17 @@ public class UserService {
 				bean.setUserType(userType);// 一般註冊僅供店家及使用者登入 管理員不開放註冊
 
 				userRepo.save(bean);
-//				存 member欄位
+//				存 store欄位
 				
-				Stores stores = new Stores();
-				stores.setUser(bean);          // 直接關聯 User
-				stores.setName(storeRegisterDto.getName());
-				stores.setDescription(storeRegisterDto.getDescription());
-				stores.setAddress(storeRegisterDto.getAddress());
-				stores.setPhone(storeRegisterDto.getPhone());
-				
-				storeRepo.save(stores);
-				return userRepo.save(bean);
+//				Stores stores = new Stores();
+//				stores.setUser(bean);          // 直接關聯 User
+////				stores.setName(storeRegisterDto.getName());
+//				stores.setDescription(storeRegisterDto.getDescription());
+//				stores.setAddress(storeRegisterDto.getAddress());
+//				stores.setPhone(storeRegisterDto.getPhone());
+//				
+//				storeRepo.save(stores);
+				return bean;
 			}
 			return null;
 		}
@@ -183,6 +190,8 @@ public class UserService {
         // 直接呼叫 JpaRepository 內建的 count() 方法
         return userRepo.count();
     }
+
+
 
 //	 userID找memberId/storeId (測試中  先別用 By 博文
 	 

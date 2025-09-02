@@ -22,7 +22,7 @@ async function onSubmit() {
     loading.value = true;
     try {
         await auth.login(account.value, password.value,userType.value);
-        router.push('/'); // 成功導回首頁（依你路由調整）
+        router.push('/admin'); // 成功導回首頁（依你路由調整）
     } catch (e) {
         err.value = e?.message || '登入失敗';
     } finally {

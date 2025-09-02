@@ -5,6 +5,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
+import java.util.Optional;
 
 import org.hibernate.usertype.UserType;
 import org.json.JSONObject;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
+import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
@@ -36,6 +38,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserController {
 
+    private final EcpayContoller ecpayContoller;
+
 	@Autowired
 	private UserService userService;
 	
@@ -43,11 +47,16 @@ public class UserController {
 	private StoresService storeService;
 	
 	@Autowired
+	private MembersService membersService;
+	
+	@Autowired
 	private JwtUtil jwtUtil;
 	
 	private final StoresRepository storeRepo;
 	
 	private final MemberRepository memberRepo;
+
+
 
 //	private User user;
 	
@@ -122,6 +131,8 @@ public class UserController {
 		
 //	各待補
 	
+//	member登入
+	
 	@PostMapping("/memberLoginPost")
 	public String memberLogin(HttpSession session, @RequestBody String json) {
 		JSONObject responseJson = new JSONObject();
@@ -143,13 +154,14 @@ public class UserController {
 		User bean = userService.LoginUser(email, password);
 
 		// 2) 只信 DB 的 userType
-		String userType = userService.findUsertypeByID(bean, password);
+		String userType = userService.findUsertypeByEmail(email);
+		
 		
 		// 回傳執行結果
 		if (bean == null) {
 			responseJson.put("success", false);
 			responseJson.put("message", "登入失敗");
-		}else if(!"member".equalsIgnoreCase(userType) ){
+		}else if(!"member".equalsIgnoreCase(userType) ) {
 			responseJson.put("success", false);
 			responseJson.put("message", "非一般會員帳號");			
         }else{
@@ -157,13 +169,13 @@ public class UserController {
 			responseJson.put("success", true);
 			responseJson.put("message", "登入成功");
 			
-	       
 
 			
 			// JWT begin
 			JSONObject subject = new JSONObject()
 					.put("email",bean.getEmail())
 					.put("userId", bean.getUserId())
+					.put("memberId",membersService.findByUserId(bean.getUserId()) )
 					.put("userType", bean.getUserType());
 
 			subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()) );
@@ -172,6 +184,7 @@ public class UserController {
 			responseJson.put("token", token);
 			responseJson.put("userId",bean.getUserId());
 			responseJson.put("userType", bean.getUserType());
+			responseJson.put("memberId",membersService.findByUserId(bean.getUserId()));
 			responseJson.put("email",bean.getEmail());
 			
 			// JWT end
@@ -181,6 +194,71 @@ public class UserController {
 		
 	}
 
+//	store登入
+	
+	@PostMapping("/storeLoginPost")
+	public String storeLogin(HttpSession session, @RequestBody String json) {
+		JSONObject responseJson = new JSONObject();
+		// 接收資料
+		JSONObject obj = new JSONObject(json);
+		String email = obj.isNull("email") ? null : obj.getString("email");
+		String password = obj.isNull("password") ? null : obj.getString("password");
+		
+		//		前端寫入
+//		String usertype = obj.getString("usertype");
+		
+		// 驗證資料
+		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
+			responseJson.put("success", false);
+			responseJson.put("message", "請輸入帳號與密碼");
+			return responseJson.toString();
+		}	
+
+		// 呼叫model
+		User bean = userService.LoginUser(email, password);
+
+		// 2) 只信 DB 的 userType
+		String userType = userService.findUsertypeByEmail(email);
+		
+		
+		// 回傳執行結果
+		if (bean == null) {
+			responseJson.put("success", false);
+			responseJson.put("message", "登入失敗");
+		}else if(!"store".equalsIgnoreCase(userType) ) {
+			responseJson.put("success", false);
+			responseJson.put("message", "非一般會員帳號");			
+        }else{
+			session.setAttribute("user", bean);
+			responseJson.put("success", true);
+			responseJson.put("message", "登入成功");
+			
+
+			
+			// JWT begin
+			JSONObject subject = new JSONObject()
+					.put("email",bean.getEmail())
+					.put("userId", bean.getUserId())
+					.put("storeId",storeService.findStoresById(bean.getUserId()) )
+					.put("userType", bean.getUserType());
+					
+
+			subject.put("store_id", storeRepo.findStoreIdByUserId(bean.getUserId()) );
+
+			String token = jwtUtil.createToken(subject.toString());
+			responseJson.put("token", token);
+			responseJson.put("userId",bean.getUserId());
+			responseJson.put("userType", bean.getUserType());
+			responseJson.put("storeId",storeService.findStoresById(bean.getUserId()));
+			responseJson.put("email",bean.getEmail());
+			
+			// JWT end
+
+		}
+		return responseJson.toString();
+		
+	}
+	
 	//註冊
 	
 	@GetMapping("/register") //註冊
@@ -281,9 +359,9 @@ public class UserController {
            responseJson.put("message", "輸入資料不完整");
            return responseJson.toString();
        }
-
 	        // 嘗試建立使用者（已存在則回 null）
-	       User bean = userService.registerStore(storeRegisterDto,email, password ,type);
+//      										 storeRegisterDto,
+	       User bean = userService.registerStore(email, password ,type);
 	       
 	       if (bean == null) {
 	            responseJson.put("success", false);
@@ -291,7 +369,19 @@ public class UserController {
 	            
 	            return responseJson.toString();
 	        }
-	          
+	       
+	    // === 建立 Stores 並關聯剛建立的 User ===
+	       Stores stores = new Stores();
+	       stores.setUser(bean);                        // 直接關聯 User
+
+	       // ★改這裡：使用前面從 body 解析出的變數
+	       stores.setName(name);
+	       stores.setDescription(description);
+	       stores.setAddress(address);
+	       stores.setPhone(phone);
+
+	       storeRepo.save(stores);
+	       
 	        responseJson .put("success", true);
 	        responseJson .put("message", "已註冊成功，請待管理員審核上架");
 	        responseJson .put("redirect", "/");  // 前端可依此跳頁
