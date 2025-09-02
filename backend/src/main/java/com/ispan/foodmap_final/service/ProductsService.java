@@ -95,9 +95,8 @@ public class ProductsService {
 	}
 
 	// 找某個店家的所有商品
-	public List<ProductsDto> findProductsByStoreId(Integer categoryId, String keyword) {
+	public List<ProductsDto> findProductsByStoreId(Integer storeId,Integer categoryId, String keyword) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 
 		boolean hasCategory = (categoryId != null);
 		boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
@@ -110,9 +109,7 @@ public class ProductsService {
 	}
 
 	// 查看已下架產品
-	public List<ProductsDto> findProductsUnavaliableByStoreId(Integer categoryId, String keyword) {
-
-		Integer storeId = AuthUtils.getCurrentStoreId();
+	public List<ProductsDto> findProductsUnavaliableByStoreId(Integer storeId,Integer categoryId, String keyword) {
 
 		boolean hasCategory = (categoryId != null);
 		boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
@@ -124,9 +121,8 @@ public class ProductsService {
 	}
 
 	// 查詢已刪除產品
-	public List<ProductsDto> findDeletedProductsByStoreId(Integer categoryId, String keyword) {
+	public List<ProductsDto> findDeletedProductsByStoreId(Integer storeId,Integer categoryId, String keyword) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 
 		boolean hasCategory = (categoryId != null);
 		boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
@@ -210,11 +206,10 @@ public class ProductsService {
 	}
 
 	// 軟刪除產品
-	public void deleteProductById(Integer id) {
+	public void deleteProductById(Integer id,Integer storeId) {
 		
 		Products product = productsRepo.findById(id).orElseThrow(() -> new RuntimeException("找不到要刪除的商品，ID: " + id));
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 		if (!product.getStores().getId().equals(storeId)) {
 			throw new SecurityException("無法刪除此商品！");
 		}
@@ -225,9 +220,8 @@ public class ProductsService {
 
 	}
 
-	public Products SetProduct(Integer id) {
+	public Products SetProduct(Integer id,Integer storeId) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 		Products products = productsRepo.findById(id).orElseThrow(() -> new NoSuchElementException("找不到此商品ID: " + id));
 
 		if (!products.getStores().getId().equals(storeId)) {
@@ -241,9 +235,8 @@ public class ProductsService {
 	}
 
 	// 下架產品
-	public Products unavailableProduct(Integer id) {
+	public Products unavailableProduct(Integer id,Integer storeId) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 		Products products = productsRepo.findById(id).orElseThrow(() -> new NoSuchElementException("找不到此商品ID: " + id));
 
 		if (!products.getStores().getId().equals(storeId)) {
@@ -256,9 +249,8 @@ public class ProductsService {
 	}
 
 	// 下架產品重新上架
-	public Products availableProduct(Integer id) {
+	public Products availableProduct(Integer id,Integer storeId) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 		Products products = productsRepo.findById(id).orElseThrow(() -> new NoSuchElementException("找不到此商品ID: " + id));
 
 		if (!products.getStores().getId().equals(storeId)) {

@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -16,18 +17,19 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
+import com.ispan.foodmap_final.dto.store.StoreApprovalDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.model.Stores.ApprovalStatus;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ReviewsRepository;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.repository.UserRepository;
-import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class StoresService {
@@ -75,6 +77,8 @@ public class StoresService {
 		stores.setDayOff(storeRegisterDto.getDayOff());
 		stores.setUser(user);
 		stores.setStoreCategory(category);
+		stores.setApprovalStatus(ApprovalStatus.Pending); // 等待審核
+	    stores.setOpenStatus(false);  
 
 		if (photo != null && !photo.isEmpty()) {
 			try {
@@ -96,9 +100,8 @@ public class StoresService {
 	}
 
 	// 店家只能看到自己的資料
-	public StoresDto adminFindStoresById() {
+	public StoresDto adminFindStoresById(Integer storeId) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 		Stores dto = storesRepo.findById(storeId).orElseThrow(() -> new RuntimeException("查無此店家"));
 		return convertToDto(dto);
 	}
@@ -124,7 +127,13 @@ public class StoresService {
 			// 沒有任何條件，查詢全部
 			result = storesRepo.findAll();
 		}
-
+		
+		//過濾營業狀態及審核狀態
+		 result = result.stream()
+		            .filter(s -> s.getApprovalStatus() == Stores.ApprovalStatus.Approved)
+		            .filter(s -> Boolean.TRUE.equals(s.getOpenStatus()))
+		            .collect(Collectors.toList());
+		
 		// 將查詢結果 (List<Stores>) 轉換成 DTO 列表
 		return result.stream().map(this::convertToDto).collect(Collectors.toList());
 	}
@@ -218,9 +227,7 @@ public class StoresService {
 
 	// 只能編輯自己店家資料
 	@Transactional
-	public Stores editStoreById(StoresDto storeDto, MultipartFile photo) throws IOException {
-
-		Integer storeId = AuthUtils.getCurrentStoreId();
+	public Stores editStoreById(StoresDto storeDto, MultipartFile photo,Integer storeId) throws IOException {
 
 		// 根據 ID 從資料庫找出要更新的店家 Entity
 		// .orElseThrow 會在找不到店家時直接拋出例外，讓後續程式碼不會執行，更安全
@@ -330,5 +337,48 @@ public class StoresService {
 			return new SalesPointDto(date, orders, revenue);
 		}).collect(Collectors.toList());
 	}
+	
+	// 暫停營業
+	public Stores unOpenStore(Integer storeId) {
+
+		Stores stores = storesRepo.findById(storeId).orElseThrow(() -> new NoSuchElementException("找不到此店家ID: " + storeId));
+
+		if (!stores.getId().equals(storeId)) {
+			throw new SecurityException("無法暫停營業");
+		}
+
+		stores.setOpenStatus(false);
+		return storesRepo.save(stores);
+
+	}
+	
+	
+	
+	// 查看目前營業狀態
+	public boolean isStoreOpen(Integer storeId) {
+	    Stores stores = storesRepo.findById(storeId)
+	        .orElseThrow(() -> new NoSuchElementException("找不到此店家ID: " + storeId));
+	    // ★ 避免 NULL 被自動拆箱
+	    return Boolean.TRUE.equals(stores.getOpenStatus());
+	}
+	
+	//恢復營業
+	public Stores openStore(Integer storeId) {
+
+		Stores stores = storesRepo.findById(storeId).orElseThrow(() -> new NoSuchElementException("找不到此店家ID: " + storeId));
+
+		if (!stores.getId().equals(storeId)) {
+			throw new SecurityException("無法恢復營業");
+		}
+
+		stores.setOpenStatus(true);
+		return storesRepo.save(stores);
+
+	}
+	
+	//查看有哪些店家申請
+	public List<StoreApprovalDto> getPendingStores() {
+        return storesRepo.findByApprovalStatus(ApprovalStatus.Pending);
+    }
 
 }

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
@@ -57,6 +58,9 @@ public abstract class AdminService {
 
 	@Autowired
 	private ProductsRespository productRepo;
+	
+	@Autowired
+	private Hashids hashids;
 
 //	user email查詢用戶
 
@@ -228,26 +232,33 @@ public abstract class AdminService {
 //	orderDetail 訂單細節
 	// 苔英0831：因OrderResponseDto會回傳每筆訂單跟訂單細節 ，AdminContoller亦無引用，故暫註解該Service，若需要該隻功能，可直接引用OrderService 
 	// 查詢訂單內的明細
-//	public List<OrderDetailResponseDto> findODByOrderId(Integer orderId) {
-//		// 用orderid找od
-//		List<OrderDetails> detailList = odRepo.findODByOrderId(orderId);
-//
-//		List<OrderDetailResponseDto> dtoList = new ArrayList<>();
-//
-//		for (OrderDetails detail : detailList) {
-//			OrderDetailResponseDto dto = new OrderDetailResponseDto();
-//			dto.setDetailId(detail.getId());
-//			dto.setOrderId(detail.getOrders().getId());
-////			dto.setProductId(detail.getProducts().getId());
-//			dto.setProductImg(detail.getProducts().getImage());
-//			dto.setUnitPrice(detail.getProducts().getPrice());
-//			dto.setQuantity(detail.getQuantity());
-//			dtoList.add(dto);
-//		}
-//
-//		return dtoList;
-//
-//	}
+	public List<OrderDetailResponseDto> findODByOrderId(String hashId) {
+		// 用orderid找od
+		
+		 long[] decodeLongIds = hashids.decode(hashId);
+	        Integer orderId = null;
+	        if (decodeLongIds.length > 0) {
+	            long originLongId = decodeLongIds[0];
+	            orderId = (int) originLongId;
+	        }
+		List<OrderDetails> detailList = odRepo.findODByOrderId(orderId);
+
+		List<OrderDetailResponseDto> dtoList = new ArrayList<>();
+
+		for (OrderDetails detail : detailList) {
+			OrderDetailResponseDto dto = new OrderDetailResponseDto();
+			dto.setDetailId(detail.getId());
+			dto.setOrderId(hashids.encode(detail.getOrders().getId()));
+//			dto.setProductId(detail.getProducts().getId());
+			dto.setProductImg(detail.getProducts().getImage());
+			dto.setUnitPrice(detail.getProducts().getPrice());
+			dto.setQuantity(detail.getQuantity());
+			dtoList.add(dto);
+		}
+
+		return dtoList;
+
+	}
 
 	// 查詢特定產品存在在哪些訂單 for 銷售(後台)
 	public List<OrderDetails> findOdByProductId(Integer productId) {

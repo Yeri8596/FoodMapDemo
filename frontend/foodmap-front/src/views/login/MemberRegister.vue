@@ -53,7 +53,7 @@ const handleRegister = async () => {
 
   submitting.value = true;
   try {
-    const resp = await axiosapi.post("/api/registerPost", {
+    const resp = await axiosapi.post("/api/memberRegisterPost", {
       email: email.value,
       password: password.value,
       userType: member.value, // 與前次輸入一致
@@ -83,52 +83,24 @@ const handleRegister = async () => {
     <form @submit.prevent="handleRegister" class="register-form" novalidate>
       <div class="form-group">
         <label for="name">姓名：</label>
-        <input
-          id="name"
-          type="text"
-          v-model="name"
-          placeholder="請輸入姓名"
-          required
-        />
+        <input id="name" type="text" v-model="name" placeholder="請輸入姓名" required />
       </div>
 
       <div class="form-group">
         <label for="email">Email：</label>
-        <input
-          id="email"
-          type="email"
-          v-model="email"
-          placeholder="請輸入 Email"
-          required
-          autocomplete="email"
-          pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-          title="請輸入有效的 Email 地址"
-        />
+        <input id="email" type="email" v-model="email" placeholder="請輸入 Email" required autocomplete="email"
+          pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" title="請輸入有效的 Email 地址" />
       </div>
 
       <!-- 密碼欄位 + 小眼睛按鈕（按鈕在「輸入框外側」，排成一列） -->
       <div class="form-group">
         <label for="password">密碼：</label>
         <div class="inline-group">
-          <input
-            id="password"
-            :type="showPassword ? 'text' : 'password'"
-            v-model="password"
-            placeholder="需包含大小寫，長度 6–20"
-            required
-            autocomplete="new-password"
-            pattern="(?=.*[a-z])(?=.*[A-Z]).{6,20}"
-            title="密碼需同時包含大小寫字母，且長度為 6 到 20 個字元"
-            class="flex-1"
-          />
-          <button
-            type="button"
-            class="eye-btn"
-            @click="showPassword = !showPassword"
-            :aria-pressed="showPassword"
-            :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'"
-            title="顯示/隱藏密碼"
-          >
+          <input id="password" :type="showPassword ? 'text' : 'password'" v-model="password"
+            placeholder="需包含大小寫，長度 6–20" required autocomplete="new-password" pattern="(?=.*[a-z])(?=.*[A-Z]).{6,20}"
+            title="密碼需同時包含大小寫字母，且長度為 6 到 20 個字元" class="flex-1" />
+          <button type="button" class="eye-btn" @click="showPassword = !showPassword" :aria-pressed="showPassword"
+            :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'" title="顯示/隱藏密碼">
             <!-- 用文字圖示，避免引入額外 icon 套件 -->
             {{ showPassword ? "N" : "Y" }}
           </button>
@@ -138,28 +110,13 @@ const handleRegister = async () => {
 
       <div class="form-group">
         <label for="phone">手機：</label>
-        <input
-          id="phone"
-          type="tel"
-          v-model="phone"
-          placeholder="例如 0912345678"
-          required
-          inputmode="numeric"
-          pattern="09\\d{8}"
-          title="需為 09 開頭，共 10 位數字"
-          autocomplete="tel"
-        />
+        <input id="phone" type="tel" v-model="phone" placeholder="例如 0912345678" required inputmode="numeric"
+          pattern="09\\d{8}" title="需為 09 開頭，共 10 位數字" autocomplete="tel" />
       </div>
 
       <div class="form-group">
         <label for="birthday">生日：</label>
-        <input
-          id="birthday"
-          type="date"
-          v-model="birthday"
-          :max="maxDate"
-          required
-        />
+        <input id="birthday" type="date" v-model="birthday" :max="maxDate" required />
       </div>
 
       <!-- 隱藏 userType，固定 member -->
@@ -217,7 +174,8 @@ h2 {
 .inline-group {
   display: flex;
   align-items: center;
-  gap: 8px;           /* 與輸入框「分離」，按鈕在框外 */
+  gap: 8px;
+  /* 與輸入框「分離」，按鈕在框外 */
 }
 
 .inline-group .flex-1 {
@@ -416,5 +374,3 @@ h2 {
   text-align: center;
 }
 </style> -->
-
-

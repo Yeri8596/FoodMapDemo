@@ -8,6 +8,8 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -62,6 +64,13 @@ public class Stores {
 
 	@Column(name = "longitude")
 	private Double longitude;
+	
+	@Column(name = "open_status", nullable = false)
+	private Boolean openStatus = false; //預設關閉
+	
+	@Enumerated(EnumType.STRING)  // 存文字 PENDING/APPROVED/REJECTED
+	@Column(name = "approval_status", nullable = false, length = 20)
+	private ApprovalStatus approvalStatus = ApprovalStatus.Pending;
 
 	@Lob
 	@Column(name = "store_photo")
@@ -90,5 +99,11 @@ public class Stores {
 				+ dayOff + ", latitude=" + latitude + ", longitude=" + longitude + ", photo=" + Arrays.toString(photo)
 				+ ", storeCategory=" + storeCategory + "]";
 
+	}
+	
+	public enum ApprovalStatus {
+	    Pending,   // 審核中
+	    Approved,  // 審核通過
+	    Rejected   // 駁回
 	}
 };

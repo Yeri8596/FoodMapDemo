@@ -65,8 +65,42 @@ public class JwtInterCeptor implements HandlerInterceptor {
 			System.out.println("[JWT] 401: invalid/expired token, uri=" + req.getRequestURI());
 			return false;
 		}
-		req.setAttribute("authUser", new JSONObject(data));
+//		req.setAttribute("authUser", new JSONObject(data)); 博文寫的 暫時註解
+		
+		//以下為亭雅改的 測試用
+		//解析一次
+		JSONObject JsonObj = new JSONObject(data);
 
+	    // 全包
+	    req.setAttribute("authUser", JsonObj);
+
+	    // 拆欄位，名稱要跟 token 內一致 userId / userType / store_id
+	    Integer userId   = JsonObj.has("userId")   && !JsonObj.isNull("userId")   ? JsonObj.getInt("userId")   : null;
+	    String  userType = JsonObj.optString("userType", null);
+	    Integer memberId = JsonObj.has("member_id")&& !JsonObj.isNull("member_id")? JsonObj.getInt("member_id"): null;
+	    String  email    = JsonObj.optString("email", null);
+
+	    req.setAttribute("userId",   userId);
+	    req.setAttribute("userType", userType);
+	    req.setAttribute("memberId", memberId);
+	    req.setAttribute("email",    email);
+	    
+	    Integer storeId = null;
+	    Object raw = JsonObj.opt("store_id");
+	    if (raw instanceof Number) {
+	        storeId = ((Number) raw).intValue();
+	    } else if (raw instanceof String) {
+	        String s = ((String) raw).trim();
+	        if (s.startsWith("Optional[")) {
+	            s = s.replaceFirst("^Optional\\[(.*)]$", "$1").trim();
+	        }
+	        if (!s.isEmpty()) {
+	            try { storeId = Integer.parseInt(s); } catch (NumberFormatException ignored) {}
+	        }
+	    }
+	    req.setAttribute("storeId", storeId);
+
+			
 		return true;
 	}
 

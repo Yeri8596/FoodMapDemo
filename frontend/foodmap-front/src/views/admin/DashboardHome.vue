@@ -83,7 +83,16 @@
                             <i class="bi bi-power me-2"></i> 暫停線上營業
                         </a>
                         <router-link to="/store/reviews" class="list-group-item list-group-item-action">
-                            <i class="bi bi-chat-dots me-2"></i> 回覆顧客評論
+                            <button type="button"
+                                class="list-group-item list-group-item-action d-flex align-items-center"
+                                :disabled="isTogglingOpen" @click="toggleOpenStatus">
+                                <i class="bi me-2" :class="openActionIcon"></i>
+                                {{ openActionText }}
+                            </button>
+
+                            <a href="#" class="list-group-item list-group-item-action">
+                                <i class="bi bi-chat-dots me-2"></i> 回覆顧客評論
+                            </a>
                         </router-link>
                     </div>
                 </div>
@@ -130,7 +139,19 @@ export default {
             isAddModalVisible: false,
             productCategories: [],
             isLoading: true,
+            isOpen: true,
+            isTogglingOpen: false,
         };
+
+    },
+
+    computed: {
+        openActionText() {
+            return this.isOpen ? '暫停線上營業' : '恢復線上營業';
+        },
+        openActionIcon() {
+            return this.isOpen ? 'bi-power' : 'bi-play-fill';
+        }
     },
 
     // 第一次進入會跑 mounted
@@ -160,6 +181,7 @@ export default {
             await this.fetchDashboardData();
             await this.getAverageRating();
             await this.getProductCategories();
+            await this.fetchOpenStatus();
         },
 
         // 總覽數據
@@ -222,9 +244,6 @@ export default {
             }
         },
 
-
-
-
         // 平均評分
         async getAverageRating() {
             try {
@@ -256,6 +275,47 @@ export default {
             }
         },
 
+        //營業狀態
+        async fetchOpenStatus() {
+            try {
+                const { data } = await api.get('/api/stores/GET/status');
+                this.isOpen = !!data.open;
+            } catch (e) {
+                console.error('讀取營業狀態失敗', e);
+            }
+        },
+
+        async toggleOpenStatus() {
+            if (this.isTogglingOpen) return;
+            const goingToOpen = !this.isOpen;
+            const confirm = await Swal.fire({
+                title: goingToOpen ? '要恢復線上營業嗎？' : '要暫停線上營業嗎？',
+                text: goingToOpen ? '顧客將重新看到並可下單。' : '暫停期間顧客將無法下單。',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: goingToOpen ? '恢復' : '暫停',
+                cancelButtonText: '取消',
+            });
+            if (!confirm.isConfirmed) return;
+            this.isTogglingOpen = true;
+            try {
+                const url = goingToOpen ? '/api/stores/PUT/open' : '/api/stores/PUT/close';
+                await api.put(url);
+                this.isOpen = goingToOpen; // 前端狀態同步
+                Swal.fire({
+                    icon: 'success',
+                    title: this.isOpen ? '已恢復營業' : '已暫停營業',
+                    timer: 1200,
+                    showConfirmButton: false
+                });
+            } catch (e) {
+                console.error('切換營業狀態失敗', e);
+                Swal.fire('錯誤', '操作失敗，請稍後再試。', 'error');
+            } finally {
+                this.isTogglingOpen = false;
+            }
+        },
+
         // Modal 操作
         openAddProductModal() {
             this.isAddModalVisible = true;
@@ -279,8 +339,6 @@ export default {
 
                 this.closeAddProductModal();
 
-                // 儀表板不需要重載商品列表，但你有「平均評分/類別」等，可選擇是否重載其中一項
-                // 這裡我只保留提示；若要也更新圖表/數據，可在這裡呼叫 this.fetchDashboardData()
                 Swal.fire({
                     icon: 'success',
                     title: '新增成功！',

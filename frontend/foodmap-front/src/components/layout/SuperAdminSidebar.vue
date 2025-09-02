@@ -15,13 +15,19 @@
         </li>
 
         <li class="sidebar-heading">平台管理</li>
+
+        <li class="nav-item">
+                <RouterLink to="/super-admin/storeApproval" class="nav-link">
+                    <i class="bi bi-check-circle-fill me-2"></i> 店家審核
+                </RouterLink>
+        </li>
         <li class="nav-item">
             <RouterLink to="/super-admin/user-management" class="nav-link">
             <i class="bi bi-person-fill me-2"></i> 會員管理
             </RouterLink>
         </li>
         <li class="nav-item">
-            <RouterLink to="/super-admin/store-management" class="nav-link">
+            <RouterLink to="/super-admin/storeManagement" class="nav-link">
             <i class="bi bi-shop-window me-2"></i> 店家管理
             </RouterLink>
         </li>
@@ -40,9 +46,26 @@
 </template>
 
 <script>
+import api from '@/plugins/axios'
+import { useBadgeStore } from '@/stores/badge'
+
 export default {
     name: 'SuperAdminSidebar',
-};
+    mounted() {
+        this.refreshPendingBadge()
+    },
+    methods: {
+        async refreshPendingBadge() {
+        try {
+            const badge = useBadgeStore()
+            const { data } = await api.get('/api/super-admin/GET/stores/pending/count')
+            badge.setPending(data?.count ?? 0)
+        } catch (e) {
+            console.error('讀取待審核數量失敗', e)
+        }
+        }
+    }
+}
 </script>
 
 <style scoped>
