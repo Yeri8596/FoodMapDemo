@@ -1,15 +1,14 @@
 package com.ispan.foodmap_final.repository;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.ispan.foodmap_final.model.Members;
+import com.ispan.foodmap_final.dto.store.StoreApprovalDto;
 import com.ispan.foodmap_final.model.Stores;
-import com.ispan.foodmap_final.model.User;
+import com.ispan.foodmap_final.model.Stores.ApprovalStatus;
 
 public interface StoresRepository extends JpaRepository<Stores,Integer>{
 	
@@ -44,5 +43,17 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
     @Query("select s.id from Stores s where s.user.id = :userId")
 	Integer findStoreIdByUserId(@Param("userId") Integer userId);
 
+    
+    //查看目前有哪些店家申請
+    int countByApprovalStatus(ApprovalStatus status);
+
+    @Query("""
+    		  select new com.ispan.foodmap_final.dto.store.StoreApprovalDto(s.id, s.name)
+    		  from Stores s
+    		  where s.approvalStatus = :status
+    		""")
+    		List<StoreApprovalDto> findByApprovalStatus(@Param("status") ApprovalStatus status);
+    
+    
 }
 

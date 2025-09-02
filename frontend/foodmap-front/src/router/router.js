@@ -19,6 +19,7 @@ import OrderDetail from "@/views/admin/OrderDetail.vue";
 import EditStore from "@/views/admin/EditStore.vue";
 import DashboardHome from "@/views/admin/DashboardHome.vue";
 import SuperAdminDashboard from "@/views/superAdmin/SuperAdminDashboard.vue";
+import StoreApproval from "@/views/superAdmin/StoreApproval.vue";
 
 // layout
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
@@ -287,7 +288,6 @@ const routes = [
                 path: "storeadminorders",
                 component: StoreAdminOrders,
                 name: "StoreAdminOrders"
-
             }
         ]
     },
@@ -307,20 +307,8 @@ const routes = [
     },
 
     {
-        path: '/superAdmin',        // 所有超級後台路徑前綴
+        path: '/super-admin',        // 所有超級後台路徑前綴
         component: SuperAdminLayout, // 這一整組都使用 SuperAdminLayout 版面
-        // [重要] 使用路由守衛來保護此區塊
-        // beforeEnter: (to, from, next) => {
-        //  TODO: 這裡需要您自己的驗證邏輯
-        //  例如，檢查 sessionStorage 或 Pinia 中是否有「超級管理員」的 token 或角色
-        // const isSuperAdmin = localStorage.getItem('user-role') === 'SUPER_ADMIN';
-        // if (isSuperAdmin) {
-        //     next(); // 身份符合，允許進入
-        // }else {
-        // [修正] 加上 else，確保身份不符時有地方去
-        //         next('/Login/UserLogin'); 
-        //     }
-        // },
         children: [
             {
                 path: '',
@@ -329,11 +317,19 @@ const routes = [
                 meta: { requiresAuth: true, requiresAdmin: true }
             },
             {
-                path: "/superAdmin/storeManagement",
+                path: "storeManagement",
                 component: Stores,
                 name: "SuperAdminStores",
                 meta: { requiresAuth: true, requiresAdmin: true }
             },
+            {
+                path: "storeApproval",
+                component: StoreApproval,
+                name: "StoreApproval",
+                meta: { requiresAuth: true, requiresAdmin: true }
+            },
+
+            
         ]
     },
 

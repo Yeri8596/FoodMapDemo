@@ -17,19 +17,19 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
+import com.ispan.foodmap_final.dto.store.StoreApprovalDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.Orders;
-import com.ispan.foodmap_final.model.Products;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.model.Stores;
+import com.ispan.foodmap_final.model.Stores.ApprovalStatus;
 import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ReviewsRepository;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.repository.UserRepository;
-import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class StoresService {
@@ -77,6 +77,8 @@ public class StoresService {
 		stores.setDayOff(storeRegisterDto.getDayOff());
 		stores.setUser(user);
 		stores.setStoreCategory(category);
+		stores.setApprovalStatus(ApprovalStatus.Pending); // 等待審核
+	    stores.setOpenStatus(false);  
 
 		if (photo != null && !photo.isEmpty()) {
 			try {
@@ -125,7 +127,13 @@ public class StoresService {
 			// 沒有任何條件，查詢全部
 			result = storesRepo.findAll();
 		}
-
+		
+		//過濾營業狀態及審核狀態
+		 result = result.stream()
+		            .filter(s -> s.getApprovalStatus() == Stores.ApprovalStatus.Approved)
+		            .filter(s -> Boolean.TRUE.equals(s.getOpenStatus()))
+		            .collect(Collectors.toList());
+		
 		// 將查詢結果 (List<Stores>) 轉換成 DTO 列表
 		return result.stream().map(this::convertToDto).collect(Collectors.toList());
 	}
@@ -367,5 +375,10 @@ public class StoresService {
 		return storesRepo.save(stores);
 
 	}
+	
+	//查看有哪些店家申請
+	public List<StoreApprovalDto> getPendingStores() {
+        return storesRepo.findByApprovalStatus(ApprovalStatus.Pending);
+    }
 
 }
