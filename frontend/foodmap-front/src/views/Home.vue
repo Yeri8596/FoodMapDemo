@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, watch, computed } from "vue";
 import axios from "@/plugins/axios";
 import noImage from "@/assets/images/no_image_logo.png";
 import { RouterLink, useRouter } from "vue-router";
@@ -19,9 +19,11 @@ const router = useRouter()
 
 // 預設輪播圖片
 const banners = [
-    { id: 1, image: "https://picsum.photos/1200/400?random=1", title: "最新活動" },
-    { id: 2, image: "https://picsum.photos/1200/400?random=2", title: "買一送一" },
-    { id: 3, image: "https://picsum.photos/1200/400?random=3", title: "限時優惠" },
+    { id: 1, image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=1200&h=400&fit=crop" },
+    { id: 2, image: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=1200&h=400&fit=crop" },
+    { id: 3, image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=1200&h=400&fit=crop" },
+    { id: 4, image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&h=400&fit=crop" },
+    { id: 5, image: "https://images.unsplash.com/photo-1525755662778-989d0524087e?w=1200&h=400&fit=crop" },
 ];
 
 // 載入店家 + 收藏清單
@@ -53,6 +55,16 @@ onMounted(async () => {
         console.error("載入店家資料失敗", err);
     }
 });
+
+// 精選餐廳 (評分最高前 4 家)
+const featuredStores = computed(() =>
+    [...stores.value].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 4)
+);
+
+// 最新加入
+const newStores = computed(() =>
+    [...stores.value].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4)
+);
 
 // 收藏 / 取消收藏
 const toggleFavorite = async (store) => {
@@ -115,7 +127,18 @@ watch(() => auth.token, (newToken) => {
 <template>
     <div>
         <!-- Banner / Carousel -->
-        <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+        <div id="carouselExample" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="3000"
+            data-bs-wrap="true">
+
+            <!-- 小圓點指示器 -->
+            <div class="carousel-indicators">
+                <button v-for="(banner, index) in banners" :key="banner.id" type="button"
+                    data-bs-target="#carouselExample" :data-bs-slide-to="index" :class="{ active: index === 0 }"
+                    :aria-current="index === 0 ? 'true' : undefined" :aria-label="`Slide ${index + 1}`">
+                </button>
+            </div>
+
+            <!-- 輪播圖片 -->
             <div class="carousel-inner">
                 <div v-for="(banner, index) in banners" :key="banner.id"
                     :class="['carousel-item', { active: index === 0 }]">
@@ -126,6 +149,7 @@ watch(() => auth.token, (newToken) => {
                 </div>
             </div>
 
+            <!-- 左右切換箭頭 -->
             <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
                 <span class="carousel-control-prev-icon"></span>
             </button>
@@ -135,8 +159,96 @@ watch(() => auth.token, (newToken) => {
             </button>
         </div>
 
-        <!-- 店家展示 -->
-        <div class="container my-5">
+        <!-- 精選餐廳區塊 -->
+        <section class="py-5 bg-white">
+            <div class="container">
+                <h3 class="fw-bold mb-4 text-start">
+                    <i class="bi text-warning me-2"></i> 精選餐廳
+                </h3>
+                <div class="row g-4">
+                    <div class="col-md-3 col-sm-6" v-for="store in featuredStores" :key="store.id">
+                        <div class="card store-card h-100 shadow-sm">
+                            <div class="position-relative">
+                                <RouterLink :to="{ name: 'Menu', params: { id: store.id } }">
+                                    <img :src="store.photoUrl ? store.photoUrl : noImage" class="card-img-top store-img"
+                                        alt="store image" />
+                                </RouterLink>
+
+                                <!-- 收藏按鈕 -->
+                                <i :class="[
+                                    'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-5',
+                                    store.isFavorite ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
+                                ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
+                                </i>
+                            </div>
+                            <div class="card-body text-center">
+                                <RouterLink :to="{ name: 'Menu', params: { id: store.id } }"
+                                    class="text-decoration-none text-dark">
+                                    <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
+                                    <div class="d-flex align-items-center justify-content-start info-text">
+                                        <span class="me-3 d-flex align-items-center">
+                                            <i class="bi bi-star-fill text-warning me-1"></i>
+                                            {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
+                                        </span>
+                                        <span>
+                                            <i class="bi bi-clock text-primary me-1"></i>
+                                            {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
+                                        </span>
+                                    </div>
+                                </RouterLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 最新加入區塊 -->
+        <section class="py-4 bg-white">
+            <div class="container">
+                <h3 class="fw-bold mb-4 text-start">
+                    <i class="bi text-primary me-2"></i> 最新加入
+                </h3>
+                <div class="row g-4">
+                    <div class="col-md-3 col-sm-6" v-for="store in newStores" :key="store.id">
+                        <div class="card store-card h-100 shadow-sm">
+                            <div class="position-relative">
+                                <RouterLink :to="{ name: 'Menu', params: { id: store.id } }">
+                                    <img :src="store.photoUrl ? store.photoUrl : noImage" class="card-img-top store-img"
+                                        alt="store image" />
+                                </RouterLink>
+
+                                <!-- 收藏按鈕 -->
+                                <i :class="[
+                                    'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-5',
+                                    store.isFavorite ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
+                                ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
+                                </i>
+                            </div>
+                            <div class="card-body text-center">
+                                <RouterLink :to="{ name: 'Menu', params: { id: store.id } }"
+                                    class="text-decoration-none text-dark">
+                                    <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
+                                    <div class="d-flex align-items-center justify-content-start info-text">
+                                        <span class="me-3 d-flex align-items-center">
+                                            <i class="bi bi-star-fill text-warning me-1"></i>
+                                            {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
+                                        </span>
+                                        <span>
+                                            <i class="bi bi-clock text-primary me-1"></i>
+                                            {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
+                                        </span>
+                                    </div>
+                                </RouterLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 所有餐廳 -->
+        <div class="container my-4">
             <h3 class="fw-bold mb-4 text-start">所有餐廳</h3>
             <div class="row g-4">
 
@@ -179,13 +291,7 @@ watch(() => auth.token, (newToken) => {
                                     </span>
                                 </div>
                             </RouterLink>
-                            <!-- 地址之後放在店家詳細資訊 -->
-                            <!-- <p class="card-text text-muted small">
-                                <i class="bi bi-geo-alt text-danger"></i>
-                                地址：{{ store.address }}
-                            </p> -->
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -273,5 +379,19 @@ watch(() => auth.token, (newToken) => {
 .bi-heart:hover,
 .bi-heart-fill:hover {
     transform: scale(1.2);
+}
+
+/* 小圓點樣式 */
+.carousel-indicators [data-bs-target] {
+    background-color: #fff;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.carousel-indicators .active {
+    background-color: gray;
+    width: 12px;
+    height: 12px;
 }
 </style>

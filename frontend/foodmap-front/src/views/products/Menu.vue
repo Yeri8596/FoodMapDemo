@@ -9,6 +9,13 @@ import { storeToRefs } from 'pinia';
 import ProductModal from './ProductModal.vue';
 import { useAuthStore } from '@/stores/auth';
 import ReviewSection from '@/components/stores/ReviewSection.vue';
+import { useReservationStore } from '@/stores/reservation';
+import dayjs from 'dayjs';
+import { ElMessage } from "element-plus";
+
+/* 引入 driver.js */
+import { driver } from 'driver.js';
+import "driver.js/dist/driver.css";
 
 const route = useRoute();
 const router = useRouter();
@@ -19,120 +26,234 @@ const storeStore = useStoreStore();
 const cartStore = useCartStore();
 const favoriteStore = useFavoriteStore();
 const auth = useAuthStore();
+const reservationStore = useReservationStore();
 
 const isReviewVisible = ref(false);
 const openReview = () => isReviewVisible.value = true;
 const closeReview = () => isReviewVisible.value = false;
-
-const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解構並保持響應性
-const isFavorited = computed(() => isFavorite.value === true);
-
-// 從登入資訊取得 memberId
-// const memberId = computed(() => auth.profile?.memberId);
-const memberId = ref(1);
-
-//控制彈出視窗的狀態
-const isModalVisible = ref(false);
-const selectedProduct = ref(null);
-
-//打開彈出視窗，傳入被點選的商品
-const openModal = (product) => {
-    selectedProduct.value = product;
-    isModalVisible.value = true;
-
-}
 
 // 更多資訊彈窗控制
 const isInfoVisible = ref(false);
 const openInfo = () => isInfoVisible.value = true;
 const closeInfo = () => isInfoVisible.value = false;
 
+const { isFavorite } = storeToRefs(favoriteStore);
+const isFavorited = computed(() => isFavorite.value === true);
 
-// 關閉彈出視窗
+const memberId = computed(() => auth.memberId);
+
+const isModalVisible = ref(false);
+const selectedProduct = ref(null);
+
+const openModal = (product) => {
+    selectedProduct.value = product;
+    isModalVisible.value = true;
+};
 const closeModal = () => {
     selectedProduct.value = null;
     isModalVisible.value = false;
-}
+};
 
 onMounted(async () => {
     await productStore.findProduct(storeId);
     await storeStore.findStore(storeId);
 
-    // 如果已登入才撈購物車與收藏清單
     if (memberId.value) {
         await cartStore.findCartByMemberAndStore(memberId.value, storeId);
         await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
     }
+
+    if (auth.isAuthed) {
+        startTour();
+    }
 });
 
-const storeDetail = computed(() => {
-    return storeStore.store;
-})
+const storeDetail = computed(() => storeStore.store);
+const productDetail = computed(() => productStore.product);
 
-const productDetail = computed(() => {
-    return productStore.product;
-})
-
-// 收藏按鈕點擊
 const toggleFavorite = async () => {
-    // const currentStatus = isFavorite.value;
-    // favoriteStore.isFavorite = !currentStatus;
-    // favoriteStore.toggleFavorite(memberId, storeId);
-    if (!memberId.value) {
+    if (!auth.isAuthed) {
         router.push({ name: "MemberLogin", query: { redirect: route.fullPath } });
         return;
     }
-
     try {
-        await favoriteStore.toggleFavorite(memberId.value, storeId); // 呼叫 Pinia 方法更新狀態
+        await favoriteStore.toggleFavorite(memberId.value, storeId);
     } catch (err) {
         console.error("收藏失敗", err);
     }
 };
 
-
-// 判斷商品是否存在在購物車中的數量
 const getCartQuantity = (productId) => {
-    // 檢查購物車是否有載入
-    if (!cartStore.cart || !cartStore.cart.storeCarts) {
-        return 0;
-    }
-    // 在storeCarts找該店家的購物車
-    const currentCart = cartStore.cart.storeCarts.find(item => item.storeId === storeId)
-    // 如果找到店家的購物車，判斷items陣列是否有商品
+    if (!cartStore.cart || !cartStore.cart.storeCarts) return 0;
+    const currentCart = cartStore.cart.storeCarts.find(item => item.storeId === storeId);
     if (currentCart && currentCart.items) {
         const cartItem = currentCart.items.find(item => item.productId === productId);
         return cartItem ? cartItem.quantity : 0;
     }
     return 0;
-}
+};
 
-// 處理從productModal發出的事件，更新商品頁面已加入購物車的商品數量(pinia已處理好，暫時不需要)
-// const handleCartUpdate = async () => {
-//     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
-// }
-
-
-//將商品分類
 const group = computed(() => {
     const categories = {};
     if (Array.isArray(productDetail.value)) {
         productDetail.value.forEach(item => {
             const categoryName = item.productCategoryName;
-
-            if (!categories[categoryName]) {
-                categories[categoryName] = [];
-            }
-
+            if (!categories[categoryName]) categories[categoryName] = [];
             categories[categoryName].push(item);
         });
     }
     return categories;
-})
+});
 
-const goToReview = () => {
-    router.push({ name: 'MemberReviews', query: { storeId } });
-};
+function startTour() {
+    if (!auth.isAuthed) return;
+    if (localStorage.getItem("hasSeenTour") === "1") return;
+
+    const tour = driver({
+        showProgress: true,
+        steps: [
+            { element: ".store-name", popover: { title: "店家名稱", description: "這裡顯示店家名稱", side: "bottom" } },
+            { element: ".favorite-button", popover: { title: "收藏功能", description: "按這裡可以收藏店家", side: "bottom" } },
+            { element: ".store-rating", popover: { title: "店家評分", description: "顯示店家評分與評論數", side: "bottom" } }
+        ],
+    });
+    tour.drive();
+    localStorage.setItem("hasSeenTour", "1");
+}
+function resetTour() {
+    localStorage.removeItem("hasSeenTour");
+    alert("已重置導覽，下次登入後會再次顯示");
+}
+
+// ======================== 訂位流程控制 ========================
+// 訂位彈窗控制
+const isReservationVisible = ref(false);
+const step = ref(0);
+const stepError = ref(false);
+
+// 表單資料
+const form = ref({
+    memberId: auth.memberId || null,
+    storeId: null,
+    reservationDate: null,
+    reservationTime: "",
+    reservationPeople: 1,
+    reservationNote: "",
+    reservationStatus: "待確認"
+});
+
+// 開啟訂位表單
+function openReservation() {
+    form.value.memberId = auth.memberId;
+    form.value.storeId = storeDetail.id;
+    isReservationVisible.value = true;
+    step.value = 0;
+    stepError.value = false;
+}
+
+// Reset 表單
+function resetForm() {
+    form.value = {
+        memberId: auth.memberId || null,
+        storeId: null,
+        reservationDate: null,
+        reservationTime: "",
+        reservationPeople: 1,
+        reservationNote: "",
+        reservationStatus: "待確認"
+    };
+    step.value = 0;
+    stepError.value = false;
+}
+
+// Stepper 控制
+function nextStep() {
+    stepError.value = false;
+    if (step.value === 0 && (!form.value.reservationDate || !form.value.reservationTime)) {
+        stepError.value = true;
+        return;
+    }
+    if (step.value === 1 && (!form.value.reservationPeople || form.value.reservationPeople < 1)) {
+        stepError.value = true;
+        return;
+    }
+    if (step.value < 2) step.value++;
+}
+function prevStep() {
+    if (step.value > 0) step.value--;
+}
+
+// 禁用今天以前的日期
+function disabledPastDate(date) {
+    return date < dayjs().startOf("day").toDate();
+}
+
+// 提交訂位
+async function submitReservation() {
+    try {
+        if (!form.value.reservationDate || !form.value.reservationTime) {
+            return ElMessage.error("請選擇完整的日期與時段！");
+        }
+
+        // 拼接日期 + 時段（補上秒數）
+        const selectedDateTime = dayjs(
+            `${dayjs(form.value.reservationDate).format("YYYY-MM-DD")} ${form.value.reservationTime}:00`
+        );
+
+        // 營業時間範圍
+        const opening = dayjs(`${dayjs(form.value.reservationDate).format("YYYY-MM-DD")} ${storeDetail.value.openingTime}`);
+        const closing = dayjs(`${dayjs(form.value.reservationDate).format("YYYY-MM-DD")} ${storeDetail.value.closingTime}`);
+
+        // 檢查是否為未來時段
+        if (selectedDateTime.isBefore(dayjs())) {
+            return ElMessage.error("請選擇未來的訂位時段！");
+        }
+
+        // 檢查是否在營業時間內
+        if (selectedDateTime.isBefore(opening) || selectedDateTime.isAfter(closing)) {
+            return ElMessage.error(`請選擇店家營業時間內的時段：${storeDetail.value.openingTime} - ${storeDetail.value.closingTime}`);
+        }
+
+        const payload = {
+            ...form.value,
+            storeId: storeDetail.value.id,
+            reservationTime: selectedDateTime.format("YYYY-MM-DD HH:mm:ss")
+        };
+
+        const res = await reservationStore.createReservation(payload);
+        if (res.success) {
+            ElMessage.success("訂位成功！");
+            if (auth.profile?.memberId) {
+                await reservationStore.fetchReservationsByMember(auth.profile.memberId);
+            }
+            isReservationVisible.value = false;
+            resetForm();   // 關閉後清空表單
+        } else {
+            ElMessage.error("訂位失敗：" + res.message);
+        }
+    } catch (err) {
+        console.error("訂位錯誤", err);
+        ElMessage.error("發生錯誤，請稍後再試");
+    }
+}
+
+// 產生可用時段 (依店家營業時間，每 30 分鐘)
+// 自動過濾掉過去的時段
+const availableTimes = computed(() => {
+    if (!form.value.reservationDate || !storeDetail.value?.openingTime || !storeDetail.value?.closingTime) return [];
+    const times = [];
+    let current = dayjs(`${dayjs(form.value.reservationDate).format("YYYY-MM-DD")} ${storeDetail.value.openingTime}`);
+    const end = dayjs(`${dayjs(form.value.reservationDate).format("YYYY-MM-DD")} ${storeDetail.value.closingTime}`);
+
+    while (current.isBefore(end)) {
+        if (!(dayjs(form.value.reservationDate).isSame(dayjs(), "day") && current.isBefore(dayjs()))) {
+            times.push(current.format("HH:mm"));
+        }
+        current = current.add(30, "minute");
+    }
+    return times;
+});
+// ======================== 訂位流程控制 End ========================
 </script>
 
 <template>
@@ -142,6 +263,11 @@ const goToReview = () => {
     </div>
 
     <div class="spacer"></div>
+
+    <!-- 測試按鈕（正式上線可以刪掉） -->
+    <div class="text-center my-3">
+        <button class="btn btn-warning btn-sm" @click="resetTour">重置導覽（測試用）</button>
+    </div>
 
     <!-- 店家資訊 -->
     <div class="store-info-container">
@@ -185,6 +311,11 @@ const goToReview = () => {
                 <button class="btn btn-light btn-sm ms-2" @click="openInfo">
                     更多資訊
                 </button>
+
+                <!-- 訂位按鈕 -->
+                <button class="btn btn-success btn-sm ms-2" @click="openReservation">
+                    我要訂位
+                </button>
             </div>
 
             <!-- 評論彈窗 -->
@@ -226,6 +357,70 @@ const goToReview = () => {
                 </div>
                 <template #footer>
                     <el-button type="primary" @click="closeInfo">關閉</el-button>
+                </template>
+            </el-dialog>
+
+            <!-- 訂位彈窗 -->
+            <el-dialog v-model="isReservationVisible" width="600px" top="10vh" center>
+                <template #header>
+                    <h4 class="fw-bold">新增訂位</h4>
+                </template>
+
+                <el-steps :active="step" finish-status="success" align-center>
+                    <el-step title="選擇日期與時間" />
+                    <el-step title="填寫人數" />
+                    <el-step title="備註確認" />
+                </el-steps>
+
+                <!-- Step 1: 日期 + 時段 -->
+                <div v-if="step === 0" class="step-content mt-3">
+                    <label class="form-label">選擇日期</label>
+                    <el-date-picker v-model="form.reservationDate" type="date" placeholder="選擇日期"
+                        :disabled-date="disabledPastDate" class="w-100 mb-3" />
+
+                    <label class="form-label">選擇時段</label>
+                    <el-select v-model="form.reservationTime" placeholder="請選擇時段" class="w-100">
+                        <el-option v-for="time in availableTimes" :key="time" :label="time" :value="time" />
+                    </el-select>
+                    <p v-if="stepError && (!form.reservationDate || !form.reservationTime)" class="text-danger mt-2">
+                        請選擇完整的日期與時段！
+                    </p>
+                </div>
+
+                <!-- Step 2: 人數 -->
+                <div v-if="step === 1" class="step-content mt-3">
+                    <label class="form-label">人數</label>
+                    <el-input-number v-model="form.reservationPeople" :min="1" :max="10" />
+                    <p class="text-muted mt-2">每次訂位最多 10 位</p>
+                    <p v-if="stepError && (!form.reservationPeople || form.reservationPeople < 1)"
+                        class="text-danger mt-2">
+                        請輸入正確的人數！
+                    </p>
+                </div>
+
+                <!-- Step 3: 備註 + 確認 -->
+                <div v-if="step === 2" class="step-content mt-3">
+                    <label class="form-label">備註</label>
+                    <el-input v-model="form.reservationNote" type="textarea" placeholder="備註（可選填）" :rows="3" />
+
+                    <div class="mt-3 p-3 border rounded bg-light">
+                        <h6 class="fw-bold">確認訂位資訊</h6>
+                        <p>
+                            日期時間：
+                            {{ form.reservationDate
+                                ? dayjs(form.reservationDate).format("YYYY-MM-DD")
+                                : "-" }}
+                            {{ form.reservationTime || "-" }}
+                        </p>
+                        <p>人數：{{ form.reservationPeople }} 位</p>
+                        <p>備註：{{ form.reservationNote || "-" }}</p>
+                    </div>
+                </div>
+
+                <template #footer>
+                    <el-button v-if="step > 0" @click="prevStep">上一步</el-button>
+                    <el-button v-if="step < 2" type="primary" @click="nextStep">下一步</el-button>
+                    <el-button v-if="step === 2" type="success" @click="submitReservation">送出訂位</el-button>
                 </template>
             </el-dialog>
 
@@ -686,5 +881,21 @@ const goToReview = () => {
 .review-dialog--small .el-dialog__footer {
     border-top: 1px solid #eee;
     padding: 10px 20px;
+}
+
+/* 訂位彈窗 */
+.step-content {
+    margin-top: 20px;
+}
+
+.step-content label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.9rem;
 }
 </style>

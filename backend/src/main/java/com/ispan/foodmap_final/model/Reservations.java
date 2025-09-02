@@ -72,7 +72,7 @@ public class Reservations {
 	@Column(nullable = false)
 	private Integer reservationPeople;
 
-	@Size(max = 500)
+	@Size(max = 255)
 	private String reservationNote;
 
 	@NotNull

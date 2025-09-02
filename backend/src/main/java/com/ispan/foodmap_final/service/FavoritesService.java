@@ -4,12 +4,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ispan.foodmap_final.dto.favorite.FavoriteResponseDto;
 import com.ispan.foodmap_final.model.Favorites;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Stores;
@@ -20,8 +19,6 @@ import com.ispan.foodmap_final.repository.StoresRepository;
 @Service
 @Transactional
 public class FavoritesService {
-
-	private static final Logger log = LoggerFactory.getLogger(FavoritesService.class);
 
 	@Autowired
 	private FavoritesRepository favoritesRepo;
@@ -40,8 +37,6 @@ public class FavoritesService {
 	 * @return 儲存完成或已存在的 Favorites 物件；若會員或店家不存在則回傳 null
 	 */
 	public Favorites addFavorite(Integer memberId, Integer storeId) {
-		log.info("==> [addFavorite] called, memberId={}, storeId={}", memberId, storeId);
-		System.out.println("==> [FavoritesService] addFavorite called, memberId=" + memberId + ", storeId=" + storeId);
 		Optional<Favorites> op = favoritesRepo.findByMembers_MemberIdAndStores_Id(memberId, storeId);
 
 		if (op.isPresent()) {
@@ -51,25 +46,21 @@ public class FavoritesService {
 			if (!exist.getIsActive()) {
 				exist.setIsActive(true);
 				exist.setCreatedAt(new Date());
-				log.info("==> [addFavorite] 收藏已存在但被取消，現在恢復收藏");
 				return favoritesRepo.save(exist);
 			}
 			// 已經收藏中 → 直接回傳
-			log.info("==> [addFavorite] 收藏已存在且啟用，直接回傳");
 			return exist;
 		}
 
 		// 查會員
 		Members member = memberRepo.findById(memberId).orElse(null);
 		if (member == null) {
-			log.error("❌ [addFavorite] Member not found, memberId={}", memberId);
 			throw new RuntimeException("Member not found: " + memberId);
 		}
 
 		// 查店家
 		Stores store = storesRepo.findById(storeId).orElse(null);
 		if (store == null) {
-			log.error("❌ [addFavorite] Store not found, storeId={}", storeId);
 			throw new RuntimeException("Store not found: " + storeId);
 		}
 
@@ -82,7 +73,6 @@ public class FavoritesService {
 		favorites.setCreatedAt(new Date()); // 第一次收藏時間
 		favorites.setUpdatedAt(new Date()); // 同步第一次收藏時間
 
-		log.info("==> [addFavorite] 新增收藏成功, memberId={}, storeId={}", memberId, storeId);
 		return favoritesRepo.save(favorites);
 	}
 
@@ -94,7 +84,6 @@ public class FavoritesService {
 	 */
 	@Transactional(readOnly = true)
 	public Optional<Favorites> findById(Integer favoriteId) {
-		log.info("==> [findById] called, favoriteId={}", favoriteId);
 		return favoritesRepo.findById(favoriteId);
 	}
 
@@ -108,7 +97,6 @@ public class FavoritesService {
 	 * @return true = 有刪到資料；false = 原本就沒有這筆收藏
 	 */
 	public boolean removeFavorite(Integer memberId, Integer storeId) {
-		log.info("==> [removeFavorite] called, memberId={}, storeId={}", memberId, storeId);
 		Optional<Favorites> op = favoritesRepo.findByMembers_MemberIdAndStores_Id(memberId, storeId);
 		if (op.isPresent() && op.get().getIsActive()) {
 			Favorites favorite = op.get();
@@ -118,7 +106,6 @@ public class FavoritesService {
 			favoritesRepo.save(favorite);
 			return true;
 		}
-		log.info("==> [removeFavorite] 收藏已取消");
 		return false;
 	}
 
@@ -131,7 +118,6 @@ public class FavoritesService {
 	 */
 	@Transactional(readOnly = true)
 	public boolean isFavorited(Integer memberId, Integer storeId) {
-		log.info("==> [isFavorited] called, memberId={}, storeId={}", memberId, storeId);
 		return favoritesRepo.existsByMembers_MemberIdAndStores_IdAndIsActiveTrue(memberId, storeId);
 	}
 
@@ -143,7 +129,6 @@ public class FavoritesService {
 	 */
 	@Transactional(readOnly = true)
 	public List<Favorites> findByMemberId(Integer memberId) {
-		log.info("==> [findByMemberId] called, memberId={}", memberId);
 		return favoritesRepo.findAllByMembers_MemberIdAndIsActiveTrueOrderByCreatedAtDesc(memberId);
 	}
 
@@ -155,7 +140,6 @@ public class FavoritesService {
 	 */
 	@Transactional(readOnly = true)
 	public long countByStoreId(Integer storeId) {
-		log.info("==> [countByStoreId] called, storeId={}", storeId);
 		return favoritesRepo.countByStores_IdAndIsActiveTrue(storeId);
 	}
 
@@ -173,7 +157,6 @@ public class FavoritesService {
 	 * @return 切換後的狀態：true=已收藏 / false=未收藏
 	 */
 	public boolean changeFavorite(Integer memberId, Integer storeId) {
-		log.info("==> [changeFavorite] called, memberId={}, storeId={}", memberId, storeId);
 		Optional<Favorites> op = favoritesRepo.findByMembers_MemberIdAndStores_Id(memberId, storeId);
 		if (op.isPresent()) {
 			Favorites favorite = op.get();
@@ -184,7 +167,6 @@ public class FavoritesService {
 				favorite.setUpdatedAt(new Date());
 				favoritesRepo.save(favorite);
 
-				log.info("==> [changeFavorite] 已收藏 → 取消收藏");
 				return false; // 現在狀態：未收藏
 			} else {
 				// 已存在但被取消 → 恢復收藏
@@ -192,11 +174,9 @@ public class FavoritesService {
 				favorite.setUpdatedAt(new Date());
 				favoritesRepo.save(favorite);
 
-				log.info("==> [changeFavorite] 已存在但被取消 → 恢復收藏");
 				return true; // 現在狀態：已收藏
 			}
 		} else {
-			log.info("==> [changeFavorite] 從未收藏 → 新增收藏");
 			// 從未收藏 → 新增收藏
 			return addFavorite(memberId, storeId) != null;
 		}
@@ -209,7 +189,24 @@ public class FavoritesService {
 	 * @return 此店家的收藏列表
 	 */
 	public List<Favorites> findByStoreId(Integer storeId) {
-		log.info("==> [findByStoreId] called, storeId={}", storeId);
 		return favoritesRepo.findAllByStores_IdAndIsActiveTrueOrderByCreatedAtDesc(storeId);
+	}
+
+	/**
+	 * 把 entity 轉成 DTO
+	 */
+	public FavoriteResponseDto toDto(Favorites favorite) {
+		FavoriteResponseDto dto = new FavoriteResponseDto();
+		dto.setFavoriteId(favorite.getFavoriteId());
+		dto.setMemberId(favorite.getMembers().getMemberId());
+		dto.setStoreId(favorite.getStores().getId());
+		dto.setStoreName(favorite.getStores().getName());
+		dto.setStoreImage(favorite.getStores().getPhoto());
+		dto.setStoreAddress(favorite.getStores().getAddress());
+		dto.setCreatedAt(favorite.getCreatedAt());
+		dto.setUpdatedAt(favorite.getUpdatedAt());
+		dto.setFavorited(favorite.getIsActive());
+
+		return dto;
 	}
 }

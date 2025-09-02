@@ -21,7 +21,7 @@ async function onSubmit() {
     }
     loading.value = true;
     try {
-        await auth.login(account.value, password.value,userType.value);
+        await auth.login(account.value, password.value, userType.value);
         router.push('/'); // 成功導回首頁（依你路由調整）
     } catch (e) {
         err.value = e?.message || '登入失敗';
@@ -34,53 +34,129 @@ async function onSubmit() {
 <template>
     <div class="login-wrap">
         <form class="card" @submit.prevent="onSubmit">
-        <h2>店家登入</h2>
+            <h2>店家登入</h2>
 
-        <label>帳號Email</label>
-        <input v-model.trim="account" autocomplete="email" />
+            <label>帳號Email</label>
+            <input v-model.trim="account" autocomplete="email" />
 
-        <label>密碼</label>
-        <div class="pwd">
-            <input
-            :type="showPassword ? 'text' : 'password'"
-            v-model="password"
-            autocomplete="current-password"
-            />
-            <button type="button" class="link" @click="showPassword = !showPassword">
-            {{ showPassword ? '隱藏' : '顯示' }}
+            <label>密碼</label>
+            <div class="pwd">
+                <input :type="showPassword ? 'text' : 'password'" v-model="password" autocomplete="current-password" />
+                <button type="button" class="link" @click="showPassword = !showPassword">
+                    {{ showPassword ? '隱藏' : '顯示' }}
+                </button>
+            </div>
+
+            <div class="row">
+                <label class="checkbox">
+                    <input type="checkbox" :checked="auth.remember" @change="auth.setRemember($event.target.checked)" />
+                    記住我
+                </label>
+            </div>
+
+            <button class="primary" :disabled="loading">
+                {{ loading ? '登入中…' : '登入' }}
             </button>
-        </div>
 
-        <div class="row">
-            <label class="checkbox">
-            <input type="checkbox" :checked="auth.remember" @change="auth.setRemember($event.target.checked)" />
-            記住我
-            </label>
-        </div>
-
-        <button class="primary" :disabled="loading">
-            {{ loading ? '登入中…' : '登入' }}
-        </button>
-
-        <p v-if="err" class="error">{{ err }}</p>
+            <p v-if="err" class="error">{{ err }}</p>
 
         </form>
     </div>
 </template>
 
 <style scoped>
-.login-wrap{min-height:100dvh;display:grid;place-items:center;background:#f6f7fb;padding:24px}
-.card{width:100%;max-width:420px;background:#fff;border:1px solid #e8e8ef;border-radius:16px;padding:24px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
-h2{margin:0 0 16px}
-label{display:block;font-size:14px;color:#333;margin-top:12px}
-input{width:100%;margin-top:6px;padding:10px 12px;border:1px solid #d9d9e3;border-radius:10px;outline:none}
-input:focus{border-color:#e65802;box-shadow:0 0 0 3px rgba(91,140,255,.15)}
-.pwd{display:flex;gap:8px;align-items:center}
-.pwd input{flex:1}
-.link{background:transparent;border:none;cursor:pointer;color:#5b8cff;padding:0 6px}
-.row{margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center}
-.checkbox{font-size:14px;color:#555}
-.primary{width:100%;padding:12px;border-radius:10px;border:none;background:#e65802;color:#fff;font-weight:600;cursor:pointer;margin-top:8px}
-.primary:disabled{opacity:.6;cursor:not-allowed}
-.error{margin-top:10px;color:#c1121f}
+.login-wrap {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: #f6f7fb;
+    padding: 24px
+}
+
+.card {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border: 1px solid #e8e8ef;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .06)
+}
+
+h2 {
+    margin: 0 0 16px
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    color: #333;
+    margin-top: 12px
+}
+
+input {
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 1px solid #d9d9e3;
+    border-radius: 10px;
+    outline: none
+}
+
+input:focus {
+    border-color: #e65802;
+    box-shadow: 0 0 0 3px rgba(91, 140, 255, .15)
+}
+
+.pwd {
+    display: flex;
+    gap: 8px;
+    align-items: center
+}
+
+.pwd input {
+    flex: 1
+}
+
+.link {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #5b8cff;
+    padding: 0 6px
+}
+
+.row {
+    margin: 10px 0 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+.checkbox {
+    font-size: 14px;
+    color: #555
+}
+
+.primary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #e65802;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px
+}
+
+.primary:disabled {
+    opacity: .6;
+    cursor: not-allowed
+}
+
+.error {
+    margin-top: 10px;
+    color: #c1121f
+}
 </style>

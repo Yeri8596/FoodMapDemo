@@ -43,4 +43,6 @@ public class ReviewResponseDto {
 	private Date createdAt;
 
 	private Integer likesCount;
+
+	private String reply;
 }

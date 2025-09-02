@@ -20,8 +20,12 @@ import lombok.Setter;
 public class MemberUpdateRequestDto {
 	private Integer memberId;
 
+	// 修改密碼時需要舊密碼
+    @NotBlank(message = "舊密碼不能為空")
+    private String oldPassword;
+	
 	// 修改密碼時使用
-	@NotBlank(message = "密碼不能為空")
+	@NotBlank(message = "新密碼不能為空")
 	private String password; // 明文密碼，會在後端加密處理
 
 	// 修改會員個人資訊
