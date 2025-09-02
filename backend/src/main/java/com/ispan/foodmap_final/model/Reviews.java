@@ -61,6 +61,10 @@ public class Reviews {
 	@Column(nullable = false)
 	private Integer likesCount = 0; // 點讚數
 
+	// 店家回覆內容
+	@Column(name = "reply", length = 1000)
+	private String reply;
+
 	@Column(nullable = false)
 	private Boolean isActive = true; // 是否有效 (軟刪除用)
 

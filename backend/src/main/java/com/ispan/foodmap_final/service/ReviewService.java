@@ -105,6 +105,8 @@ public class ReviewService {
 			response.setRating(r.getRating());
 			response.setContent(r.getContent());
 			response.setCreatedAt(r.getCreatedAt());
+			response.setReply(r.getReply());
+
 			list.add(response);
 		}
 
@@ -181,6 +183,8 @@ public class ReviewService {
 			response.setContent(r.getContent());
 			response.setCreatedAt(r.getCreatedAt());
 			response.setLikesCount(r.getLikesCount());
+			response.setReply(r.getReply());
+
 			list.add(response);
 		}
 		// 把 DTO 清單、分頁設定、總筆數組合起來，回傳一個完整的分頁物件 Page<ReviewResponseDto> 給前端
@@ -217,6 +221,7 @@ public class ReviewService {
 		response.setContent(r.getContent());
 		response.setCreatedAt(r.getCreatedAt());
 		response.setLikesCount(r.getLikesCount());
+		response.setReply(r.getReply());
 
 		return response;
 	}
@@ -324,6 +329,22 @@ public class ReviewService {
 		return avg != null ? Math.round(avg * 10.0) / 10.0 : 0.0;
 	}
 
+	/*
+	 * 店家回覆評論
+	 */
+	@Transactional
+	public boolean replyReview(Integer reviewId, String reply) {
+		Optional<Reviews> optional = reviewsRepo.findById(reviewId);
+		if (optional.isPresent()) {
+			Reviews review = optional.get();
+			review.setReply(reply);
+			review.setUpdatedAt(new Date());
+			reviewsRepo.save(review);
+			return true;
+		}
+		return false;
+	}
+
 	// 把 entity 轉成 dto
 	public ReviewResponseDto toDto(Reviews review) {
 		ReviewResponseDto dto = new ReviewResponseDto();
@@ -334,6 +355,7 @@ public class ReviewService {
 		dto.setContent(review.getContent());
 		dto.setCreatedAt(review.getCreatedAt());
 		dto.setLikesCount(review.getLikesCount());
+		dto.setReply(review.getReply());
 
 		return dto;
 	}

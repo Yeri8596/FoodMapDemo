@@ -66,6 +66,12 @@
                     <!-- 日期 -->
                     <small class="text-muted">{{ review.createdAt }}</small>
 
+                    <!-- 店家回覆 -->
+                    <div v-if="review.reply"
+                        class="mt-2 p-2 bg-light border-start border-3 border-primary rounded small text-primary">
+                        <b>店家回覆：</b> {{ review.reply }}
+                    </div>
+
                     <!-- 按讚數 -->
                     <div class="mt-2 d-flex align-items-center">
                         <i class="bi bi-hand-thumbs-up me-1" role="button"></i>
@@ -157,7 +163,7 @@ async function fetchReviews() {
         const avgRes = await axiosapi.get(`/api/reviews/store/${storeId}/average-rating`);
         averageRating.value = avgRes.data.data;
     } catch (err) {
-        errorMsg.value = "載論失敗";
+        errorMsg.value = "載入失敗";
         console.error(err);
     }
 }

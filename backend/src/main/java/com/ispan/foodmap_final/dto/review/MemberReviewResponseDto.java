@@ -39,4 +39,6 @@ public class MemberReviewResponseDto {
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Taipei")
 	private Date createdAt;
+
+	private String reply;
 }

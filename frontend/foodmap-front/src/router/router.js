@@ -1,6 +1,5 @@
 // 首頁
 import Home from "@/views/Home.vue";
-import ReviewTest from "@/views/store/ReviewTest.vue";
 import Footer from "@/views/Footer.vue";
 
 // login
@@ -48,6 +47,7 @@ import AddStoreForm from "@/components/stores/AddStoreForm.vue";
 // import StoreOrders from "@/views/store/StoreOrders.vue";
 import { useAuthStore } from '@/stores/auth';
 // import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
+import StoreReviews from "@/components/stores/StoreReviews.vue";
 
 //other
 import { createRouter, createWebHistory } from "vue-router";
@@ -170,13 +170,6 @@ const routes = [
             },
             {
 
-                path: "/store/reviewTest",
-                component: ReviewTest,
-                name: "ReviewTest",
-                meta: { requiresAuth: false, requiresMember: false },
-            },
-            {
-
                 path: "/login/UserRegister",
                 component: UserRegister,
                 name: "UserRegister",
@@ -246,6 +239,12 @@ const routes = [
                 component: EditStore,
                 name: "EditStore",
                 meta: { requiresAuth: true, requiresStore: true }
+            },
+            {
+                path: '/store/reviews',
+                name: 'StoreReviews',
+                component: StoreReviews,
+                meta: { requiresAuth: true }
             },
             // {
             //     path: "error/Test",

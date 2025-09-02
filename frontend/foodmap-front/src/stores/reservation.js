@@ -49,14 +49,15 @@ export const useReservationStore = defineStore("reservation", () => {
     }
 
     // 更新訂位
-    async function updateReservation(id, payload) {
+    async function updateReservation(payload) {
+        const id = payload.reservationId;
         if (payload.reservationTime) {
             payload.reservationTime = dayjs(payload.reservationTime).format("YYYY-MM-DD HH:mm:ss");
         }
-
         const { data } = await axiosapi.put(`/api/reservations/${id}`, payload);
         return data;
     }
+
 
     // 取消訂位（軟刪除）
     async function cancelReservation(id) {

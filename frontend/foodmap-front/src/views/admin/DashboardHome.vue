@@ -69,24 +69,22 @@
                             </template>
 
                             <template #body>
-                                <AddProductForm
-                                ref="addProductForm"
-                                :categories="productCategories"
-                                @product-added="handleAddProduct"  
-                                />
+                                <AddProductForm ref="addProductForm" :categories="productCategories"
+                                    @product-added="handleAddProduct" />
                             </template>
 
                             <template #footer>
-                                <button type="button" class="btn btn-secondary" @click="closeAddProductModal">取消</button>
+                                <button type="button" class="btn btn-secondary"
+                                    @click="closeAddProductModal">取消</button>
                                 <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
                             </template>
                         </Modal>
                         <a href="#" class="list-group-item list-group-item-action">
                             <i class="bi bi-power me-2"></i> 暫停線上營業
                         </a>
-                        <a href="#" class="list-group-item list-group-item-action">
+                        <router-link to="/store/reviews" class="list-group-item list-group-item-action">
                             <i class="bi bi-chat-dots me-2"></i> 回覆顧客評論
-                        </a>
+                        </router-link>
                     </div>
                 </div>
             </div>
@@ -94,10 +92,10 @@
             <div class="col-lg-8">
                 <div class="card">
                     <div class="card-header">
-                    <h5 class="mb-0">近 7 日銷售趨勢</h5>
+                        <h5 class="mb-0">近 7 日銷售趨勢</h5>
                     </div>
                     <div class="card-body">
-                    <canvas ref="salesChart"></canvas>
+                        <canvas ref="salesChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -132,8 +130,8 @@ export default {
             isAddModalVisible: false,
             productCategories: [],
             isLoading: true,
-            };
-        },
+        };
+    },
 
     // 第一次進入會跑 mounted
     mounted() {
@@ -149,7 +147,7 @@ export default {
     },
 
     beforeUnmount() {              // ✅ 組件卸載時銷毀圖表
-    if (this.chart) this.chart.destroy()
+        if (this.chart) this.chart.destroy()
     },
 
     deactivated() {                // ✅ keep-alive 離開時銷毀，避免重複綁定
@@ -165,64 +163,64 @@ export default {
         },
 
         // 總覽數據
-        
-    async fetchDashboardData() {
-        this.isLoading = true
-        try {
-            const { data } = await api.get('/api/stores/dashboard')
-            this.summary = { ...this.summary, ...data }
-            const badge = useBadgeStore()
-            badge.setPending(this.summary.pendingOrders)
-        } catch (err) {
-            console.error('載入總覽數據失敗:', err)
-            Swal.fire('錯誤', '無法載入總覽數據，請稍後再試。', 'error')
-        } finally {
-            this.isLoading = false
-        }
+
+        async fetchDashboardData() {
+            this.isLoading = true
+            try {
+                const { data } = await api.get('/api/stores/dashboard')
+                this.summary = { ...this.summary, ...data }
+                const badge = useBadgeStore()
+                badge.setPending(this.summary.pendingOrders)
+            } catch (err) {
+                console.error('載入總覽數據失敗:', err)
+                Swal.fire('錯誤', '無法載入總覽數據，請稍後再試。', 'error')
+            } finally {
+                this.isLoading = false
+            }
         },
 
-    async loadSalesChart() {
-        try {
-        const { data } = await api.get('/api/stores/GET/analytics/last7days')
-        const labels  = data.map(d => d.date)
-        const revenue = data.map(d => d.revenue)
+        async loadSalesChart() {
+            try {
+                const { data } = await api.get('/api/stores/GET/analytics/last7days')
+                const labels = data.map(d => d.date)
+                const revenue = data.map(d => d.revenue)
 
-    // 等待 DOM 有 canvas
-        await this.$nextTick()
-        const canvas = this.$refs.salesChart
-        if (!canvas || !(canvas instanceof HTMLCanvasElement)) {
-            console.error('找不到 canvas，ref:', canvas)
-            return
-        }
-        const ctx = canvas.getContext('2d')
-            if (!ctx) {
-            console.error('無法取得 2D context')
-            return
-        }
-
-        // 先銷毀舊圖表
-        if (this.chart) { this.chart.destroy(); this.chart = null }
-
-        this.chart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels,
-            datasets: [{
-            label: '營收',
-            data: revenue,
-            borderColor: 'blue',
-            fill: false
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { display: true } }
+                // 等待 DOM 有 canvas
+                await this.$nextTick()
+                const canvas = this.$refs.salesChart
+                if (!canvas || !(canvas instanceof HTMLCanvasElement)) {
+                    console.error('找不到 canvas，ref:', canvas)
+                    return
                 }
-            })
-        } catch (e) {
-            console.error('載入銷售圖表失敗', e)
-        }
-    },
+                const ctx = canvas.getContext('2d')
+                if (!ctx) {
+                    console.error('無法取得 2D context')
+                    return
+                }
+
+                // 先銷毀舊圖表
+                if (this.chart) { this.chart.destroy(); this.chart = null }
+
+                this.chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: '營收',
+                            data: revenue,
+                            borderColor: 'blue',
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: true } }
+                    }
+                })
+            } catch (e) {
+                console.error('載入銷售圖表失敗', e)
+            }
+        },
 
 
 
@@ -273,31 +271,31 @@ export default {
             }
         },
         async handleAddProduct(formData) {
-        this.isLoading = true;
-        try {
-            await api.post('/api/products/POST/products', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-            });
+            this.isLoading = true;
+            try {
+                await api.post('/api/products/POST/products', formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' },
+                });
 
-            this.closeAddProductModal();
+                this.closeAddProductModal();
 
-            // 儀表板不需要重載商品列表，但你有「平均評分/類別」等，可選擇是否重載其中一項
-            // 這裡我只保留提示；若要也更新圖表/數據，可在這裡呼叫 this.fetchDashboardData()
-            Swal.fire({
-            icon: 'success',
-            title: '新增成功！',
-            timer: 1500,
-            showConfirmButton: false,
-            });
-        } catch (error) {
-            Swal.fire({
-            icon: 'error',
-            title: '新增失敗',
-            text: error?.response?.data?.message || '請稍後再試。',
-            });
-        } finally {
-            this.isLoading = false;
-        }
+                // 儀表板不需要重載商品列表，但你有「平均評分/類別」等，可選擇是否重載其中一項
+                // 這裡我只保留提示；若要也更新圖表/數據，可在這裡呼叫 this.fetchDashboardData()
+                Swal.fire({
+                    icon: 'success',
+                    title: '新增成功！',
+                    timer: 1500,
+                    showConfirmButton: false,
+                });
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: '新增失敗',
+                    text: error?.response?.data?.message || '請稍後再試。',
+                });
+            } finally {
+                this.isLoading = false;
+            }
         },
     }
 }

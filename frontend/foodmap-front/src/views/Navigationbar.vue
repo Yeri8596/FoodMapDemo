@@ -29,148 +29,93 @@
             </div>
 
             <!-- 右側：功能列 -->
-            <div class="d-flex align-items-center">
+            <div class="navbar-icons">
 
-                <!-- 後台入口 dropdown（集中） -->
-                <div class="dropdown me-3">
-                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                        後台入口
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
+                <!-- 訂單管理 -->
+                <RouterLink :to="{ name: 'AdminOrders' }">
+                    <FileText class="icon-item" stroke-width="2" color="black" />
+                </RouterLink>
 
-                        <!-- 會員前台 -->
-                        <li>
-                            <RouterLink class="dropdown-item" to="/">首頁</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" to="/">瀏覽商品</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" :to="{ name: 'CartOutside' }">購物車</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" to="/">會員管理</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }">訂單管理</RouterLink>
-                        </li>
-                        <hr class="dropdown-divider">
-
-                        <!-- 商家後台 -->
-                        <li>
-                            <RouterLink class="dropdown-item" to="/admin">商家後台</RouterLink>
-                        </li>
-                        <hr class="dropdown-divider">
-
-                        <!-- 管理員前台 -->
-                        <li>
-                            <RouterLink class="dropdown-item" :to="{ name: 'Home' }">會員管理</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" to="/">商家管理</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" to="/">商品管理</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" :to="{ name: 'AdminOrders' }">訂單管理</RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink class="dropdown-item" :to="{ name: 'Home' }">評論管理</RouterLink>
-                        </li>
-                    </ul>
-                </div>
+                <!-- 商家後台 LOGO -->
+                <RouterLink :to="{ path: '/admin' }">
+                    <Store class="icon-item" stroke-width="2" color="black" />
+                </RouterLink>
 
                 <!-- 購物車 -->
-                <div class="me-3">
-                    <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
-                        :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
-                        :class="{ 'has-items': cartStore.memberCartCount > 0 }">
-                        <span class="mynaui--cart"></span>
-                    </RouterLink>
-                </div>
+                <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
+                    :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
+                    :class="{ 'has-items': cartStore.memberCartCount > 0 }">
+                    <span class="mynaui--cart icon-item"></span>
+                </RouterLink>
 
                 <!-- 會員資訊卡片 -->
                 <div class="user-info dropdown">
 
-                    <!-- 觸發按鈕：頭像 + 名稱 -->
+                    <!-- 觸發按鈕 -->
                     <button
                         class="btn dropdown-toggle d-flex align-items-center text-decoration-none border-0 bg-transparent"
                         id="userMenu" data-bs-toggle="dropdown" aria-expanded="false" type="button">
 
-                        <!-- 頭像 -->
-                        <img class="rounded-circle me-2" :src="auth.profile?.profilePicture
+                        <!-- 登入後：顯示頭像 -->
+                        <img v-if="auth.isAuthed" class="user-avatar icon-item" :src="auth.profile?.profilePicture
                             ? 'data:image/jpeg;base64,' + auth.profile.profilePicture
-                            : '/src/assets/images/no_image_logo.png'" width="40" height="40" />
+                            : '/src/assets/images/no_image_logo.png'" />
 
-                        <!-- 名稱與ID -->
-                        <div class="d-flex flex-column text-start">
-                            <strong>{{ !auth.isAuthed ? '訪客' : auth.userType }}</strong>
-                            <small class="text-muted">{{ auth.email || '未登入' }}</small>
-                        </div>
+                        <!-- 未登入：顯示 icon -->
+                        <i v-else class="bi bi-person-circle fs-4 icon-item"></i>
                     </button>
-
-                    <!-- 右上角店家功能 -->
-                    <!-- <RouterLink class="d-flex align-items-center me-3 position-relative" :to="{ name: 'StoreLogin' }"
-                        style="cursor: pointer;"> -->
-
-                    <!-- 店家專區圖示 -->
-                    <!-- <img class="rounded-circle" :src="avatarUrl || '/src/assets/images/storeplace.jpeg'" width="120"
-                    height="80" /> -->
-
-                    <!-- 商家專區 -->
-                    <!-- <ul class="list-unstyled mb-0 px-2 pb-2">
-                        <li><a @click="goTo('user/storeLogin')" class="dropdown-item text-danger">店家登入</a>
-                        </li>
-                        <li><a @click="goTo('user/storeRegister')" class="dropdown-item text-danger">店家註冊</a></li>
-                    </ul> -->
-                    <!-- </div> -->
-
-
-
-                    <!-- 功能選單 -->
-                    <!-- <ul class="list-unstyled mb-0">
-                                <li><a @click="goTo('/login/UserLogin')" class="dropdown-item text-danger">登入</a></li> -->
-                    <!--未登入 才顯示 -->
-                    <!-- <li><a @click="goTo('/member/profile')" class="dropdown-item">帳號設定</a></li>
-                                <li><a @click="goTo('/member/favorites')" class="dropdown-item">我的收藏</a></li>
-                                <li><a @click="goTo('/member/reservations')" class="dropdown-item">訂單管理</a></li>
-                                <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
-                            </ul> -->
-                    <!-- </div> -->
 
                     <!-- 功能選單連結 -->
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+
                         <!-- 未登入才顯示 -->
-                        <li v-if="!auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }">登入</RouterLink>
-                        </li>
-                        <li v-if="!auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MemberRegister' }">用戶註冊</RouterLink>
-                        </li>
-                        <li v-if="!auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家登入</RouterLink>
-                        </li>
-                        <li v-if="!auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }">店家註冊</RouterLink>
-                        </li>
+                        <template v-if="!auth.isAuthed">
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }">登入</RouterLink>
+                            </li>
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MemberRegister' }">用戶註冊</RouterLink>
+                            </li>
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家登入</RouterLink>
+                            </li>
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }">店家註冊</RouterLink>
+                            </li>
+                        </template>
 
-                        <!-- 已登入才顯示會員功能 -->
-                        <li v-if="auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MemberProfile' }">帳號設定</RouterLink>
-                        </li>
-                        <li v-if="auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MemberFavorites' }">我的收藏</RouterLink>
-                        </li>
-                        <li v-if="auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }">訂單管理</RouterLink>
-                        </li>
-                        <li v-if="auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MyReservations' }">我的訂位</RouterLink>
-                        </li>
+                        <!-- 已登入顯示 -->
+                        <template v-if="auth.isAuthed">
 
-                        <!-- 登出 -->
-                        <li v-if="auth.isAuthed"><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
+                            <!-- 頭像 + 名稱 -->
+                            <li class="dropdown-header text-center">
+                                <img class="rounded-circle mb-2" :src="auth.profile?.profilePicture
+                                    ? 'data:image/jpeg;base64,' + auth.profile.profilePicture
+                                    : '/src/assets/images/no_image_logo.png'" width="50" height="50" />
+                                <div class="fw-bold">{{ auth.profile?.name || '會員' }}</div>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider" />
+                            </li>
+
+                            <!-- 會員功能 -->
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MemberProfile' }">帳號設定</RouterLink>
+                            </li>
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MemberFavorites' }">我的收藏</RouterLink>
+                            </li>
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }">訂單管理</RouterLink>
+                            </li>
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MyReservations' }">我的訂位</RouterLink>
+                            </li>
+
+                            <!-- 登出 -->
+                            <li><a @click="doLogout()" class="dropdown-item text-danger">登出</a></li>
+                        </template>
                     </ul>
                 </div>
             </div>
@@ -185,6 +130,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '@/stores/cart';
+import { Store, FileText } from "lucide-vue-next";
 
 const router = useRouter()
 const showDropdown = ref(false)
@@ -272,24 +218,37 @@ function doLogout() {
     color: burlywood;
 }
 
+/* ================= Navbar 右側統一對齊 ================= */
+
+/* 統一控制右側 icon 區域 */
+.navbar-icons {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    /* icon 之間的距離 */
+}
+
+/* 每個 icon 統一大小 */
+.icon-item {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 購物車 icon */
 .mynaui--cart {
-    display: inline-block;
     width: 24px;
     height: 24px;
     background-repeat: no-repeat;
-    background-size: 100% 100%;
+    background-size: contain;
+    background-position: center;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23676869' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M16.5 21a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3m-8 0a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3M3.71 5.4h15.214c1.378 0 2.373 1.27 1.995 2.548l-1.654 5.6C19.01 14.408 18.196 15 17.27 15H8.112c-.927 0-1.742-.593-1.996-1.452zm0 0L3 3'/%3E%3C/svg%3E");
 }
 
-.cart-icon-wrapper {
-    position: relative;
-    display: inline-block;
-    padding: 0;
-}
-
-/* 購物車數量標籤樣式（使用偽元素） */
+/* 購物車數量標籤 */
 .cart-icon-wrapper.has-items::after {
-    /* 使用 var() 函式來讀取 Vue 動態設定的 CSS 變數 */
     content: var(--cart-count);
     position: absolute;
     top: -5px;
@@ -301,5 +260,13 @@ function doLogout() {
     font-size: 10px;
     line-height: 1;
     white-space: nowrap;
+}
+
+/* 頭像 */
+.user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
 }
 </style>

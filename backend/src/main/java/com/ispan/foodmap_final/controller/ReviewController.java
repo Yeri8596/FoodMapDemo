@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.dto.review.ApiResponse;
 import com.ispan.foodmap_final.dto.review.MemberReviewResponseDto;
+import com.ispan.foodmap_final.dto.review.ReviewReplyRequestDto;
 import com.ispan.foodmap_final.dto.review.ReviewRequestDto;
 import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
 import com.ispan.foodmap_final.model.Reviews;
@@ -119,31 +120,29 @@ public class ReviewController {
 	}
 
 	/**
-	 * 查詢某店家的所有留言（店家頁面用，分頁 + 排序）
+	 * 查詢登入店家的所有評論（後台用，分頁 + 排序）
 	 *
-	 * @param storeId 店家 ID
-	 * @param page    第幾頁（從 0 開始）
-	 * @param size    每頁幾筆
-	 * @param sort    排序方式（hot/new/high/low）
+	 * @param page 第幾頁（從 0 開始）
+	 * @param size 每頁幾筆
+	 * @param sort 排序方式（hot/new/high/low）
 	 * @return Page<ReviewResponseDto>
 	 */
-	@GetMapping("/store/{storeId}")
-	public Page<ReviewResponseDto> getReviewsByStore(@PathVariable Integer storeId,
-			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
-			@RequestParam(defaultValue = "hot") String sort) {
+	@GetMapping("/store")
+	public Page<ReviewResponseDto> getMyStoreReviews(@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "5") int size, @RequestParam(defaultValue = "hot") String sort) {
 
-		// 直接呼叫 Service，回傳 Page<ReviewResponseDto>
+		Integer storeId = com.ispan.foodmap_final.utils.AuthUtils.getCurrentStoreId();
 		return reviewService.findByStoreId(storeId, page, size, sort);
 	}
 
 	/**
-	 * 查詢某店家的平均評分
+	 * 查詢登入店家的平均評分（後台用）
 	 *
-	 * @param storeId 店家 ID
 	 * @return 平均評分（小數點一位）
 	 */
-	@GetMapping("/store/{storeId}/average-rating")
-	public ApiResponse<Double> getAverageRating(@PathVariable Integer storeId) {
+	@GetMapping("/store/average-rating")
+	public ApiResponse<Double> getMyStoreAverageRating() {
+		Integer storeId = com.ispan.foodmap_final.utils.AuthUtils.getCurrentStoreId();
 		double avg = reviewService.getAverageRating(storeId);
 
 		if (avg > 0) {
@@ -152,4 +151,47 @@ public class ReviewController {
 			return ApiResponse.fail("目前尚無評分");
 		}
 	}
+
+	/**
+	 * 店家回覆評論
+	 *
+	 * @param reviewId 評論 ID
+	 * @param body     包含 reply 字串
+	 * @return ApiResponse<String>
+	 */
+	@PutMapping("/{reviewId}/reply")
+	public ApiResponse<String> replyReview(@PathVariable Integer reviewId, @RequestBody ReviewReplyRequestDto request) {
+		boolean success = reviewService.replyReview(reviewId, request.getReply());
+
+		if (success) {
+			return ApiResponse.success("回覆成功", request.getReply());
+		} else {
+			return ApiResponse.fail("回覆失敗，找不到評論");
+		}
+	}
+
+	/**
+	 * 查詢某店家的所有評論（前台用，分頁 + 排序）
+	 */
+	@GetMapping("/store/{storeId}")
+	public Page<ReviewResponseDto> getReviewsByStore(@PathVariable Integer storeId,
+			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
+			@RequestParam(defaultValue = "hot") String sort) {
+
+		return reviewService.findByStoreId(storeId, page, size, sort);
+	}
+
+	/**
+	 * 查詢某店家的平均評分（前台用）
+	 */
+	@GetMapping("/store/{storeId}/average-rating")
+	public ApiResponse<Double> getAverageRating(@PathVariable Integer storeId) {
+		double avg = reviewService.getAverageRating(storeId);
+		if (avg > 0) {
+			return ApiResponse.success("查詢成功", avg);
+		} else {
+			return ApiResponse.fail("目前尚無評分");
+		}
+	}
+
 }

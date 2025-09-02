@@ -98,14 +98,23 @@ export const useAuthStore = defineStore('auth', {
             // 儲存 token / userId / userType
             this._persistToken(data.token);
             this._persistProfile({ email: data.email || identifier, userId: data.userId, userType: data.userType });
-            // this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
 
             try {
-                const res = await api.get(`/api/members/profile`, {
-                    headers: { Authorization: `Bearer ${data.token}` }
-                });
-                this.profile = res.data;
-                this.memberId = res.data.memberId;
+                let res = null;
+
+                // 根據 userType 判斷要打哪個 API
+                if (this.userType.toLowerCase() === 'member') {
+                    res = await api.get(`/api/members/profile`, {
+                        headers: { Authorization: `Bearer ${data.token}` }
+                    });
+                    this.profile = res.data;
+                    this.memberId = res.data.memberId; // 會員專用
+                } else if (this.userType.toLowerCase() === 'store') {
+                    res = await api.get(`/api/stores/GET/admin/stores`, {
+                        headers: { Authorization: `Bearer ${data.token}` }
+                    });
+                    this.profile = res.data;
+                }
                 // 再更新 local/sessionStorage
                 this._persistProfile({
                     email: this.email,
@@ -148,11 +157,21 @@ export const useAuthStore = defineStore('auth', {
             //測試登入資料載入
 
             try {
-                const res = await api.get(`/api/members/profile`, {
-                    headers: { Authorization: `Bearer ${this.token}` }
-                });
-                this.profile = res.data;
-                this.memberId = res.data.memberId;
+                let res = null;
+
+                // 根據 userType 判斷要打哪個 API
+                if (this.userType.toLowerCase() === 'member') {
+                    res = await api.get(`/api/members/profile`, {
+                        headers: { Authorization: `Bearer ${this.token}` }
+                    });
+                    this.profile = res.data;
+                    this.memberId = res.data.memberId;
+                } else if (this.userType.toLowerCase() === 'store') {
+                    res = await api.get(`/api/stores/GET/admin/stores`, {
+                        headers: { Authorization: `Bearer ${this.token}` }
+                    });
+                    this.profile = res.data;
+                }
                 this._persistProfile({
                     email: this.email,
                     userId: this.userId,
