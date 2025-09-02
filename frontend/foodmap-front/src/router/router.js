@@ -56,6 +56,7 @@ import { name } from "dayjs/locale/zh-tw";
 
 //error
 import Error403 from "@/views/error/Error403.vue";
+import Test from "@/views/error/Test.vue";
 // import test from "@/views/error/test.vue";
 
 //前台路由
@@ -282,12 +283,17 @@ const routes = [
     // Error 報錯頁面
     {
         path: '/error',
-        component: Error,
+        component: PublicLayout,
         children: [
             {
                 path: "/Error403",
                 component: Error403,
                 name: "Error403",
+            },
+            {
+                path: "/Test",
+                component: Test,
+                name: "Test",
             },
         ]
     },

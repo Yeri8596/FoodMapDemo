@@ -3,6 +3,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import axiosapi from "@/plugins/axios";
+// import vueRecaptcha from 'vue3-recaptcha2';
 
 const router = useRouter();
 
@@ -74,6 +75,8 @@ const handleRegister = async () => {
     submitting.value = false;
   }
 };
+
+
 </script>
 
 <template>
