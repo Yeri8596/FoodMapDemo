@@ -262,6 +262,15 @@ function doLogout() {
     white-space: nowrap;
 }
 
+.cart-icon-wrapper {
+    position: relative;
+    /* 讓 ::after 的絕對定位依附在購物車本身 */
+    display: inline-flex;
+    /* 保持 icon 水平置中 */
+    align-items: center;
+    justify-content: center;
+}
+
 /* 頭像 */
 .user-avatar {
     width: 28px;

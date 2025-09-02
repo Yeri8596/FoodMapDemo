@@ -85,6 +85,44 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
+// =====================test======================
+
+
+        async memberLogin(identifier, password, userType) {
+            const { data } = await api.post('/api//memberLoginPost', { email: identifier, password, userType });
+            console.log(data);
+
+            if (!data?.success || !data?.token) {
+                throw new Error(data?.message || '登入失敗');
+            }
+            if (isExpired(data.token)) {
+                throw new Error('收到的 Token 已過期');
+            }
+            // 儲存 token / userId / userType
+            this._persistToken(data.token);
+            this._persistProfile({ email: data.email || identifier, userId: data.userId, userType: data.userType });
+            // this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
+
+            try {
+                const res = await api.get(`/api/members/profile`, {
+                    headers: { Authorization: `Bearer ${data.token}` }
+                });
+                this.profile = res.data;
+            } catch (err) {
+                console.error("載入會員資料失敗", err);
+                this.profile = null;
+            }
+
+            // 苔英新增：可以解析token回來的字串拿出userId存到pinia，後續就可使用
+            // const subObject = JSON.parse(payload.sub);
+            // const userId = subObject.userId;
+
+            return data;
+        },
+
+//===============================normal login ====================
+
+
         async login(identifier, password, userType) {
             const { data } = await api.post('/api/loginPost', { email: identifier, password, userType });
             console.log(data);
@@ -134,6 +172,11 @@ export const useAuthStore = defineStore('auth', {
             return data;
         },
 
+
+
+
+
+        
         async initFromStorage() {
             // App 啟動時呼叫一次：同步舊 token 的 claims；若過期就清掉
             if (!this.token) return;
