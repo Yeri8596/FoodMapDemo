@@ -256,7 +256,7 @@ export default {
                     return;
                 }
 
-                const apiUrl = `/api/stores/PUT/store/${storeId}`;
+                const apiUrl = `/api/stores/PUT/super/store/${storeId}`;
                 const updatedStoreName = this.storeToEdit.name;
 
                 // axios 會自動處理 FormData 的 Content-Type，您不需要手動設定
