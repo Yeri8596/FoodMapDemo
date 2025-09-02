@@ -1,17 +1,19 @@
 <script setup>
+import { useAuthStore } from "@/stores/auth";
 import { useOrderStore } from "@/stores/order";
 import { storeToRefs } from "pinia";
 import { onMounted, ref } from "vue";
 
 const orderStore = useOrderStore();
-const memberId = ref(1); // 預設是1
+const authStore = useAuthStore();
+const memberId = authStore.memberId;
 
 // 頁碼
 const size = ref(10);
 const page = ref(1);
 
 onMounted(() => {
-    orderStore.findMemberOrders(memberId.value, page.value, size.value);
+    orderStore.findMemberOrders(memberId, page.value, size.value);
 });
 
 const expandedOrders = ref({});
@@ -28,7 +30,7 @@ const { totalOrders } = storeToRefs(orderStore);
 
 const handlePageChange = (newPage) => {
     page.value = newPage;
-    orderStore.findMemberOrders(memberId.value, page.value, size.value);
+    orderStore.findMemberOrders(memberId, page.value, size.value);
 };
 </script>
 

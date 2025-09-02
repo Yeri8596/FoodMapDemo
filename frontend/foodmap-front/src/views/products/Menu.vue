@@ -2,7 +2,7 @@
 import { useProductStore } from '@/stores/product';
 import { useStoreStore } from '@/stores/store';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useCartStore } from '@/stores/cart';
 import { useFavoriteStore } from '@/stores/favorite';
 import { storeToRefs } from 'pinia';
@@ -37,14 +37,17 @@ const isInfoVisible = ref(false);
 const openInfo = () => isInfoVisible.value = true;
 const closeInfo = () => isInfoVisible.value = false;
 
-const { isFavorite } = storeToRefs(favoriteStore);
+const { isFavorite } = storeToRefs(favoriteStore); // 使用 storeToRefs 來解構並保持響應性
 const isFavorited = computed(() => isFavorite.value === true);
 
+// 從登入資訊取得 memberId
 const memberId = computed(() => auth.memberId);
 
+//控制彈出視窗的狀態
 const isModalVisible = ref(false);
 const selectedProduct = ref(null);
 
+//打開彈出視窗，傳入被點選的商品
 const openModal = (product) => {
     selectedProduct.value = product;
     isModalVisible.value = true;
@@ -68,8 +71,19 @@ onMounted(async () => {
     }
 });
 
-const storeDetail = computed(() => storeStore.store);
 const productDetail = computed(() => productStore.product);
+
+watch(memberId, async (newMemberId) => {
+    // 如果已登入才撈購物車與收藏清單
+    if (newMemberId) {
+        await cartStore.findCartByMemberAndStore(newMemberId, storeId);
+        await favoriteStore.findStoreIsFavorite(newMemberId, storeId);
+    }
+}, { immediate: true })
+
+const storeDetail = computed(() => {
+    return storeStore.store;
+})
 
 const toggleFavorite = async () => {
     if (!auth.isAuthed) {
@@ -93,6 +107,7 @@ const getCartQuantity = (productId) => {
     return 0;
 };
 
+//將商品分類
 const group = computed(() => {
     const categories = {};
     if (Array.isArray(productDetail.value)) {
@@ -277,12 +292,12 @@ const availableTimes = computed(() => {
             <img :src="`http://localhost:8080/api/stores/${storeDetail.id}/photo`" alt="店家圖片" class="store-img" />
         </div>
 
-        <!-- 右：店名 + 評論  -->
+        <!-- 右：店名 + 評論  -->
         <div class="store-info">
 
             <!-- 店名 + 收藏 -->
             <div class="store-header">
-                <h2 class="store-name">{{ storeDetail.name }}</h2>
+                <h2 class="store-name"> {{ storeDetail.name }}</h2>
                 <button class="favorite-button" @click="toggleFavorite">
                     <i class="bi" :class="isFavorited ? 'bi-heart-fill text-danger' : 'bi-heart'"></i>
                 </button>
@@ -290,11 +305,11 @@ const availableTimes = computed(() => {
 
             <!-- 評論與星等 -->
             <!-- <div class="store-info-line">
-                        <span class="fluent-color--star-32"></span>
-                        <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
-                        <span class="tdesign--time-filled"></span>
-                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
-                    </div> -->
+                        <span class="fluent-color--star-32"></span>
+                        <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
+                        <span class="tdesign--time-filled"></span>
+                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
+                    </div> -->
 
             <!-- 評分 + 查看評論 + 更多資訊 -->
             <div class="store-rating">
@@ -471,8 +486,8 @@ const availableTimes = computed(() => {
 }
 
 .img-fluid {
-    max-width: 80%;
-    height: 400px;
+    max-width: 100%;
+    height: 500px;
 }
 
 .map--food {
@@ -770,6 +785,10 @@ const availableTimes = computed(() => {
     /* 新增：底部灰色線條 */
     border-bottom: 1px solid #f0f0f0;
     cursor: pointer;
+    min-height: 80px;
+    /* 新增: 固定最小高度 */
+    width: 100%;
+    /* 新增: 確保寬度一致 */
 }
 
 .product-item:last-child {
@@ -780,6 +799,8 @@ const availableTimes = computed(() => {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
+    width: calc(100% - 70px);
+    /* 新增: 根據圖片寬度計算剩餘寬度 */
 }
 
 .product-name-and-quantity {
@@ -793,11 +814,16 @@ const availableTimes = computed(() => {
     height: 60px;
     object-fit: cover;
     border-radius: 8px;
+    flex-shrink: 0;
 }
 
 .product-name {
     font-size: 16px;
     font-weight: bold;
+    flex-grow: 1;
+    /* 新增: 讓名稱佔據剩餘空間 */
+    word-break: break-all;
+    /* 新增: 斷行處理長文字 */
 }
 
 .product-price {
@@ -806,17 +832,18 @@ const availableTimes = computed(() => {
     font-weight: bold;
     text-align: right;
     margin-top: auto;
+    flex-shrink: 0;
+    /* 新增: 防止價格被擠壓 */
 }
 
 /* 新增的 CSS 樣式 */
 .category-grid {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 20px;
 }
 
 .category-card {
-    flex: 1 1 calc(33.333% - 14px);
     border: 1px solid #e0e0e0;
     border-radius: 8px;
     padding: 15px;

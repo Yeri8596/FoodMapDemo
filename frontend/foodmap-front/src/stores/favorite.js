@@ -11,7 +11,7 @@ export const useFavoriteStore = defineStore('favorite', () => {
         try {
 
             const response = await axiosapi.get(`/api/favorites/members/${memberId}/stores/${storeId}/exists`);
-            console.log("reponse.favorite", response.data.favorited);
+            // console.log("reponse.favorite", response.data.favorited);
             if (response.data) {
                 isFavorite.value = response.data.favorited;
             };
@@ -26,7 +26,7 @@ export const useFavoriteStore = defineStore('favorite', () => {
             const response = await axiosapi.post(`/api/favorites`, {
                 memberId, storeId
             });
-            console.log("reponse.favorite", response.data);
+            // console.log("reponse.favorite", response.data);
             if (response.data) {
                 isFavorite.value = true;
             };
@@ -55,7 +55,7 @@ export const useFavoriteStore = defineStore('favorite', () => {
             const response = await axiosapi.post(`/api/favorites/toggle`, {
                 memberId, storeId
             });
-            console.log("切換收藏結果:", response.data.favorited);
+            // console.log("切換收藏結果:", response.data.favorited);
             if (response.data) {
                 isFavorite.value = response.data.favorited;
             }

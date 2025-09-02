@@ -57,7 +57,7 @@ export const useOrderStore = defineStore('order', () => {
                 }
             });
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data && response.data.content && response.data.content.length > 0) {
                 orders.value = response.data.content;
                 totalOrders.value = response.data.totalElements;
@@ -97,7 +97,7 @@ export const useOrderStore = defineStore('order', () => {
                 }
             });
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data) {
                 orders.value = response.data.content;
                 totalOrders.value = response.data.totalElements;
@@ -131,7 +131,7 @@ export const useOrderStore = defineStore('order', () => {
 
             const response = await axiosapi.get(`/api/orders/stores/${storeId}`);
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data && response.data.length > 0) {
                 orders.value = response.data;
             } else {
@@ -165,7 +165,7 @@ export const useOrderStore = defineStore('order', () => {
 
             const response = await axiosapi.get(`/api/orders/${orderId}`);
 
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data) {
                 order.value = response.data;
 
@@ -173,7 +173,7 @@ export const useOrderStore = defineStore('order', () => {
                 order.value = [];
             }
             Swal.close();
-            console.log("order", order.value);
+            // console.log("order", order.value);
 
 
         } catch (error) {
@@ -199,7 +199,7 @@ export const useOrderStore = defineStore('order', () => {
             });
 
             const response = await axiosapi.get(`/api/orders/status/${status}`);
-            console.log("response.data", response.data);
+            // console.log("response.data", response.data);
             if (response.data) {
                 orders.value = response.data;
             } else {
@@ -259,9 +259,9 @@ export const useOrderStore = defineStore('order', () => {
                 showConfirmButton: false,
             });
 
-            console.log("searchText", searchText);
-            console.log("selectStatus", selectStatus);
-            console.log("searchDate", searchDate);
+            // console.log("searchText", searchText);
+            // console.log("selectStatus", selectStatus);
+            // console.log("searchDate", searchDate);
             //1. 處理搜尋文字(searchText)
             let requestBody = {};
 
@@ -347,7 +347,7 @@ export const useOrderStore = defineStore('order', () => {
                 icon: "success"
             });
 
-            console.log(`訂單 ${orderId} 狀態已更新為 ${newStatus}`);
+            // console.log(`訂單 ${orderId} 狀態已更新為 ${newStatus}`);
         } catch (error) {
             console.log("error", error);
         }

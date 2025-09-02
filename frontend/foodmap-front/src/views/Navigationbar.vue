@@ -139,11 +139,11 @@ const auth = useAuthStore();
 
 // 取 Pinia 狀態
 const cartStore = useCartStore();
-const { memberCartCount } = storeToRefs(cartStore);
+// const { memberCartCount } = storeToRefs(cartStore);
 
-// onMounted(() => {
-//     cartStore.findCartByMember(1); //先預設memberId=1
-// })
+onMounted(() => {
+    cartStore.findCartByMember(auth.memberId);
+})
 
 //開始取得token資訊
 // onMounted(() => {

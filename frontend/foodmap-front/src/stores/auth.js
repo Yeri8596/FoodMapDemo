@@ -4,7 +4,7 @@ import { decodeJwtPayload } from '@/util/JwtUtil';
 
 function isExpired(token) {
     const p = decodeJwtPayload(token);
-    if (!p?.exp) return false;               // 沒 exp 就不主動判斷過期
+    if (!p?.exp) return false;              // 沒 exp 就不主動判斷過期
     const nowSec = Math.floor(Date.now() / 1000);
     return p.exp <= nowSec;
 }
@@ -38,11 +38,6 @@ export const useAuthStore = defineStore('auth', {
                     userType: this.userType,
                     memberId: this.memberId,
                 });
-                // 依「記住我」把 token 放正確的存放區
-                // if (this.remember) {
-                // localStorage.setItem('token', this.token);
-                //     sessionStorage.removeItem('token'); }
-                // else { sessionStorage.setItem('token', this.token); localStorage.removeItem('token'); }
             }
         },
 
@@ -85,7 +80,7 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-// =====================test======================
+        // =====================test======================
 
 
         async memberLogin(identifier, password, userType) {
@@ -101,26 +96,30 @@ export const useAuthStore = defineStore('auth', {
             // 儲存 token / userId / userType
             this._persistToken(data.token);
             this._persistProfile({ email: data.email || identifier, userId: data.userId, userType: data.userType });
-            // this._persistProfile({ userId: data.userId || identifier, userType: data.userType });
 
             try {
+                // 修正：使用 template literal 的正確語法
                 const res = await api.get(`/api/members/profile`, {
                     headers: { Authorization: `Bearer ${data.token}` }
                 });
                 this.profile = res.data;
+                this.memberId = res.data.memberId;
+                // 再更新 local/sessionStorage
+                this._persistProfile({
+                    email: this.email,
+                    userId: this.userId,
+                    userType: this.userType,
+                    memberId: this.memberId,
+                });
             } catch (err) {
                 console.error("載入會員資料失敗", err);
                 this.profile = null;
             }
 
-            // 苔英新增：可以解析token回來的字串拿出userId存到pinia，後續就可使用
-            // const subObject = JSON.parse(payload.sub);
-            // const userId = subObject.userId;
-
             return data;
         },
 
-//===============================normal login ====================
+        //===============================normal login ====================
 
 
         async login(identifier, password, userType) {
@@ -172,11 +171,6 @@ export const useAuthStore = defineStore('auth', {
             return data;
         },
 
-
-
-
-
-        
         async initFromStorage() {
             // App 啟動時呼叫一次：同步舊 token 的 claims；若過期就清掉
             if (!this.token) return;
@@ -186,18 +180,7 @@ export const useAuthStore = defineStore('auth', {
                 console.log('logout')
                 return;
             }
-            // this._persistProfile(this.token);
-            // decode JWT payload 取出 userId, userType
             const payload = decodeJwtPayload(this.token);
-
-            // this._persistProfile({
-            //     email: payload?.email,
-            //     userId: payload?.userId,
-            //     userType: payload?.userType
-
-            // });
-
-            //測試登入資料載入
 
             try {
                 let res = null;
@@ -229,6 +212,7 @@ export const useAuthStore = defineStore('auth', {
 
         async logout() {
             try {
+                // 修正：使用 template literal 的正確語法
                 await api.post('/api/logoutPost', null, {
                     headers: {
                         Authorization: `Bearer ${this.token}`

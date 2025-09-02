@@ -213,13 +213,14 @@ public class StoresController {
 	}
 	
 	//店家讀取自家訂單明細 亭雅
+	// 0831苔英：因應service調整，將Integer型別改成String(這裡的orderId實際上是hashId，維持orderId好處是不用修改前端的敘述故保留)
+	// 若有其他orderId的調整可仿照
 	@GetMapping("/GET/order/details/{orderId}") 
-	public ResponseEntity<List<OrderDetailResponseDto>> getStoreOrderDetails(@PathVariable Integer orderId) {
+	public ResponseEntity<List<OrderDetailResponseDto>> getStoreOrderDetails(@PathVariable String orderId) {
 		Integer storeId = AuthUtils.getCurrentStoreId();
 
 		System.out.println("[OD] storeId=" + storeId + ", orderId=" + orderId);
 		return ResponseEntity.ok(orderDetailServiece.findStoreOrderDeatils(orderId));
-
 	}
 	
 	//店家接單 亭雅
