@@ -101,10 +101,12 @@ public class ProductsController {
 	@PostMapping("/POST/products")
 	@Operation(summary = "根據店家ID新增商品", description = "根據店家ID新增商品")
 	@ApiResponse(responseCode = "200", description = "根據店家ID新增商品成功")
-	public ResponseEntity<ProductsDto> addProductPost(@RequestPart("product") ProductsDto productDto,
+    public ResponseEntity<ProductsDto> addProductPost(HttpServletRequest request,
+			@RequestPart("product") ProductsDto productDto,
 			@RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
 		
-		Products savedProduct = productsService.addProduct(productDto, image);
+        Integer storeId = (Integer) request.getAttribute("storeId");
+        Products savedProduct = productsService.addProduct(storeId,productDto, image);
 		ProductsDto responseDto = productsService.convertToDto(savedProduct);
 
 		return ResponseEntity.ok(responseDto);
@@ -113,11 +115,13 @@ public class ProductsController {
 	@PutMapping("/PUT/products/{id}")
 	@Operation(summary = "根據商品ID修改資料", description = "根據商品ID修改資料")
 	@ApiResponse(responseCode = "200", description = "修改產品資料成功")
-	public ResponseEntity<ProductsDto> editProdcutsPost(@PathVariable Integer id, // 以實際ID為準，前端傳進來的ID不一定是實際ID
+	public ResponseEntity<ProductsDto> editProdcutsPost(HttpServletRequest request,
+			@PathVariable Integer id, // 以實際ID為準，前端傳進來的ID不一定是實際ID
 			@RequestPart("product") ProductsDto productDto,
 			@RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
-
-		Products updatedProduct = productsService.editProductById(id, productDto, image);
+		
+		Integer storeId = (Integer) request.getAttribute("storeId");
+		Products updatedProduct = productsService.editProductById(storeId,id, productDto, image);
 
 		ProductsDto responseDto = productsService.convertToDto(updatedProduct);
 

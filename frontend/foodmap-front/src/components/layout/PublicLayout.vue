@@ -1,7 +1,8 @@
 <script setup>
 
-import Navigationbar from '@/views/Navigationbar.vue';
+
 import Footer from '@/views/Footer.vue';
+import Navigationbar from './Navigationbar.vue';
 
 </script>
 

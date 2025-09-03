@@ -125,12 +125,6 @@ const routes = [
                 meta: { requiresAuth: true, requiresMember: true, requiresStore: false },
             },
             {
-                path: "/admin/AdminOrders",
-                component: AdminOrders,
-                name: "AdminOrders",
-                meta: { requiresAuth: true, requiresStore: false },
-            },
-            {
                 path: "/orderdetail/:id",
                 component: OrderDetail,
                 name: "OrderDetail",
@@ -313,9 +307,16 @@ const routes = [
                 component: StoreApproval,
                 name: "StoreApproval",
                 meta: { requiresAuth: true, requiresAdmin: true }
-            },
+            }
+            ,
+            {
+                path: "AdminOrders",
+                component: AdminOrders,
+                name: "AdminOrders",
+                meta: { requiresAuth: true, requiresStore: false },
+            }
 
-            
+
         ]
     },
 
@@ -353,6 +354,7 @@ router.beforeEach((to) => {
         return { path: '/' };
     }
 });
+
 
 // 先寫跳轉登入 後續在分流角色
 

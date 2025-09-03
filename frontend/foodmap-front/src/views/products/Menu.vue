@@ -280,9 +280,9 @@ const availableTimes = computed(() => {
     <div class="spacer"></div>
 
     <!-- 測試按鈕（正式上線可以刪掉） -->
-    <div class="text-center my-3">
+    <!-- <div class="text-center my-3">
         <button class="btn btn-warning btn-sm" @click="resetTour">重置導覽（測試用）</button>
-    </div>
+    </div> -->
 
     <!-- 店家資訊 -->
     <div class="store-info-container">

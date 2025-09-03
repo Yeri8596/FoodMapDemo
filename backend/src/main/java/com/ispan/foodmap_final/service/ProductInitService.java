@@ -41,6 +41,12 @@ public class ProductInitService {
 				ObjectMapper mapper = new ObjectMapper();
 				List<Products> products = mapper.readValue(inputStream, new TypeReference<List<Products>>() {
 				});
+				
+//				for (Products item:products) {
+//					if(item.getImage()!=null) {
+//						byte[] image = item.getImage();
+//					}
+//				}
 
 				productRepo.saveAll(products);
 
