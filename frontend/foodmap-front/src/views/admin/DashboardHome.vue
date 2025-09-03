@@ -193,6 +193,8 @@ export default {
                 this.summary = { ...this.summary, ...data }
                 const badge = useBadgeStore()
                 badge.setPending(this.summary.pendingOrders)
+                console.log('📌 設定 badge 數量為：', this.summary.pendingOrders)
+
             } catch (err) {
                 console.error('載入總覽數據失敗:', err)
                 Swal.fire('錯誤', '無法載入總覽數據，請稍後再試。', 'error')

@@ -9,6 +9,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +49,10 @@ public class StoresService {
 
 	@Autowired
 	private OrdersRepositoy orderRepo;
+	
+
+	@Autowired
+	private Hashids hashids;
 
 	public Stores saveStore(Stores storesToSave) { // 將參數名稱改為 storeToSave 更清晰
 		return storesRepo.save(storesToSave); // 直接呼叫 JpaRepository 的 save 方法
@@ -290,7 +295,16 @@ public class StoresService {
 	}
 
 	@Transactional // 店家接單功能
-	public OrderResponseDto acceptOrder(Integer orderId, Integer storeId, String note) {
+	public OrderResponseDto acceptOrder(String hashId, Integer storeId, String note) {
+		
+		
+		  long[] decodeLongIds = hashids.decode(hashId);
+		    if (decodeLongIds.length == 0) {
+		        throw new RuntimeException("無法解析訂單 ID");
+		    }
+		
+		Integer orderId = (int) decodeLongIds[0]; 
+		
 		Orders orders = orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("訂單不存在: " + orderId));
 
 		// 只能接「自己的訂單」
