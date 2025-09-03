@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia';
 import api from '@/plugins/axios';
 import { decodeJwtPayload } from '@/util/JwtUtil';
+import VueRecaptcha from 'vue3-recaptcha2';
+
 
 function isExpired(token) {
     const p = decodeJwtPayload(token);
@@ -8,6 +10,7 @@ function isExpired(token) {
     const nowSec = Math.floor(Date.now() / 1000);
     return p.exp <= nowSec;
 }
+
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -170,6 +173,11 @@ export const useAuthStore = defineStore('auth', {
 
             return data;
         },
+
+
+
+
+
 
         async initFromStorage() {
             // App 啟動時呼叫一次：同步舊 token 的 claims；若過期就清掉

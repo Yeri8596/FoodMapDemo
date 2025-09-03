@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.hibernate.usertype.UserType;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,6 +53,7 @@ public class UserController {
 	@Autowired
 	private MembersService membersService;
 
+	
 	@Autowired
 	private JwtUtil jwtUtil;
 
@@ -59,7 +61,9 @@ public class UserController {
 
 	private final MemberRepository memberRepo;
 
-//	private User user;
+	@Value("${reca.secret}")
+	private String secret;
+	
 
 	@GetMapping("/login")
 	public String userLogin(@RequestParam(value = "redirect", required = false) String redirect, Model model) {
@@ -71,6 +75,8 @@ public class UserController {
 
 	}
 
+
+	
 	@PostMapping("/loginPost")
 	public String login(HttpSession session, @RequestBody String json) {
 		JSONObject responseJson = new JSONObject();
@@ -78,7 +84,7 @@ public class UserController {
 		JSONObject obj = new JSONObject(json);
 		String email = obj.isNull("email") ? null : obj.getString("email");
 		String password = obj.isNull("password") ? null : obj.getString("password");
-
+		
 		// 驗證資料
 		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
 			responseJson.put("success", false);

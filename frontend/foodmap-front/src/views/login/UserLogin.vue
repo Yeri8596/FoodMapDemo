@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import VueRecaptcha from 'vue3-recaptcha2';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -19,6 +20,10 @@ async function onSubmit() {
         return;
     }
     loading.value = true;
+
+
+
+    
     try {
         await auth.login(account.value, password.value);
         router.push('/'); // 成功導回首頁（依你路由調整）
@@ -28,6 +33,8 @@ async function onSubmit() {
         loading.value = false;
     }
 }
+
+
 </script>
 
 <template>

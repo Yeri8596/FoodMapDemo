@@ -131,7 +131,7 @@ const handleRegister = async () => {
             :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'"
             title="顯示/隱藏密碼"
           >
-            {{ showPassword ? "N" : "Y" }}
+            {{ showPassword ? '隱藏' : '顯示' }}
           </button>
         </div>
         <small class="hint">需同時包含大小寫字母，長度 6–20 個字元</small>
