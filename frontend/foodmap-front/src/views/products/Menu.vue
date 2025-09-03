@@ -61,19 +61,22 @@ onMounted(async () => {
     await productStore.findProduct(storeId);
     await storeStore.findStore(storeId);
 
-    if (memberId.value) {
-        await cartStore.findCartByMemberAndStore(memberId.value, storeId);
-        await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
-    }
+    // if (memberId.value) {
+    //     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
+    //     await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
+    // }
 
-    if (auth.isAuthed) {
-        startTour();
-    }
+    // if (auth.isAuthed) {
+    //     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
+    //     await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
+
+    // } 
+    startTour();
 });
 
 const productDetail = computed(() => productStore.product);
 
-watch(memberId, async (newMemberId) => {
+watch(() => auth.memberId, async (newMemberId) => {
     // 如果已登入才撈購物車與收藏清單
     if (newMemberId) {
         await cartStore.findCartByMemberAndStore(newMemberId, storeId);
@@ -455,7 +458,8 @@ const availableTimes = computed(() => {
 
                 <div class="product-list">
                     <div v-for="item in products" :key="item.id" class="product-item" @click="openModal(item)">
-                        <img class="product-image"
+                        <img v-if="item.imageUrl" class="product-image" :src="item.imageUrl" />
+                        <img v-else="" class="product-image"
                             src="https://shadow.elemecdn.com/app/element/hamburger.9cf7b091-55e9-11e9-a976-7f4d0b07eef6.png" />
                         <div class="product-info-details">
                             <div class="product-name-and-quantity">

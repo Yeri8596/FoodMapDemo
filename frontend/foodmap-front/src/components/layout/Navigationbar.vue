@@ -140,10 +140,12 @@ const auth = useAuthStore();
 
 // 取 Pinia 狀態
 const cartStore = useCartStore();
-// const { memberCartCount } = storeToRefs(cartStore);
 
 onMounted(() => {
-    cartStore.findCartByMember(auth.memberId);
+    if (auth.memberId) {
+        cartStore.findCartByMember(auth.memberId);
+    }
+
 })
 
 //開始取得token資訊

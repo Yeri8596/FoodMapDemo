@@ -125,12 +125,6 @@ const routes = [
                 meta: { requiresAuth: true, requiresMember: true, requiresStore: false },
             },
             {
-                path: "/orderdetail/:id",
-                component: OrderDetail,
-                name: "OrderDetail",
-                meta: { requiresAuth: true, requiresMember: false },
-            },
-            {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart",
@@ -314,6 +308,12 @@ const routes = [
                 component: AdminOrders,
                 name: "AdminOrders",
                 meta: { requiresAuth: true, requiresStore: false },
+            },
+            {
+                path: "/orderdetail/:id",
+                component: OrderDetail,
+                name: "OrderDetail",
+                meta: { requiresAuth: true, requiresMember: false },
             }
 
 

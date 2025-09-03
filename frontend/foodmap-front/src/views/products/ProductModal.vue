@@ -65,7 +65,7 @@ const addToCart = async () => {
 }
 
 
-
+console.log('傳入的商品物件:', props.product);
 </script>
 <template>
 
@@ -73,12 +73,17 @@ const addToCart = async () => {
 
     <el-dialog :model-value="props.visible" @close="closeModal" :title="props.product ? props.product.name : '商品詳情'"
         width="30%" center>
-        <div v-if="product">
-            <h3>{{ product.name }}</h3>
-            <p>價格：$ {{ product.price }}</p>
-            <p>數量：
-                <el-input-number v-model="quantity" :min="1" />
-            </p>
+        <div v-if="product" class="product-info-container">
+            <div class="photo">
+                <img :src="product.imageUrl" alt="商品圖片" style="width: 300px;">
+            </div>
+            <div class="product-content">
+                <h3>{{ product.name }}</h3>
+                <p>價格：$ {{ product.price }}</p>
+                <p>數量：
+                    <el-input-number v-model="quantity" :min="1" />
+                </p>
+            </div>
         </div>
 
         <template #footer>
@@ -102,5 +107,26 @@ const addToCart = async () => {
     justify-content: center;
     align-items: center;
     z-index: 1000;
+}
+
+.product-info-container {
+    /* 讓整個容器的內容都水平置中 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* 這會讓子元素（.photo 和 .product-content）置中 */
+}
+
+.photo {
+    /* 移除這個區塊，它現在被父容器控制 */
+    /* justify-content: center; */
+    /* align-items: center; */
+    margin-bottom: 20px;
+    /* 在圖片和文字之間增加一些間距 */
+}
+
+.product-content {
+    /* 讓文字內容區塊內的文字也置中 */
+    text-align: center;
 }
 </style>

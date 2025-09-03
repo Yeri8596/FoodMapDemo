@@ -98,7 +98,7 @@ const createOrder = cartStore.createOrder;
             </div>
 
             <div class="button-section">
-                <RouterLink :to="{ name: 'Cart' }">
+                <RouterLink :to="{ name: 'Cart', params: { memberId: memberId, storeId: storeId } }">
                     <el-button type="info" class="action-btn">上一步</el-button>
                 </RouterLink>
                 <RouterLink :to="{ name: 'CartCheckoutOK' }">

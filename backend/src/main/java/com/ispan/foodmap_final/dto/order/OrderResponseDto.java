@@ -33,6 +33,8 @@ public class OrderResponseDto {
 	private Integer storeId;
 	
 	private String storeName;
+	
+	private byte[] storeImg;
 
 	private LocalTime pickupTime;
 
@@ -65,6 +67,7 @@ public class OrderResponseDto {
 		this.memberId = order.getMembers().getMemberId(); 
 		this.storeId = order.getStores().getId(); 
 		this.storeName = order.getStores().getName();
+		this.storeImg = order.getStores().getPhoto();
 		this.pickupTime = order.getPickupTime();
 		this.pickupDate = order.getPickupDate();
 		this.orderTime = order.getOrderTime();

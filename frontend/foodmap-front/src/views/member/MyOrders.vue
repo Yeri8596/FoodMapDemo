@@ -40,7 +40,9 @@ const handlePageChange = (newPage) => {
         <div class="order-cards-wrapper">
             <div class="order-card" v-for="(order, index) in orderStore.orders" :key="order.orderId">
                 <div class="card-header">
-                    <div class="product-image-placeholder" :class="`image-bg`"></div>
+                    <img v-if="order.storeImg" class="product-image-placeholder" :class="`image-bg`"
+                        :src="`data:image/jpeg;base64,${order.storeImg}`" alt="商店圖片" />
+                    <img v-else="" class="product-image-placeholder" :class="`image-bg`" />
                     <div class="card-info">
                         <div class="store-name">{{ order.storeName }}</div>
                         <div class="main-product-name">訂單編號：{{ order.orderId }}</div>
@@ -85,7 +87,11 @@ const handlePageChange = (newPage) => {
                         </thead>
                         <tbody>
                             <tr v-for="item in order.orderDetails" :key="item.productId">
-                                <td>{{ item.productIng }}</td>
+                                <img v-if="item.productImg" :src="`data:image/jpeg;base64,${item.productImg}`"
+                                    style="width: 100px;" />
+                                <img v-else=""
+                                    src="https://shadow.elemecdn.com/app/element/hamburger.9cf7b091-55e9-11e9-a976-7f4d0b07eef6.png"
+                                    style="width: 100px;" />
                                 <td>{{ item.productName }}</td>
                                 <td>${{ item.unitPrice }}</td>
                                 <td>{{ item.quantity }}</td>
