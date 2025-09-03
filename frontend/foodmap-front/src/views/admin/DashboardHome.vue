@@ -79,20 +79,22 @@
                                 <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
                             </template>
                         </Modal>
-                        <a href="#" class="list-group-item list-group-item-action">
-                            <i class="bi bi-power me-2"></i> 暫停線上營業
-                        </a>
-                        <router-link to="/store/reviews" class="list-group-item list-group-item-action">
                             <button type="button"
                                 class="list-group-item list-group-item-action d-flex align-items-center"
                                 :disabled="isTogglingOpen" @click="toggleOpenStatus">
                                 <i class="bi me-2" :class="openActionIcon"></i>
                                 {{ openActionText }}
                             </button>
-
-                            <a href="#" class="list-group-item list-group-item-action">
+                        <router-link
+                            to="/store/reviews"
+                            custom
+                            v-slot="{ navigate }">
+                            <button
+                                type="button"
+                                class="list-group-item list-group-item-action d-flex align-items-center"
+                                @click="navigate">
                                 <i class="bi bi-chat-dots me-2"></i> 回覆顧客評論
-                            </a>
+                            </button>
                         </router-link>
                     </div>
                 </div>

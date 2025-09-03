@@ -17,9 +17,10 @@
         <li class="sidebar-heading">平台管理</li>
 
         <li class="nav-item">
-                <RouterLink to="/super-admin/storeApproval" class="nav-link">
-                    <i class="bi bi-check-circle-fill me-2"></i> 店家審核
-                </RouterLink>
+            <RouterLink to="/super-admin/storeApproval" class="nav-link d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-check-circle-fill me-2"></i> 店家審核</span>
+                <span v-if="badgeStore.pending > 0" class="badge bg-danger rounded-pill">{{ badgeStore.pending }}</span>
+            </RouterLink>
         </li>
         <li class="nav-item">
             <RouterLink to="/super-admin/user-management" class="nav-link">
@@ -51,6 +52,11 @@ import { useBadgeStore } from '@/stores/badge'
 
 export default {
     name: 'SuperAdminSidebar',
+    data() {
+        return {
+        badgeStore: useBadgeStore()  // ✅ 註冊在 data 中讓 template 可用
+        }
+    },
     mounted() {
         this.refreshPendingBadge()
     },

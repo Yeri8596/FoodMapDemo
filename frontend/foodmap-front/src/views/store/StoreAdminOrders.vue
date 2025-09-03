@@ -94,6 +94,8 @@
 <script setup>
 import axios from '@/plugins/axios';
 import { ref, onMounted,computed } from 'vue';
+import { useBadgeStore } from '@/stores/badge';
+
 
 const orders = ref([]);
 const loading = ref(false);
@@ -119,11 +121,16 @@ const detailTotal = computed(() =>
     )
 );
 
+//sidebar數量提示
+const badgeStore = useBadgeStore();
 const loadMyOrders = async () => {
     loading.value = true;
     try {
-        const { data } = await axios.get('/api/stores/GET/today/orders'); // 不用帶任何參數
+        const { data } = await axios.get('/api/stores/GET/today/orders');
         orders.value = Array.isArray(data) ? data : [];
+
+        // ✅ 設定待付款的數量進 badgeStore
+        badgeStore.setPending(orders.value.filter(o => o.status === 'Pending').length);
     } finally {
         loading.value = false;
     }
@@ -162,6 +169,9 @@ const acceptInModal = async () => {
     activeOrder.value.status = newStatus;
     const row = orders.value.find(o => o.orderId === id);
     if (row) row.status = newStatus;
+    if (newStatus !== 'Pending') {
+    badgeStore.decPending(); // 自動減少 1
+    }
     } catch (e) {
         alert(e?.response?.data?.message || '接單失敗');
     } finally {
