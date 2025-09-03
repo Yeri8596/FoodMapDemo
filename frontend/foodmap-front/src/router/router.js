@@ -123,7 +123,7 @@ const routes = [
                 path: "/store/orders",
                 component: StoreOrders,
                 name: "StoreOrders",
-                meta: { requiresAuth: true, requiresMember: true, requiresStore: false },
+                meta: { requiresAuth: true, requiresMember: false, requiresStore: true },
             },
             {
                 path: "/orderdetail/:id",
@@ -280,12 +280,12 @@ const routes = [
         component: PublicLayout,
         children: [
             {
-                path: "/Error403",
+                path: "Error403",
                 component: Error403,
                 name: "Error403",
             },
             {
-                path: "/Test",
+                path: "Test",
                 component: Test,
                 name: "Test",
             },
@@ -332,16 +332,22 @@ const router = createRouter({
     routes
 });
 
+//  onMount
 router.beforeEach((to) => {
+
     const auth = useAuthStore();
-    if (to.meta.requiresAuth && !auth.isAuthed) {
-        return { path: "/login/UserLogin", query: { redirect: to.fullPath } };
-    }
+
+
+    // if (to.meta.requiresAuth && !auth.isAuthed) {
+
+    //     console.log()
+    //     return { path: "/login/UserLogin", query: { redirect: to.fullPath } };
+    // }
 
     if (to.meta.requiresStore && !auth.isStore) {
         if (auth.isAuthed) {
-            // return { path: "/Error403" };
-            return { redirect: '/' };
+            return { path: "/error/Error403" };
+            // return { redirect: '/' };
         } else {
             return { path: "/login/StoreLogin" };
         }
@@ -349,12 +355,14 @@ router.beforeEach((to) => {
 
     if (to.meta.requiresMember && !auth.isMember) {
         if (auth.isAuthed) {
-            // return { path: "/Error403" };
-            return { redirect: '/' };
+            return { path: "/error/Error403" };
+            // return { redirect: '/' };
         } else {
             return { path: "/login/MemberLogin" };
         }
     }
+
+
 
     if (to.meta.requiresAdmin && !auth.isAdmin) {
         return { path: '/' };

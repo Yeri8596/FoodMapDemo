@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.model.User;
+import com.ispan.foodmap_final.model.Stores.ApprovalStatus;
 import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.service.MembersService;
@@ -375,6 +376,8 @@ public class UserController {
 		stores.setDescription(description);
 		stores.setAddress(address);
 		stores.setPhone(phone);
+		stores.setOpenStatus(false) ;
+		stores.setApprovalStatus(ApprovalStatus.Pending);
 
 		storeRepo.save(stores);
 
