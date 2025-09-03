@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ispan.foodmap_final.dto.review.ApiResponse;
 import com.ispan.foodmap_final.dto.review.MemberReviewResponseDto;
+import com.ispan.foodmap_final.dto.review.PageResponse;
 import com.ispan.foodmap_final.dto.review.ReviewReplyRequestDto;
 import com.ispan.foodmap_final.dto.review.ReviewRequestDto;
 import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
@@ -39,17 +40,16 @@ public class ReviewController {
 	@PostMapping
 	public ApiResponse<ReviewResponseDto> createReview(@RequestBody ReviewRequestDto request) {
 		// 呼叫 Service 新增評論
-		Reviews review = reviewService.addReview(request.getMemberId(), request.getStoreId(), request.getRating(),
-				request.getContent());
+		Reviews review = reviewService.addReview(request.getMemberId(), request.getStoreId(), request.getOrderId(),
+				request.getRating(), request.getContent());
 
 		// 判斷是否新增成功
 		if (review != null) {
 			// 建立回傳物件
-			ReviewResponseDto dto = new ReviewResponseDto();
-
+			ReviewResponseDto dto = reviewService.toDto(review);
 			return ApiResponse.success("新增成功", dto);
 		} else {
-			return ApiResponse.fail("新增失敗，會員或店家不存在");
+			return ApiResponse.fail("新增失敗，會員、店家或訂單不存在 / 訂單狀態不符");
 		}
 	}
 
@@ -112,11 +112,15 @@ public class ReviewController {
 	 * @return Page<MemberReviewResponseDto>
 	 */
 	@GetMapping("/member/{memberId}")
-	public Page<MemberReviewResponseDto> getReviewsByMember(@PathVariable Integer memberId,
+	public ApiResponse<PageResponse<MemberReviewResponseDto>> getReviewsByMember(@PathVariable Integer memberId,
 			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
 
-		// 直接呼叫 Service，回傳 Page<MemberReviewResponseDto>
-		return reviewService.findByMemberId(memberId, page, size);
+		Page<MemberReviewResponseDto> reviewPage = reviewService.findByMemberId(memberId, page, size);
+
+		PageResponse<MemberReviewResponseDto> dto = new PageResponse<>(reviewPage.getContent(), reviewPage.getNumber(),
+				reviewPage.getSize(), reviewPage.getTotalElements(), reviewPage.getTotalPages());
+
+		return ApiResponse.success("查詢成功", dto);
 	}
 
 	/**
@@ -128,11 +132,16 @@ public class ReviewController {
 	 * @return Page<ReviewResponseDto>
 	 */
 	@GetMapping("/store")
-	public Page<ReviewResponseDto> getMyStoreReviews(@RequestParam(defaultValue = "0") int page,
+	public ApiResponse<PageResponse<ReviewResponseDto>> getMyStoreReviews(@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "5") int size, @RequestParam(defaultValue = "hot") String sort) {
 
 		Integer storeId = com.ispan.foodmap_final.utils.AuthUtils.getCurrentStoreId();
-		return reviewService.findByStoreId(storeId, page, size, sort);
+		Page<ReviewResponseDto> reviewPage = reviewService.findByStoreId(storeId, page, size, sort);
+
+		PageResponse<ReviewResponseDto> dto = new PageResponse<>(reviewPage.getContent(), reviewPage.getNumber(),
+				reviewPage.getSize(), reviewPage.getTotalElements(), reviewPage.getTotalPages());
+
+		return ApiResponse.success("查詢成功", dto);
 	}
 
 	/**
@@ -174,11 +183,16 @@ public class ReviewController {
 	 * 查詢某店家的所有評論（前台用，分頁 + 排序）
 	 */
 	@GetMapping("/store/{storeId}")
-	public Page<ReviewResponseDto> getReviewsByStore(@PathVariable Integer storeId,
+	public ApiResponse<PageResponse<ReviewResponseDto>> getReviewsByStore(@PathVariable Integer storeId,
 			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
 			@RequestParam(defaultValue = "hot") String sort) {
 
-		return reviewService.findByStoreId(storeId, page, size, sort);
+		Page<ReviewResponseDto> reviewPage = reviewService.findByStoreId(storeId, page, size, sort);
+
+		PageResponse<ReviewResponseDto> dto = new PageResponse<>(reviewPage.getContent(), reviewPage.getNumber(),
+				reviewPage.getSize(), reviewPage.getTotalElements(), reviewPage.getTotalPages());
+
+		return ApiResponse.success("查詢成功", dto);
 	}
 
 	/**

@@ -16,6 +16,7 @@ import lombok.Setter;
  *
  * @param memberId 會員 ID（新增評論必填，更新通常不改）
  * @param storeId  店家 ID（新增評論必填，更新通常不改）
+ * @param orderId  訂單 ID（必填，確保評論來源是完成的訂單）
  * @param rating   評分（新增必填，更新可選）
  * @param content  評論內容（可選）
  */
@@ -27,6 +28,8 @@ public class ReviewRequestDto {
 	private Integer memberId;
 
 	private Integer storeId;
+
+	private String orderId;
 
 	@NotNull
 	private Integer rating;

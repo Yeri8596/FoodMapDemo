@@ -21,4 +21,8 @@ public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
 
 	// 計算該店有幾筆評分
 	Integer countReviewsByStores_id(Integer storeId);
+
+	// 可檢查同一張訂單是否已經被評論過
+	boolean existsByOrder_Id(Integer orderId);
+
 }

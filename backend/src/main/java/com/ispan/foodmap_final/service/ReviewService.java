@@ -17,9 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ispan.foodmap_final.dto.review.MemberReviewResponseDto;
 import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
 import com.ispan.foodmap_final.model.Members;
+import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Reviews;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.MemberRepository;
+import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ReviewsRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 
@@ -36,6 +38,9 @@ public class ReviewService {
 	@Autowired
 	private MemberRepository memberRepo;
 
+	@Autowired
+	private OrdersRepositoy ordersRepo;
+
 	/**
 	 * 新增一筆留言，並且建立與會員（Members）與店家（Stores）的關聯
 	 * 
@@ -45,17 +50,36 @@ public class ReviewService {
 	 * @param content  留言內容
 	 * @return 儲存完成的 Reviews 物件（包含自動生成的主鍵與時間）
 	 */
-	public Reviews addReview(Integer memberId, Integer storeId, Integer rating, String content) {
+	public Reviews addReview(Integer memberId, Integer storeId, Integer orderId, Integer rating, String content) {
 		Members member = memberRepo.findById(memberId).orElse(null);
 		Stores store = storesRepo.findById(storeId).orElse(null);
 
 		if (member == null || store == null) {
 			return null;
 		}
+		
+		// 檢查訂單
+		Orders order = ordersRepo.findById(orderId).orElse(null);
+		if (order == null || !order.getMembers().getMemberId().equals(memberId)
+				|| !order.getStores().getId().equals(storeId)) {
+			return null; // 訂單不存在，或不屬於該會員/該店家
+		}
+
+		// 檢查訂單狀態
+		if (order.getStatus() != Orders.orderStatus.Completed) {
+			return null; // 不是已完成的訂單，不能評論
+		}
+
+		// 檢查是否已經有評論過（避免重複）
+		boolean exists = reviewsRepo.existsByOrder_Id(orderId);
+		if (exists) {
+			return null; // 這筆訂單已經被評論過
+		}
 
 		Reviews review = new Reviews();
 		review.setMembers(member);
 		review.setStores(store);
+		review.setOrder(order);
 		review.setRating(rating);
 		review.setContent(content);
 		review.setCreatedAt(new Date());

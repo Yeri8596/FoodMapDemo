@@ -3,6 +3,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useOrderStore } from "@/stores/order";
 import { storeToRefs } from "pinia";
 import { onMounted, ref } from "vue";
+import ReviewSection from "@/components/stores/ReviewSection.vue";
 
 const orderStore = useOrderStore();
 const authStore = useAuthStore();
@@ -32,6 +33,20 @@ const handlePageChange = (newPage) => {
     page.value = newPage;
     orderStore.findMemberOrders(memberId, page.value, size.value);
 };
+
+// 評論相關
+const isReviewVisible = ref(false); // 控制彈窗開關
+const currentOrder = ref(null); // 暫存目前要評論的訂單
+
+const openReview = (order) => {
+    currentOrder.value = order; // 把當前訂單存起來
+    isReviewVisible.value = true; // 開啟評論彈窗
+};
+
+const closeReview = () => {
+    isReviewVisible.value = false; // 關閉評論彈窗
+    currentOrder.value = null; // 清空暫存
+};
 </script>
 
 <template>
@@ -57,8 +72,14 @@ const handlePageChange = (newPage) => {
                     <div class="order-amount">
                         <span class="label">總金額</span>
                         <span class="amount-value">${{ order.orderTotalAmount }}</span>
+
+                        <!-- 顯示評論按鈕 -->
+                        <div v-if="order.status.toLowerCase() === 'completed'" class="review-bottom">
+                            <el-button class="review-btn" size="small" @click="openReview(order)">評論</el-button>
+                        </div>
                     </div>
                 </div>
+
 
                 <div class="order-status-and-toggle">
                     <span :class="['order-status', 'status-' + order.status]">
@@ -106,6 +127,20 @@ const handlePageChange = (newPage) => {
                 :page-size="size" @current-change="handlePageChange" />
         </div>
     </div>
+
+    <!-- 評論彈窗 -->
+    <el-dialog v-model="isReviewVisible" width="60%" center>
+        <template #header>
+            <h4>店家評論</h4>
+        </template>
+
+        <ReviewSection v-if="currentOrder" :order-id="currentOrder.orderId" :store-id="currentOrder.storeId"
+            :member-id="authStore.memberId" />
+
+        <template #footer>
+            <el-button @click="closeReview">關閉</el-button>
+        </template>
+    </el-dialog>
 </template>
 
 <style scoped>
@@ -333,7 +368,9 @@ body {
 
     .order-amount {
         text-align: center;
-        margin-top: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
     }
 
     .order-amount .amount-value {
@@ -349,5 +386,26 @@ body {
 .tr-2 {
     background-color: rgba(255, 255, 255);
 
+}
+
+/* 評論按鈕 */
+.review-bottom {
+    margin-top: 0.75rem;
+}
+
+.review-btn {
+    background-color: #f49851 !important;
+    border-color: #f49851 !important;
+    color: white !important;
+    font-weight: bold;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.review-btn:hover {
+    background-color: #d97f38 !important;
+    border-color: #d97f38 !important;
 }
 </style>

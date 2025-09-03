@@ -4,11 +4,13 @@
         <!-- 標題 + 平均分數 -->
         <div class="d-flex align-items-center mb-4">
             <h3 class="fw-bold mb-0">評論區</h3>
-            <div v-if="reviews.length" class="ms-3 d-flex align-items-center text-warning">
+            <div v-if="Array.isArray(reviews) && reviews.length && !isNaN(averageRating)"
+                class="ms-3 d-flex align-items-center text-warning">
                 <i v-for="n in 5" :key="n"
-                    :class="['bi', n <= Math.round(averageRating) ? 'bi-star-fill' : 'bi-star', 'me-1']">
-                </i>
-                <span class="text-dark fw-bold ms-1">{{ averageRating.toFixed(1) }}</span>
+                    :class="['bi', n <= Math.round(Number(averageRating)) ? 'bi-star-fill' : 'bi-star', 'me-1']"></i>
+                <span class="text-dark fw-bold ms-1">
+                    {{ averageRating.toFixed(1) }}
+                </span>
                 <span class="text-muted ms-2">({{ totalReviews }} 則評論)</span>
             </div>
         </div>
@@ -44,7 +46,7 @@
         </div>
 
         <!-- 顯示評論清單 -->
-        <div v-if="reviews.length">
+        <div v-if="reviews && reviews.length > 0">
             <div v-for="review in reviews" :key="review.reviewId" class="card mb-3 shadow-sm">
                 <div class="card-body">
 
@@ -115,11 +117,16 @@ const props = defineProps({
     memberId: {
         type: Number,
         required: true
+    },
+    orderId: {
+        type: String,
+        required: true
     }
 });
 
 const storeId = props.storeId;
 const memberId = props.memberId;
+const orderId = props.orderId;
 
 //用來存評論資料
 const reviews = ref([]);
@@ -174,6 +181,7 @@ async function submitReview() {
         await axiosapi.post("/api/reviews", {
             storeId,
             memberId,
+            orderId,
             rating: newReview.value.rating,
             content: newReview.value.content
         });
