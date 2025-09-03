@@ -23,8 +23,13 @@
                 </div>
 
                 <!-- 搜尋框 -->
-                <form class="flex-grow-1">
-                    <input class="form-control rounded-pill px-3" type="search" placeholder="搜尋品牌、門市或商品" />
+                <form class="flex-grow-1" @submit.prevent="performSearch">
+                    <input
+                    class="form-control rounded-pill px-3"
+                    type="search"
+                    placeholder="搜尋品牌、門市或商品"
+                    v-model="keyword"
+                    />
                 </form>
             </div>
 
@@ -125,17 +130,24 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref,watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '@/stores/cart';
 import { Store, FileText } from "lucide-vue-next";
+import api from '@/plugins/axios'
+import { useSearchStore } from '@/stores/searchStore';
+
 
 const router = useRouter()
+const searchText = ref('') 
 const showDropdown = ref(false)
 const memberStore = useAuthStore();
 const auth = useAuthStore();
+const searchStore = useSearchStore();
+const { keyword } = storeToRefs(searchStore); 
+
 
 // 取 Pinia 狀態
 const cartStore = useCartStore();
@@ -149,8 +161,36 @@ onMounted(() => {
 // onMounted(() => {
 //     token.value = localStorage.getItem("token");
 // });
-
 const { avatarUrl, memberName, memberId } = storeToRefs(memberStore);
+
+
+async function fetchStores(kw = '', categoryId = null) {
+    try {
+        let url = '/api/stores'
+        const params = []
+        if (kw && kw.trim() !== '') params.push(`keyword=${encodeURIComponent(kw.trim())}`)
+        if (categoryId) params.push(`categoryId=${categoryId}`)
+        if (params.length > 0) url += `?${params.join('&')}`
+
+        const { data } = await api.get(url)
+        console.log('查詢結果:', data)   // 先印出結果；之後可導到列表頁或存到 Pinia
+        return data
+    } catch (err) {
+        console.error('查詢店家失敗:', err)
+        return []
+    }
+}
+
+// ✅ 新增：綁定搜尋框提交（呼叫 fetchStores）
+async function performSearch() {
+    await searchStore.searchStores();
+    // 執行搜尋後，跳轉到首頁或搜尋結果頁來顯示結果
+    if (router.currentRoute.value.name !== 'Home') {
+        router.push({ name: 'Home' });
+    }
+}   
+
+
 
 // 點選選單後跳轉
 function goTo(path) {
@@ -163,6 +203,12 @@ function doLogout() {
     auth.logout(); // 清掉 token / 狀態
     router.push({ name: 'Home' });  // 轉回首頁
 }
+
+watch(() => searchStore.keyword, async (newVal) => {
+  if (!newVal.trim()) {
+    searchStore.searchResults = [];  // 清空搜尋結果 → 顯示所有店家
+  }
+});
 
 </script>
 
