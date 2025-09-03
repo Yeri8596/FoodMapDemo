@@ -63,9 +63,8 @@ public class ProductsService {
 	}
 
 	// 根據店家ID新增產品
-	public Products addProduct(ProductsDto productsDto, MultipartFile image) {
+    public Products addProduct(Integer storeId,ProductsDto productsDto, MultipartFile image) {
 
-		Integer storeId = AuthUtils.getCurrentStoreId();
 
 		Stores stores = storesRepo.findById(storeId)
 				.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID" + productsDto.getStoresId()));
@@ -174,9 +173,8 @@ public class ProductsService {
 	}
 
 	// 編輯店家底下的產品
-	public Products editProductById(Integer id, ProductsDto productsDto, MultipartFile image) throws IOException {
-
-		Integer storeId = AuthUtils.getCurrentStoreId();
+    public Products editProductById(Integer storeId,Integer id, ProductsDto productsDto, MultipartFile image) throws IOException {
+		
 
 		Products products = productsRepo.findById(id).orElseThrow(() -> new RuntimeException("找不到要更新的店家，ID: " + id));
 

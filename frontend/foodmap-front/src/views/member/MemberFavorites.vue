@@ -5,7 +5,8 @@
         <!-- 有收藏資料 -->
         <div v-if="favoriteStores.length" class="row g-4">
             <div class="col-md-3 col-sm-6" v-for="store in favoriteStores" :key="store.favoriteId || store.storeId">
-                <div class="card store-card h-100 shadow-sm">
+                <div class="card store-card h-100 shadow-sm" @click="goStoreDetail(store.storeId)"
+                    style="cursor:pointer">
 
                     <!-- 圖片與愛心 -->
                     <div class="position-relative">
@@ -16,7 +17,7 @@
                         <i :class="[
                             'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-4',
                             store.isFavorite ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
-                        ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
+                        ]" role="button" title="切換收藏" @click.stop="toggleFavorite(store)">
                         </i>
                     </div>
                     <!-- 店家內容 -->
@@ -62,6 +63,7 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-tw'
 import { useAuthStore } from '@/stores/auth'
+import { useRouter } from 'vue-router'
 
 // 啟用相對時間插件 + 設定中文
 dayjs.extend(relativeTime)
@@ -72,6 +74,12 @@ const favoriteStores = ref([]);
 const errorMsg = ref('');
 const auth = useAuthStore();
 const memberId = auth.profile?.memberId;
+
+const router = useRouter();
+
+function goStoreDetail(storeId) {
+    router.push({ name: 'Menu', params: { id: storeId } })
+}
 
 // 轉換成「x 天前」
 function formatRelativeTime(time) {

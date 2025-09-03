@@ -32,9 +32,9 @@
             <div class="navbar-icons">
 
                 <!-- 訂單管理 -->
-                <RouterLink :to="{ name: 'AdminOrders' }">
+                <!-- <RouterLink :to="{ name: 'AdminOrders' }">
                     <FileText class="icon-item" stroke-width="2" color="black" />
-                </RouterLink>
+                </RouterLink> -->
 
                 <!-- 商家後台 LOGO -->
                 <RouterLink :to="{ path: '/admin' }">
@@ -42,12 +42,13 @@
                 </RouterLink>
 
                 <!-- 購物車 -->
-                <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
-                    :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
-                    :class="{ 'has-items': cartStore.memberCartCount > 0 }">
-                    <span class="mynaui--cart icon-item"></span>
-                </RouterLink>
-
+                <div v-if="auth.memberId">
+                    <RouterLink class="cart-icon-wrapper" :to="{ name: 'CartOutside' }"
+                        :style="{ '--cart-count': `'${cartStore.memberCartCount}'` }"
+                        :class="{ 'has-items': cartStore.memberCartCount > 0 }">
+                        <span class="mynaui--cart icon-item"></span>
+                    </RouterLink>
+                </div>
                 <!-- 會員資訊卡片 -->
                 <div class="user-info dropdown">
 
