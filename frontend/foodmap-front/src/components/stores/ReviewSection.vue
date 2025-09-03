@@ -118,15 +118,15 @@ const props = defineProps({
         type: Number,
         required: true
     },
-    orderId: {
+    hashId: {
         type: String,
-        required: true
+        required: false
     }
 });
 
 const storeId = props.storeId;
 const memberId = props.memberId;
-const orderId = props.orderId;
+const hashId = props.hashId;
 
 //用來存評論資料
 const reviews = ref([]);
@@ -162,9 +162,9 @@ async function fetchReviews() {
             // 加入分頁排序
             params: { page: page.value, size: 5, sort: sort.value }
         });
-        reviews.value = res.data.content;
-        totalPages.value = res.data.totalPages;
-        totalReviews.value = res.data.totalElements;
+        reviews.value = res.data.data.content;
+        totalPages.value = res.data.data.totalPages;
+        totalReviews.value = res.data.data.totalElements;
 
         // 抓平均分數
         const avgRes = await axiosapi.get(`/api/reviews/store/${storeId}/average-rating`);
@@ -181,7 +181,7 @@ async function submitReview() {
         await axiosapi.post("/api/reviews", {
             storeId,
             memberId,
-            orderId,
+            hashId,
             rating: newReview.value.rating,
             content: newReview.value.content
         });

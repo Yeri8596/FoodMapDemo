@@ -40,7 +40,7 @@ public class ReviewController {
 	@PostMapping
 	public ApiResponse<ReviewResponseDto> createReview(@RequestBody ReviewRequestDto request) {
 		// 呼叫 Service 新增評論
-		Reviews review = reviewService.addReview(request.getMemberId(), request.getStoreId(), request.getOrderId(),
+		Reviews review = reviewService.addReview(request.getMemberId(), request.getStoreId(), request.getHashId(),
 				request.getRating(), request.getContent());
 
 		// 判斷是否新增成功

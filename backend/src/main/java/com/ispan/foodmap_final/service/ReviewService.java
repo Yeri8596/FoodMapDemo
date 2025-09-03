@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -41,23 +42,37 @@ public class ReviewService {
 	@Autowired
 	private OrdersRepositoy ordersRepo;
 
+	@Autowired
+	private Hashids hashids;
+
 	/**
 	 * 新增一筆留言，並且建立與會員（Members）與店家（Stores）的關聯
 	 * 
 	 * @param memberId 會員 ID（外鍵）
 	 * @param storeId  店家 ID（外鍵）
+	 * @param hashId   前端傳來的加鹽後 orderId（例如：a3E4pZ）
 	 * @param rating   評分（1~5）
 	 * @param content  留言內容
 	 * @return 儲存完成的 Reviews 物件（包含自動生成的主鍵與時間）
+	 * 
 	 */
-	public Reviews addReview(Integer memberId, Integer storeId, Integer orderId, Integer rating, String content) {
+	public Reviews addReview(Integer memberId, Integer storeId, String hashId, Integer rating, String content) {
 		Members member = memberRepo.findById(memberId).orElse(null);
 		Stores store = storesRepo.findById(storeId).orElse(null);
 
 		if (member == null || store == null) {
 			return null;
 		}
-		
+
+		// 解析 hashId 成為真正的 orderId
+		long[] decodeLongIds = hashids.decode(hashId);
+		Integer orderId = null;
+		if (decodeLongIds.length > 0) {
+			orderId = (int) decodeLongIds[0];
+		} else {
+			return null; // 無法解碼
+		}
+
 		// 檢查訂單
 		Orders order = ordersRepo.findById(orderId).orElse(null);
 		if (order == null || !order.getMembers().getMemberId().equals(memberId)

@@ -39,6 +39,7 @@ const isReviewVisible = ref(false); // 控制彈窗開關
 const currentOrder = ref(null); // 暫存目前要評論的訂單
 
 const openReview = (order) => {
+    console.log("你點擊的訂單：", order);
     currentOrder.value = order; // 把當前訂單存起來
     isReviewVisible.value = true; // 開啟評論彈窗
 };
@@ -134,7 +135,7 @@ const closeReview = () => {
             <h4>店家評論</h4>
         </template>
 
-        <ReviewSection v-if="currentOrder" :order-id="currentOrder.orderId" :store-id="currentOrder.storeId"
+        <ReviewSection v-if="currentOrder" :hash-id="currentOrder.orderId" :store-id="currentOrder.storeId"
             :member-id="authStore.memberId" />
 
         <template #footer>

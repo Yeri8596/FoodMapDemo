@@ -1,11 +1,14 @@
 package com.ispan.foodmap_final.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Reviews;
 
 public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
@@ -24,5 +27,4 @@ public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
 
 	// 可檢查同一張訂單是否已經被評論過
 	boolean existsByOrder_Id(Integer orderId);
-
 }
