@@ -5,6 +5,8 @@ import noImage from "@/assets/images/no_image_logo.png";
 import { RouterLink, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { ElMessage } from 'element-plus';
+import { useSearchStore } from "@/stores/searchStore";
+import { storeToRefs } from 'pinia';
 
 // 存放店家資料
 const stores = ref([]);

@@ -103,7 +103,7 @@ const toggleFavorite = async () => {
         return;
     }
     try {
-        await favoriteStore.toggleFavorite(memberId.value, storeId);
+        await favoriteStore.toggleFavorite(memberId.value, storeId.value);
         const msg = isFavorited.value ? '已加入收藏' : '已取消收藏';
         ElMessage.success(msg);
     } catch (err) {
@@ -767,7 +767,6 @@ const availableTimes = computed(() => {
     margin-bottom: 8px;
 }
 
-
 /* 促銷活動區塊 */
 .promotion-section {
     background-color: #fff8e1;
@@ -984,13 +983,11 @@ const availableTimes = computed(() => {
     background-color: white !important;
 }
 
-
-
 .el-carousel__item img {
     width: 100%;
     height: 100%;
     /* object-fit: contain; 可以讓圖片等比例縮放，完整顯示在容器內。*/
-    /* 如果圖片長寬比不符，兩側或上下會顯示 el-carousel__item 的白色背景。這應該是您想要的效果。 */
+    /* 如果圖片長寬比不符，兩側或上下會顯示 el-carousel__item 的白色背景。 */
     object-fit: contain;
 }
 </style>
