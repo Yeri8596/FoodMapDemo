@@ -57,6 +57,7 @@ import { name } from "dayjs/locale/zh-tw";
 //error
 import Error403 from "@/views/error/Error403.vue";
 import Test from "@/views/error/Test.vue";
+import SALoginAudit from "@/views/superAdmin/SALoginAudit.vue";
 // import test from "@/views/error/test.vue";
 
 //前台路由
@@ -320,6 +321,12 @@ const routes = [
                 component: AdminOrders,
                 name: "AdminOrders",
                 meta: { requiresAuth: true, requiresStore: false },
+            },
+            {
+                path: "SALoginAudit",
+                component: SALoginAudit,
+                name: "SALoginAudit",
+                meta: { requiresAuth: true, requiresAdmin: true }
             }
 
 

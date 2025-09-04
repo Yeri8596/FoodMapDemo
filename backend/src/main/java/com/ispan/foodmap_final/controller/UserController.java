@@ -32,8 +32,15 @@ import com.ispan.foodmap_final.service.StoresService;
 import com.ispan.foodmap_final.service.UserService;
 import com.ispan.foodmap_final.utils.JwtUtil;
 
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api")
@@ -56,6 +63,13 @@ public class UserController {
 	
 	@Autowired
 	private JwtUtil jwtUtil;
+	
+	@Autowired
+	private com.ispan.foodmap_final.service.LoginAuditService auditService;
+	
+	@Autowired
+	private com.ispan.foodmap_final.service.LoginAuditService loginAuditService;
+	
 
 	private final StoresRepository storeRepo;
 
@@ -80,8 +94,11 @@ public class UserController {
 	@PostMapping("/loginPost")
 	public String login(HttpSession session, @RequestBody String json) {
 		JSONObject responseJson = new JSONObject();
+		int status = 500; // 預設認為失敗（例外）
+		
 		// 接收資料
 		JSONObject obj = new JSONObject(json);
+		
 		String email = obj.isNull("email") ? null : obj.getString("email");
 		String password = obj.isNull("password") ? null : obj.getString("password");
 		
@@ -136,6 +153,7 @@ public class UserController {
 			// JWT end
 		}
 		return responseJson.toString();
+		
 	}
 
 //	各待補
@@ -144,58 +162,86 @@ public class UserController {
 
 	@PostMapping("/memberLoginPost")
 	public String memberLogin(HttpSession session, @RequestBody String json) {
-		JSONObject responseJson = new JSONObject();
-		// 接收資料
-		JSONObject obj = new JSONObject(json);
-		String email = obj.isNull("email") ? null : obj.getString("email");
-		String password = obj.isNull("password") ? null : obj.getString("password");
-//		前端寫入
-//		String usertype = obj.getString("usertype");
-
-		// 驗證資料
-		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
-			responseJson.put("success", false);
-			responseJson.put("message", "請輸入帳號與密碼");
+	
+	    // [Audit+] 這三行是新增的：準備記錄用
+	    int status = 500;               // 預設當作例外，確保 finally 一定有值
+	    String auditEmail = null;       // 紀錄用 email（就算失敗也會寫）
+	    HttpServletRequest req = null;  // 取用以記錄 IP / UA
+	        // [Audit+] 取得 request（不更動方法參數）
+	        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+	        if (attrs != null) req = attrs.getRequest();	
+		
+			JSONObject responseJson = new JSONObject();
+			// 接收資料
+			JSONObject obj = new JSONObject(json);
+			String email = obj.isNull("email") ? null : obj.getString("email");
+			String password = obj.isNull("password") ? null : obj.getString("password");
+			
+			auditEmail = email; // [Audit+] 保留 email 供記錄
+			
+	//		前端寫入
+	//		String usertype = obj.getString("usertype");
+	
+			// 驗證資料
+			if (email == null || email.length() == 0 || password == null || password.length() == 0) {
+				responseJson.put("success", false);
+				responseJson.put("message", "請輸入帳號與密碼");
+				status = 404;
+				return responseJson.toString();
+			}
+	
+			// 呼叫model
+			User bean = userService.LoginUser(email, password);
+	
+			// 2) 只信 DB 的 userType
+			String userType = userService.findUsertypeByEmail(email);
+	
+			// 回傳執行結果
+			if (bean == null) {
+				responseJson.put("success", false);
+				responseJson.put("message", "登入失敗");
+				status = 404; // [Audit+]
+			} else if (!"member".equalsIgnoreCase(userType)) {
+				responseJson.put("success", false);
+				responseJson.put("message", "非一般會員帳號");
+				status = 404; // [Audit+]
+			} else {
+				session.setAttribute("user", bean);
+				responseJson.put("success", true);
+				responseJson.put("message", "登入成功");
+	
+				// JWT begin
+				JSONObject subject = new JSONObject().put("email", bean.getEmail()).put("userId", bean.getUserId())
+						.put("memberId", membersService.findByUserId(bean.getUserId())).put("userType", bean.getUserType());
+	
+				subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()));
+	
+				String token = jwtUtil.createToken(subject.toString());
+				responseJson.put("token", token);
+				responseJson.put("userId", bean.getUserId());
+				responseJson.put("userType", bean.getUserType());
+				responseJson.put("memberId", membersService.findByUserId(bean.getUserId()));
+				responseJson.put("email", bean.getEmail());
+	
+				// JWT end
+				
+				status = 200; // [Audit+]
+	
+			}
+			loginAuditService.record(auditEmail, req, status);
 			return responseJson.toString();
-		}
-
-		// 呼叫model
-		User bean = userService.LoginUser(email, password);
-
-		// 2) 只信 DB 的 userType
-		String userType = userService.findUsertypeByEmail(email);
-
-		// 回傳執行結果
-		if (bean == null) {
-			responseJson.put("success", false);
-			responseJson.put("message", "登入失敗");
-		} else if (!"member".equalsIgnoreCase(userType)) {
-			responseJson.put("success", false);
-			responseJson.put("message", "非一般會員帳號");
-		} else {
-			session.setAttribute("user", bean);
-			responseJson.put("success", true);
-			responseJson.put("message", "登入成功");
-
-			// JWT begin
-			JSONObject subject = new JSONObject().put("email", bean.getEmail()).put("userId", bean.getUserId())
-					.put("memberId", membersService.findByUserId(bean.getUserId())).put("userType", bean.getUserType());
-
-			subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()));
-
-			String token = jwtUtil.createToken(subject.toString());
-			responseJson.put("token", token);
-			responseJson.put("userId", bean.getUserId());
-			responseJson.put("userType", bean.getUserType());
-			responseJson.put("memberId", membersService.findByUserId(bean.getUserId()));
-			responseJson.put("email", bean.getEmail());
-
-			// JWT end
-
-		}
-		return responseJson.toString();
+			
 
 	}
+	
+
+
+//	@PostMapping("/__audit_test")
+//	public String auditTest(HttpServletRequest request) {
+//	    loginAuditService.record("debug@test.com", request, 200);
+//	    return "OK";
+//	}
+	
 
 //	store登入
 

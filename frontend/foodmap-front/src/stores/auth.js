@@ -87,7 +87,7 @@ export const useAuthStore = defineStore('auth', {
 
 
         async memberLogin(identifier, password, userType) {
-            const { data } = await api.post('/api//memberLoginPost', { email: identifier, password, userType });
+            const { data } = await api.post('/api/memberLoginPost', { email: identifier, password, userType });
             console.log(data);
 
             if (!data?.success || !data?.token) {
