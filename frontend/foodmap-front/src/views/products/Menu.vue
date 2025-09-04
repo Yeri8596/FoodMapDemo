@@ -19,7 +19,7 @@ import "driver.js/dist/driver.css";
 
 const route = useRoute();
 const router = useRouter();
-const storeId = Number(route.params.id);
+const storeId = computed(() => Number(route.params.id));
 
 const productStore = useProductStore();
 const storeStore = useStoreStore();
@@ -58,31 +58,40 @@ const closeModal = () => {
 };
 
 onMounted(async () => {
-    await productStore.findProduct(storeId);
-    await storeStore.findStore(storeId);
+    if (auth.isAuthed) {
+        startTour();
+    }
 
-    // if (memberId.value) {
-    //     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
-    //     await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
-    // }
-
-    // if (auth.isAuthed) {
-    //     await cartStore.findCartByMemberAndStore(memberId.value, storeId);
-    //     await favoriteStore.findStoreIsFavorite(memberId.value, storeId);
-
-    // } 
-    startTour();
 });
 
 const productDetail = computed(() => productStore.product);
 
-watch(() => auth.memberId, async (newMemberId) => {
-    // 如果已登入才撈購物車與收藏清單
-    if (newMemberId) {
-        await cartStore.findCartByMemberAndStore(newMemberId, storeId);
-        await favoriteStore.findStoreIsFavorite(newMemberId, storeId);
+// 將資料載入邏輯集中在一個 watch 區塊，並加上 loading 狀態
+const isLoading = ref(true);
+watch(storeId, async (newId) => {
+    if (newId && !isNaN(newId)) {
+        isLoading.value = true;
+        try {
+            await Promise.all([
+                // 載入店家與商品資訊
+                storeStore.findStore(newId),
+                productStore.findProduct(newId),
+
+            ]);
+            // 如果已登入才載入會員相關資料，避免未登入的重複請求
+            if (auth.memberId) {
+                await Promise.all([
+                    cartStore.findCartByMemberAndStore(auth.memberId, newId),
+                    favoriteStore.findStoreIsFavorite(auth.memberId, newId)
+                ]);
+            }
+        } catch (error) {
+            console.error("資料載入失敗", error);
+        } finally {
+            isLoading.value = false;
+        }
     }
-}, { immediate: true })
+}, { immediate: true });
 
 const storeDetail = computed(() => {
     return storeStore.store;
@@ -94,7 +103,7 @@ const toggleFavorite = async () => {
         return;
     }
     try {
-        await favoriteStore.toggleFavorite(memberId.value, storeId);
+        await favoriteStore.toggleFavorite(memberId.value, storeId.value);
     } catch (err) {
         console.error("收藏失敗", err);
     }
@@ -102,7 +111,7 @@ const toggleFavorite = async () => {
 
 const getCartQuantity = (productId) => {
     if (!cartStore.cart || !cartStore.cart.storeCarts) return 0;
-    const currentCart = cartStore.cart.storeCarts.find(item => item.storeId === storeId);
+    const currentCart = cartStore.cart.storeCarts.find(item => item.storeId === storeId.value);
     if (currentCart && currentCart.items) {
         const cartItem = currentCart.items.find(item => item.productId === productId);
         return cartItem ? cartItem.quantity : 0;
@@ -123,6 +132,36 @@ const group = computed(() => {
     return categories;
 });
 
+// 載入店家照片
+const storeImages = ref([]);
+const imageModules = import.meta.glob('@/assets/images/stores/**');
+
+const loadStoreImages = async (id) => {
+    storeImages.value = []; //先清空圖片陣列
+    const images = [];
+
+    // 遍歷所有載入的模組，並篩選出符合當前 storeId 的圖片
+    for (const path in imageModules) {
+        // 檢查路徑是否包含當前 storeId 的資料夾，例如 `/stores/2/`
+        if (path.includes(`/stores/${id}/`)) {
+            // 載入圖片模組，並將圖片 URL 添加到陣列中
+            const module = await imageModules[path]();
+            images.push(module.default);
+        }
+    }
+    storeImages.value = images;
+}
+
+watch(
+    storeId, (newId) => {
+        if (newId) {
+            loadStoreImages(Number(newId));
+        }
+    }, { immediate: true }
+
+)
+
+// =======================================
 function startTour() {
     if (!auth.isAuthed) return;
     if (localStorage.getItem("hasSeenTour") === "1") return;
@@ -276,8 +315,16 @@ const availableTimes = computed(() => {
 
 <template>
     <div class="block text-center">
-        <img src="https://marketplace.canva.com/EAFxrPcRELM/2/0/1600w/canva-black-orange-vibrant-and-dynamic-business-retractable-exhibition-banner-rwuAXUylWyY.jpg"
-            class="img-fluid" alt="..."></img>
+
+        <el-carousel v-if="storeImages.length > 0" height="500px" motion-blur>
+            <el-carousel-item v-for="(image, index) in storeImages" :key="index">
+                <img :src="image" class="img-fluid" alt="店家Banner" />
+            </el-carousel-item>
+        </el-carousel>
+        <div v-else class="img-placeholder">
+            <img src="https://marketplace.canva.com/EAFxrPcRELM/2/0/1600w/canva-black-orange-vibrant-and-dynamic-business-retractable-exhibition-banner-rwuAXUylWyY.jpg"
+                class="img-fluid" alt="..."></img>
+        </div>
     </div>
 
     <div class="spacer"></div>
@@ -458,7 +505,7 @@ const availableTimes = computed(() => {
 
                 <div class="product-list">
                     <div v-for="item in products" :key="item.id" class="product-item" @click="openModal(item)">
-                        <img v-if="item.imageUrl" class="product-image" :src="item.imageUrl" />
+                        <img v-if="item.imageUrl" class="product-image" :src="item.imageUrl" loading="lazy" />
                         <img v-else="" class="product-image"
                             src="https://shadow.elemecdn.com/app/element/hamburger.9cf7b091-55e9-11e9-a976-7f4d0b07eef6.png" />
                         <div class="product-info-details">
@@ -928,5 +975,19 @@ const availableTimes = computed(() => {
 .text-danger {
     color: #dc3545;
     font-size: 0.9rem;
+}
+
+.el-carousel__item {
+    background-color: white !important;
+}
+
+
+
+.el-carousel__item img {
+    width: 100%;
+    height: 100%;
+    /* object-fit: contain; 可以讓圖片等比例縮放，完整顯示在容器內。*/
+    /* 如果圖片長寬比不符，兩側或上下會顯示 el-carousel__item 的白色背景。這應該是您想要的效果。 */
+    object-fit: contain;
 }
 </style>
