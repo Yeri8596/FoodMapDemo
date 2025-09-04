@@ -27,6 +27,7 @@ import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.model.Stores.ApprovalStatus;
 import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
+import com.ispan.foodmap_final.repository.UserRepository;
 import com.ispan.foodmap_final.service.MembersService;
 import com.ispan.foodmap_final.service.StoresService;
 import com.ispan.foodmap_final.service.UserService;
@@ -70,6 +71,7 @@ public class UserController {
 	@Autowired
 	private com.ispan.foodmap_final.service.LoginAuditService loginAuditService;
 	
+	private final UserRepository userRepo;
 
 	private final StoresRepository storeRepo;
 
@@ -318,7 +320,7 @@ public class UserController {
 
 			// JWT begin
 			
-			Integer userId = bean.getUserId();
+			Integer userId = userRepo.findUserIdByEmail(email).getUserId();
 			
 			Integer storeId = storeRepo.findStoreIdByUserId(userId);
 			
@@ -327,6 +329,8 @@ public class UserController {
 					.put("userId", userId)
 					.put("storeId", storeId)
 					.put("userType", bean.getUserType());
+			
+			subject.put("storeId", storeId);
 
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
@@ -337,6 +341,7 @@ public class UserController {
 
 			// JWT end
 			status = 200;
+			
 			
 		}
 		loginAuditService.record(auditEmail, req, status);
