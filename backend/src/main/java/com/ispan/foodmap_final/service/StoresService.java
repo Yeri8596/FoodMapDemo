@@ -313,7 +313,8 @@ public class StoresService {
 		}
 
 		// 僅允許從 PENDING → STORECONFIRMED
-		if (orders.getStatus() != Orders.orderStatus.Pending) {
+		if (orders.getStatus() != Orders.orderStatus.Pending
+			&& orders.getStatus() != Orders.orderStatus.Paid) {
 			throw new IllegalStateException("此訂單狀態不可接單: " + orders.getStatus());
 		}
 
