@@ -103,27 +103,25 @@ export const useAuthStore = defineStore('auth', {
                 let res = null;
 
                 // 根據 userType 判斷要打哪個 API
-                // if (this.userType.toLowerCase() === 'member') {
-                //     res = await api.get(`/api/members/profile`, {
-                //         headers: { Authorization: `Bearer ${data.token}` }
-                //     });
-                //     this.profile = res.data;
-                //     this.memberId = res.data.memberId; // 會員專用
-                // } else if (
-                    this.userType.toLowerCase() === 'store'
-                // ) {
+                if (this.userType.toLowerCase() === 'member') {
+                    res = await api.get(`/api/members/profile`, {
+                        headers: { Authorization: `Bearer ${data.token}` }
+                    });
+                    this.profile = res.data;
+                    this.memberId = res.data.memberId; // 會員專用
+                } else if (this.userType.toLowerCase() === 'store') {
                     res = await api.get(`/api/stores/GET/admin/stores`, {
                         headers: { Authorization: `Bearer ${data.token}` }
                     });
                     this.profile = res.data;
-                // }
+                }
                 // 再更新 local/sessionStorage
-                // this._persistProfile({
-                //     email: this.email,
-                //     userId: this.userId,
-                //     userType: this.userType,
-                //     memberId: this.memberId,
-                // });
+                this._persistProfile({
+                    email: this.email,
+                    userId: this.userId,
+                    userType: this.userType,
+                    memberId: this.memberId,
+                });
             } catch (err) {
                 console.error("載入會員資料失敗", err);
                 this.profile = null;
