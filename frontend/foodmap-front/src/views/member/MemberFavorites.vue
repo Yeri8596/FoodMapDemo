@@ -48,10 +48,6 @@
         <!-- 沒有收藏資料 -->
         <div v-else class="text-muted">目前沒有收藏。</div>
 
-        <!-- 錯誤訊息顯示 -->
-        <div v-if="errorMsg" class="alert alert-danger mt-4" role="alert">
-            {{ errorMsg }}
-        </div>
     </div>
 </template>
 
@@ -64,6 +60,7 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-tw'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 
 // 啟用相對時間插件 + 設定中文
 dayjs.extend(relativeTime)
@@ -107,7 +104,7 @@ async function fetchFavorites() {
             isFavorite: true // 預設後端傳回來的都已收藏
         }))
     } catch (err) {
-        errorMsg.value = '取得收藏失敗，請稍後再試'
+        ElMessage.error('取得收藏失敗，請稍後再試')
     }
 }
 
@@ -119,8 +116,12 @@ async function toggleFavorite(store) {
             storeId: store.storeId
         })
         store.isFavorite = res.data.favorited // 後端回傳 true/false，直接切換
+
+        const msg = store.isFavorite ? '已加入收藏' : '已取消收藏'
+        ElMessage.success(msg)
     } catch (err) {
         console.error('切換收藏失敗', err)
+        ElMessage.error('操作失敗，請稍後再試')
     }
 }
 
@@ -133,7 +134,7 @@ onMounted(() => {
     if (memberId) {
         fetchFavorites()
     } else {
-        errorMsg.value = '尚未登入，無法查看收藏'
+        ElMessage.warning('尚未登入，無法查看收藏')
     }
 })
 </script>

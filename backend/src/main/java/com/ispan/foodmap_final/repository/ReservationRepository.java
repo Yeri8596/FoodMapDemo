@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ispan.foodmap_final.model.Reservations;
@@ -27,4 +29,7 @@ public interface ReservationRepository extends JpaRepository<Reservations, Integ
 
 	// 依狀態查（例如後台篩選）
 	List<Reservations> findByStoreIdAndReservationStatus(Integer storeId, String status);
+
+	// 支援分頁的查詢會員訂位
+	Page<Reservations> findByMember_MemberId(Integer memberId, Pageable pageable);
 }

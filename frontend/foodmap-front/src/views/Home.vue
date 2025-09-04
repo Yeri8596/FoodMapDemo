@@ -4,17 +4,13 @@ import axios from "@/plugins/axios";
 import noImage from "@/assets/images/no_image_logo.png";
 import { RouterLink, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
-import { Toast } from "bootstrap";  // 引入 bootstrap toast
+import { ElMessage } from 'element-plus';
 
 // 存放店家資料
 const stores = ref([]);
-const toastMsg = ref("");
-const toastEl = ref(null);
-let toastInstance = null;
 
 // 從 Pinia auth 取得目前登入者 ID
 const auth = useAuthStore();
-
 const router = useRouter()
 
 // 預設輪播圖片
@@ -92,20 +88,11 @@ const toggleFavorite = async (store) => {
 
         // 顯示不同提示
         const action = res.data.favoriteId ? "已加入收藏" : "已取消收藏";
-        showToast(action);
+        ElMessage.success(action);
     } catch (err) {
         console.error("收藏功能失敗", err);
     }
 };
-
-// 顯示提示訊息
-function showToast(msg) {
-    toastMsg.value = msg;
-    if (!toastInstance && toastEl.value) {
-        toastInstance = new Toast(toastEl.value, { delay: 2000 });
-    }
-    toastInstance.show();
-}
 
 // 顯示時間格式
 function formatTime(time) {
@@ -293,20 +280,6 @@ watch(() => auth.token, (newToken) => {
                             </RouterLink>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Toast 提示容器 -->
-        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100">
-            <div class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive"
-                aria-atomic="true" ref="toastEl">
-                <div class="d-flex">
-                    <div class="toast-body">
-                        {{ toastMsg }}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
-                        aria-label="Close"></button>
                 </div>
             </div>
         </div>

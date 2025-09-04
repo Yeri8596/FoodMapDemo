@@ -108,7 +108,6 @@ const closeReview = () => {
                     </div>
                 </div>
 
-
                 <div class="order-status-and-toggle">
                     <span :class="['order-status', 'status-' + order.status]">
                         {{ orderStore.getChineseStatus(order.status) }}

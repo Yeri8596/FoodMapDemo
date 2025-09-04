@@ -46,7 +46,7 @@ export const useReservationStore = defineStore("reservation", () => {
     // 查詢會員的訂位（支援分頁）
     async function fetchReservationsByMember(memberId, page = 0, size = 10) {
         const { data } = await axiosapi.get(`/api/reservations/member/${memberId}?page=${page}&size=${size}`);
-        reservationsPage.value = data;
+        reservationsPage.value = data.data;
     }
 
     // 查詢某店家的所有訂位（不分頁）

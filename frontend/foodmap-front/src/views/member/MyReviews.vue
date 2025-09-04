@@ -77,16 +77,19 @@
 
         <!-- 編輯評論彈窗 -->
         <el-dialog v-model="isEditVisible" title="編輯評論" width="30%">
-            <div>
+            <div class="edit-review-body">
                 <label class="form-label">評論內容</label>
-                <textarea v-model="editForm.content" class="form-control mb-3"></textarea>
+                <textarea v-model="editForm.content" class="form-control mb-3" rows="4"></textarea>
 
-                <label class="form-label">評分</label>
-                <el-rate v-model="editForm.rating" :max="5"></el-rate>
+                <label class="form-label d-block">評分</label>
+                <el-rate v-model="editForm.rating" :max="5" class="custom-rate"></el-rate>
             </div>
+
             <template #footer>
-                <button class="btn btn-secondary" @click="isEditVisible = false">取消</button>
-                <button class="btn btn-primary" @click="saveEdit">儲存</button>
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-secondary" @click="isEditVisible = false">取消</button>
+                    <button class="btn btn-primary" @click="saveEdit">儲存</button>
+                </div>
             </template>
         </el-dialog>
     </div>
@@ -219,5 +222,28 @@ async function handlePageChange(newPage) {
     background-color: #FF2D2D;
     color: white;
     border: none;
+}
+
+/* 編輯評論彈窗內容區 */
+.edit-review-body {
+    padding: 8px 4px;
+}
+
+/* 自訂星星靠左 + 間距調整 */
+.custom-rate {
+    margin-top: 4px;
+    font-size: 1.3rem;
+}
+
+/* 彈窗內按鈕統一間距 */
+.el-dialog__footer {
+    padding-top: 8px;
+    border-top: 1px solid #eee;
+}
+
+/* 彈窗標題美化 */
+.el-dialog__title {
+    font-weight: bold;
+    font-size: 1.2rem;
 }
 </style>

@@ -92,8 +92,11 @@ const toggleFavorite = async () => {
     }
     try {
         await favoriteStore.toggleFavorite(memberId.value, storeId);
+        const msg = isFavorited.value ? '已加入收藏' : '已取消收藏';
+        ElMessage.success(msg);
     } catch (err) {
         console.error("收藏失敗", err);
+        ElMessage.error("操作失敗，請稍後再試");
     }
 };
 
