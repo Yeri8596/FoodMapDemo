@@ -3,7 +3,8 @@ import { useAuthStore } from "@/stores/auth";
 import { useOrderStore } from "@/stores/order";
 import { storeToRefs } from "pinia";
 import { onMounted, ref } from "vue";
-import ReviewSection from "@/components/stores/ReviewSection.vue";
+import { ElMessage } from "element-plus";
+import axiosapi from "@/plugins/axios";
 
 const orderStore = useOrderStore();
 const authStore = useAuthStore();
@@ -37,6 +38,31 @@ const handlePageChange = (newPage) => {
 // 評論相關
 const isReviewVisible = ref(false); // 控制彈窗開關
 const currentOrder = ref(null); // 暫存目前要評論的訂單
+const newReview = ref({
+    rating: 5,
+    content: ""
+});
+
+const submitReview = async () => {
+    if (!currentOrder.value) return;
+
+    try {
+        await axiosapi.post("/api/reviews", {
+            storeId: currentOrder.value.storeId,
+            memberId: authStore.memberId,
+            hashId: currentOrder.value.orderId,
+            rating: newReview.value.rating,
+            content: newReview.value.content
+        });
+
+        ElMessage.success("評論成功！");
+        closeReview();
+        newReview.value = { rating: 5, content: "" };
+    } catch (err) {
+        console.error("送出評論失敗", err);
+        ElMessage.error("評論失敗，請稍後再試");
+    }
+};
 
 const openReview = (order) => {
     console.log("你點擊的訂單：", order);
@@ -48,6 +74,7 @@ const closeReview = () => {
     isReviewVisible.value = false; // 關閉評論彈窗
     currentOrder.value = null; // 清空暫存
 };
+
 </script>
 
 <template>
@@ -135,8 +162,27 @@ const closeReview = () => {
             <h4>店家評論</h4>
         </template>
 
-        <ReviewSection v-if="currentOrder" :hash-id="currentOrder.orderId" :store-id="currentOrder.storeId"
-            :member-id="authStore.memberId" />
+
+        <!-- 自己的留言表單 -->
+        <div class="card p-3 mb-4 shadow-sm">
+            <div class="d-flex align-items-center mb-2">
+                <span class="me-2">給星星：</span>
+                <div>
+                    <i v-for="n in 5" :key="n" :class="[
+                        'bi',
+                        n <= newReview.rating ? 'bi-star-fill text-warning' : 'bi-star text-muted',
+                        'fs-4',
+                        'me-1',
+                    ]" role="button" @click="newReview.rating = n"></i>
+                </div>
+            </div>
+
+            <textarea v-model="newReview.content" class="form-control" rows="3" placeholder="寫下你的評論..."></textarea>
+
+            <div class="text-end mt-2">
+                <button @click="submitReview" class="btn btn-primary">送出評論</button>
+            </div>
+        </div>
 
         <template #footer>
             <el-button @click="closeReview">關閉</el-button>

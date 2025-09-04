@@ -1,19 +1,19 @@
 package com.ispan.foodmap_final.repository;
 
-import java.util.Optional;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Reviews;
 
 public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
-	// 查詢某會員的所有評論
+	// 查詢某會員的評論
 	Page<Reviews> findByMembers_MemberIdAndIsActiveTrue(Integer memberId, Pageable pageable);
+
+	// 查詢某會員的所有評論（包含已刪除與未刪除）
+	Page<Reviews> findByMembers_MemberId(Integer memberId, Pageable pageable);
 
 	// 查詢某店家的所有評論
 	Page<Reviews> findByStores_IdAndIsActiveTrue(Integer storeId, Pageable pageable);

@@ -108,10 +108,13 @@
                                 <RouterLink class="dropdown-item" :to="{ name: 'MemberFavorites' }">我的收藏</RouterLink>
                             </li>
                             <li>
-                                <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }">訂單管理</RouterLink>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MyReservations' }">我的訂位</RouterLink>
                             </li>
                             <li>
-                                <RouterLink class="dropdown-item" :to="{ name: 'MyReservations' }">我的訂位</RouterLink>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MyReviews' }">我的評論</RouterLink>
+                            </li>
+                            <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }">我的訂單</RouterLink>
                             </li>
 
                             <!-- 登出 -->

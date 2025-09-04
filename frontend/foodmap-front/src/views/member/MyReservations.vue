@@ -9,7 +9,7 @@
         </div>
 
         <!-- 有訂位資料 -->
-        <div v-if="reservationStore.reservations.length" class="table-wrapper">
+        <div v-if="hasReservations" class="table-wrapper">
             <table class="table table-hover align-middle shadow-sm rounded overflow-hidden reservations-table">
                 <thead class="table-dark">
                     <tr>
@@ -18,7 +18,7 @@
                         <th style="width: 10%;">人數</th>
                         <th style="width: 20%;">備註</th>
                         <th style="width: 15%;">狀態</th>
-                        <th style="width: 15%;">操作</th>
+                        <th style="width: 20%;">操作</th>
                     </tr>
                 </thead>
 
@@ -46,15 +46,19 @@
                             </span>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-outline-primary me-2"
+                            <!-- 編輯按鈕 -->
+                            <el-button class="custom-edit-btn" size="small" round
                                 :disabled="res.reservationStatus === '正在取消...'" @click="openEdit(res)">
-                                <i class="bi bi-pencil"></i> 編輯
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger"
+                                <i class="bi bi-pencil me-1"></i> 編輯
+                            </el-button>
+
+                            <!-- 取消按鈕 -->
+                            <el-button class="custom-delete-btn" size="small" round
                                 :disabled="res.reservationStatus === '正在取消...'"
                                 @click="cancelWithAnimation(res.reservationId)">
-                                <i class="bi bi-x-circle"></i> 取消
-                            </button>
+                                <i class="bi bi-x-circle me-1"></i> 取消
+                            </el-button>
+
                         </td>
                     </tr>
 
@@ -67,11 +71,21 @@
                         <td>{{ res.reservationNote || '-' }}</td>
                         <td><span class="badge bg-secondary">取消訂位</span></td>
                         <td>
-                            <button class="btn btn-sm btn-outline-secondary" disabled>無操作</button>
+                            <el-button type="info" size="small" plain round disabled>無操作</el-button>
                         </td>
                     </tr>
                 </transition-group>
             </table>
+
+            <!-- 分頁器 -->
+            <div class="d-flex justify-content-center mt-3"
+                v-if="reservationStore.reservationsPage?.totalElements > reservationStore.reservationsPage?.size">
+                <el-pagination background layout="prev, pager, next"
+                    :total="reservationStore.reservationsPage.totalElements"
+                    :page-size="reservationStore.reservationsPage.size"
+                    :current-page="reservationStore.reservationsPage.number + 1"
+                    @current-change="handleReservationPageChange" />
+            </div>
         </div>
 
         <!-- 沒有訂位 -->
@@ -118,20 +132,16 @@ const editForm = ref({
     reservationNote: ""
 });
 
-// 載入會員的訂位
-onMounted(async () => {
-    if (auth.profile?.memberId) {
-        await reservationStore.fetchReservationsByMember(auth.profile.memberId);
-    }
-});
-
+// 監聽會員 ID，初始化與切換都重新載入
 watch(
     () => auth.profile?.memberId,
-    async (newVal) => {
-        if (newVal) {
-            await reservationStore.fetchReservationsByMember(newVal);
+    async (memberId) => {
+        if (memberId) {
+            const size = reservationStore.reservationsPage?.size || 10;
+            await reservationStore.fetchReservationsByMember(memberId, 0, size);
         }
-    }
+    },
+    { immediate: true }
 );
 
 // 格式化日期
@@ -139,15 +149,23 @@ function formatDate(dateStr) {
     return dayjs(dateStr).format("YYYY-MM-DD HH:mm");
 }
 
-// 有效訂位
 const activeReservations = computed(() =>
-    reservationStore.reservations.filter((res) => res.reservationStatus !== "取消訂位")
+    Array.isArray(reservationStore.reservationsPage?.content)
+        ? reservationStore.reservationsPage.content.filter(res => res.reservationStatus !== "取消訂位")
+        : []
 );
 
-// 已取消訂位
 const cancelledReservations = computed(() =>
-    reservationStore.reservations.filter((res) => res.reservationStatus === "取消訂位")
+    Array.isArray(reservationStore.reservationsPage?.content)
+        ? reservationStore.reservationsPage.content.filter(res => res.reservationStatus === "取消訂位")
+        : []
 );
+
+// 判斷是否有訂位
+const hasReservations = computed(() => {
+    const content = reservationStore.reservationsPage?.content;
+    return Array.isArray(content) && content.length > 0;
+});
 
 // 打開編輯
 function openEdit(res) {
@@ -159,32 +177,50 @@ function openEdit(res) {
 async function saveEdit() {
     try {
         await reservationStore.updateReservation(editForm.value);
-        await reservationStore.fetchReservationsByMember(auth.profile.memberId);
-        ElMessage.success("訂位已更新");
+        await reservationStore.fetchReservationsByMember(
+            auth.profile?.memberId,
+            reservationStore.reservationsPage.number,
+            reservationStore.reservationsPage.size
+        );
         isEditVisible.value = false;
+        ElMessage.success("訂位已更新");
     } catch (err) {
         ElMessage.error("更新失敗");
     }
 }
-
 // 取消訂位（加上動畫延遲）
 async function cancelWithAnimation(id) {
     if (confirm("確定要取消這筆訂位嗎？")) {
-        try {
-            const idx = reservationStore.reservations.findIndex((r) => r.reservationId === id);
-            if (idx !== -1) {
-                reservationStore.reservations[idx].reservationStatus = "正在取消...";
-            }
-
-            setTimeout(async () => {
-                await reservationStore.cancelReservation(id);
-                await reservationStore.fetchReservationsByMember(auth.profile.memberId);
-                ElMessage.success("訂位已取消");
-            }, 500);
-        } catch (err) {
-            ElMessage.error("取消失敗");
+        const content = reservationStore.reservationsPage?.content ?? [];
+        const idx = content.findIndex(r => r.reservationId === id);
+        if (idx !== -1) {
+            reservationStore.reservationsPage.content[idx].reservationStatus = "正在取消...";
         }
+
+        setTimeout(async () => {
+            try {
+                await reservationStore.cancelReservation(id);
+                await reservationStore.fetchReservationsByMember(
+                    auth.profile?.memberId,
+                    reservationStore.reservationsPage.number,
+                    reservationStore.reservationsPage.size
+                );
+                ElMessage.success("訂位已取消");
+            } catch (err) {
+                ElMessage.error("取消失敗");
+            }
+        }, 500);
     }
+}
+
+// 分頁切換
+async function handleReservationPageChange(newPage) {
+    const memberId = auth.profile?.memberId;
+    await reservationStore.fetchReservationsByMember(
+        memberId,
+        newPage - 1,
+        reservationStore.reservationsPage.size
+    );
 }
 </script>
 
@@ -238,5 +274,19 @@ async function cancelWithAnimation(id) {
 .fade-slide-leave-to {
     opacity: 0;
     transform: translateY(-10px);
+}
+
+/* 編輯按鈕 */
+.custom-edit-btn {
+    background-color: #2894FF;
+    color: white;
+    border: none;
+}
+
+/* 取消按鈕 */
+.custom-delete-btn {
+    background-color: #FF2D2D;
+    color: white;
+    border: none;
 }
 </style>

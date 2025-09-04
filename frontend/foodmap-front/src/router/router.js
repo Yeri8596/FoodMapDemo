@@ -34,6 +34,7 @@ import Checkout from "@/views/member/Checkout.vue";
 import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import MyReservations from "@/views/member/MyReservations.vue";
+import MyReviews from "@/views/member/MyReviews.vue";
 
 // product
 import Menu from "@/views/products/Menu.vue";
@@ -94,6 +95,7 @@ const routes = [
                 name: "Menu",
                 meta: { requiresAuth: false, requiresMember: false } //調整預設公開by 博文
             },
+            // ================== 消費者區塊 ======================
             {
                 path: '/member/profile',
                 component: MemberProfile,
@@ -118,6 +120,13 @@ const routes = [
                 name: "MemberFavorites",
                 meta: { requiresAuth: true, requiresMember: true }
             },
+            {
+                path: "/member/MyReviews",
+                component: MyReviews,
+                name: "MyReviews",
+                meta: { requiresAuth: true, requiresMember: true }
+            },
+            // ================== 消費者區塊 ======================
             {
                 path: "/store/orders",
                 component: StoreOrders,

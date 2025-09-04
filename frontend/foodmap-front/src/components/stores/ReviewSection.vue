@@ -24,27 +24,6 @@
             </button>
         </div>
 
-        <!-- 新增評論表單 -->
-        <div class="card p-3 mb-4 shadow-sm">
-            <div class="d-flex align-items-center mb-2">
-                <span class="me-2">給星星：</span>
-                <div>
-                    <i v-for="n in 5" :key="n" :class="[
-                        'bi',
-                        n <= newReview.rating ? 'bi-star-fill text-warning' : 'bi-star text-muted',
-                        'fs-4',
-                        'me-1',
-                    ]" role="button" @click="newReview.rating = n"></i>
-                </div>
-            </div>
-
-            <textarea v-model="newReview.content" class="form-control" rows="3" placeholder="寫下你的評論..."></textarea>
-
-            <div class="text-end mt-2">
-                <button @click="submitReview" class="btn btn-primary">送出評論</button>
-            </div>
-        </div>
-
         <!-- 顯示評論清單 -->
         <div v-if="reviews && reviews.length > 0">
             <div v-for="review in reviews" :key="review.reviewId" class="card mb-3 shadow-sm">
@@ -83,9 +62,6 @@
             </div>
         </div>
 
-        <!-- 沒有評論 -->
-        <div v-else class="text-muted">還沒有評論，快來留下第一則評論吧！</div>
-
         <!-- 分頁器 -->
         <nav v-if="totalPages > 1" class="mt-3">
             <ul class="pagination">
@@ -118,15 +94,19 @@ const props = defineProps({
         type: Number,
         required: true
     },
-    hashId: {
-        type: String,
-        required: false
-    }
+    // hashId: {
+    //     type: String,
+    //     required: false
+    // },
+    // allowComment: {
+    //     type: Boolean,
+    //     default: false
+    // }
 });
 
 const storeId = props.storeId;
 const memberId = props.memberId;
-const hashId = props.hashId;
+// const hashId = props.hashId;
 
 //用來存評論資料
 const reviews = ref([]);
@@ -135,10 +115,10 @@ const reviews = ref([]);
 const errorMsg = ref("");
 
 //新增評論用的表單
-const newReview = ref({
-    rating: 5,
-    content: ""
-});
+// const newReview = ref({
+//     rating: 5,
+//     content: ""
+// });
 
 //新增：平均分數、評論總數、分頁、排序
 const averageRating = ref(0);
@@ -176,27 +156,27 @@ async function fetchReviews() {
 }
 
 //送出評論
-async function submitReview() {
-    try {
-        await axiosapi.post("/api/reviews", {
-            storeId,
-            memberId,
-            hashId,
-            rating: newReview.value.rating,
-            content: newReview.value.content
-        });
+// async function submitReview() {
+//     try {
+//         await axiosapi.post("/api/reviews", {
+//             storeId,
+//             memberId,
+//             hashId,
+//             rating: newReview.value.rating,
+//             content: newReview.value.content
+//         });
 
-        //送出後清空表單
-        newReview.value.content = "";
-        newReview.value.rating = 5;
+//         //送出後清空表單
+//         newReview.value.content = "";
+//         newReview.value.rating = 5;
 
-        //重新撈評論
-        fetchReviews();
-    } catch (err) {
-        console.error("送出評論失敗", err);
-        errorMsg.value = "送出評論失敗";
-    }
-}
+//         //重新撈評論
+//         fetchReviews();
+//     } catch (err) {
+//         console.error("送出評論失敗", err);
+//         errorMsg.value = "送出評論失敗";
+//     }
+// }
 
 // 切換分頁
 function changePage(p: number) {

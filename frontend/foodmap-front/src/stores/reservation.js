@@ -4,7 +4,14 @@ import { ref } from "vue";
 import dayjs from "dayjs";
 
 export const useReservationStore = defineStore("reservation", () => {
-    const reservations = ref([]);   // 訂位清單
+    // 整包 reservation 分頁資料
+    const reservationsPage = ref({
+        content: [],         // 訂位列表
+        number: 0,           // 當前頁碼（從 0 開始）
+        size: 10,            // 每頁筆數
+        totalElements: 0     // 總筆數
+    });
+
     const reservation = ref(null);  // 單筆訂位
 
     // 新增訂位
@@ -36,16 +43,16 @@ export const useReservationStore = defineStore("reservation", () => {
         reservation.value = data;
     }
 
-    // 查詢某會員的所有訂位
-    async function fetchReservationsByMember(memberId) {
-        const { data } = await axiosapi.get(`/api/reservations/member/${memberId}`);
-        reservations.value = data;
+    // 查詢會員的訂位（支援分頁）
+    async function fetchReservationsByMember(memberId, page = 0, size = 10) {
+        const { data } = await axiosapi.get(`/api/reservations/member/${memberId}?page=${page}&size=${size}`);
+        reservationsPage.value = data;
     }
 
-    // 查詢某店家的所有訂位
+    // 查詢某店家的所有訂位（不分頁）
     async function fetchReservationsByStore(storeId) {
         const { data } = await axiosapi.get(`/api/reservations/store/${storeId}`);
-        reservations.value = data;
+        reservationsPage.value.content = data;
     }
 
     // 更新訂位
@@ -58,17 +65,15 @@ export const useReservationStore = defineStore("reservation", () => {
         return data;
     }
 
-
     // 取消訂位（軟刪除）
     async function cancelReservation(id) {
         const { data } = await axiosapi.put(`/api/reservations/${id}/cancel`);
         return data;
     }
 
-
     return {
-        reservations,
         reservation,
+        reservationsPage,
         createReservation,
         fetchReservation,
         fetchReservationsByMember,

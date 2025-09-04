@@ -57,40 +57,51 @@ public class ReviewService {
 	 * 
 	 */
 	public Reviews addReview(Integer memberId, Integer storeId, String hashId, Integer rating, String content) {
+		// 取得會員與店家實體
 		Members member = memberRepo.findById(memberId).orElse(null);
 		Stores store = storesRepo.findById(storeId).orElse(null);
 
+		// 若會員或店家不存在，則無法留言
 		if (member == null || store == null) {
 			return null;
 		}
 
-		// 解析 hashId 成為真正的 orderId
+		// 解碼加鹽的 hashId → 取得原始 orderId（整數）
 		long[] decodeLongIds = hashids.decode(hashId);
 		Integer orderId = null;
 		if (decodeLongIds.length > 0) {
 			orderId = (int) decodeLongIds[0];
 		} else {
-			return null; // 無法解碼
+			return null;
 		}
 
-		// 檢查訂單
+		// 根據解碼後的 orderId 查詢訂單
 		Orders order = ordersRepo.findById(orderId).orElse(null);
-		if (order == null || !order.getMembers().getMemberId().equals(memberId)
-				|| !order.getStores().getId().equals(storeId)) {
-			return null; // 訂單不存在，或不屬於該會員/該店家
+		if (order == null) {
+			return null;
 		}
 
-		// 檢查訂單狀態
+		// 檢查：訂單是否屬於該會員
+		if (!order.getMembers().getMemberId().equals(memberId)) {
+			return null;
+		}
+
+		// 檢查：訂單是否屬於該店家
+		if (!order.getStores().getId().equals(storeId)) {
+			return null;
+		}
+
+		// 檢查：訂單是否為「已完成」狀態，未完成不能留言
 		if (order.getStatus() != Orders.orderStatus.Completed) {
-			return null; // 不是已完成的訂單，不能評論
+			return null;
 		}
 
-		// 檢查是否已經有評論過（避免重複）
-		boolean exists = reviewsRepo.existsByOrder_Id(orderId);
-		if (exists) {
-			return null; // 這筆訂單已經被評論過
+		// 檢查：是否已經對該筆訂單留言過（每筆訂單僅限留言一次）
+		if (reviewsRepo.existsByOrder_Id(orderId)) {
+			return null;
 		}
 
+		// 建立新的 Reviews 物件
 		Reviews review = new Reviews();
 		review.setMembers(member);
 		review.setStores(store);
@@ -99,6 +110,7 @@ public class ReviewService {
 		review.setContent(content);
 		review.setCreatedAt(new Date());
 
+		// 儲存評論到資料庫
 		return reviewsRepo.save(review);
 	}
 
@@ -130,7 +142,7 @@ public class ReviewService {
 		Pageable pageable = PageRequest.of(page, size, sortByCreatedAt);
 
 		// 查詢該會員的評論（只取 isActive = true 的）
-		Page<Reviews> reviewPage = reviewsRepo.findByMembers_MemberIdAndIsActiveTrue(memberId, pageable);
+		Page<Reviews> reviewPage = reviewsRepo.findByMembers_MemberId(memberId, pageable);
 
 		// 建立 DTO 清單
 		List<MemberReviewResponseDto> list = new ArrayList<>();
@@ -145,6 +157,7 @@ public class ReviewService {
 			response.setContent(r.getContent());
 			response.setCreatedAt(r.getCreatedAt());
 			response.setReply(r.getReply());
+			response.setDeleted(!r.getIsActive());
 
 			list.add(response);
 		}
