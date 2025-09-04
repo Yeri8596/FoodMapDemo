@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org/">
+<head>
+  <meta charset="UTF-8">
+  <title>會員中心</title>
+</head>
+<body>
+<div th:replace="~{layout/navbar}"></div>
+<div class="container">
+  <h1>會員中心</h1>
+  <pre th:text="${#temporals.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}"></pre>
+
+  <div th:if="${loginUser != null}">
+    <p>ID：<span th:text="${loginUser.userId}"></span></p>
+    <p>Email：<span th:text="${loginUser.email}"></span></p>
+    <p>角色：<span th:text="${loginUser.userType}"></span></p>
+    <form th:action="@{/user/logout}" method="post">
+      <button class="btn btn-outline-secondary" type="submit">登出</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

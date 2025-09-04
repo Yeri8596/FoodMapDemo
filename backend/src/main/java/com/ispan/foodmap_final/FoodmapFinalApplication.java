@@ -8,8 +8,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @EnableConfigurationProperties
 public class FoodmapFinalApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(FoodmapFinalApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(FoodmapFinalApplication.class, args);
+    }
 
 }

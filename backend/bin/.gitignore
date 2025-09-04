@@ -1,0 +1,58 @@
+# === 編譯產生檔 ===
+*.class
+
+# === 建置檔 / 套件 ===
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# === Log 檔案 ===
+*.log
+
+# === Mobile Tool (J2ME) ===
+.mtj.tmp/
+
+# === Crash Report ===
+hs_err_pid*
+replay_pid*
+
+# === Eclipse (STS / Spring Tools Suite) ===
+.metadata/
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+# === IntelliJ IDEA ===
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# === NetBeans ===
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# === Maven 產物 ===
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# === VSCode ===
+.vscode/
+launch.json
+settings.json
