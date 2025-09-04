@@ -26,7 +26,7 @@ onMounted(() => {
         <div class="store-cards-wrapper">
             <div class="store-cart-card" v-for="(store, index) in carts.storeCarts" :key="store.storeId">
                 <div class="card-image-section">
-                    <img alt="商店圖片" class="store-image" />
+                    <img alt="商店圖片" class="store-image" :src="`data:image/jpeg;base64,${store.storePhoto}`" />
                 </div>
                 <div class="card-content-section">
                     <h5 class="store-name">{{ store.storeName }}</h5>

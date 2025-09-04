@@ -181,7 +181,9 @@ function closeTimeModal() {
             </div>
 
             <div class="button-section">
-                <el-button type="info" class="action-btn" @click="router.go(-1)">繼續加購</el-button>
+                <el-button type="info" class="action-btn"
+                    @click="router.push({ name: 'Menu', params: { id: store.id } })">繼續加購</el-button>
+
                 <el-button type="warning" class="action-btn checkout-btn" @click="checkTime">確認訂單</el-button>
             </div>
         </div>

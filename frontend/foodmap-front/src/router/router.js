@@ -137,12 +137,6 @@ const routes = [
                 meta: { requiresAuth: true, requiresMember: false, requiresStore: true },
             },
             {
-                path: "/orderdetail/:id",
-                component: OrderDetail,
-                name: "OrderDetail",
-                meta: { requiresAuth: true, requiresMember: false },
-            },
-            {
                 path: "/cart/:memberId?/:storeId?",
                 component: Cart,
                 name: "Cart",
@@ -212,7 +206,6 @@ const routes = [
 
     //後台路由
     {
-
         path: '/admin',
         component: DashboardLayout,
         children: [ // 巢狀路由，這些元件會被渲染到 DashboardLayout 的 <RouterView /> 中
@@ -341,10 +334,14 @@ const routes = [
                 path: "SALoginAudit",
                 component: SALoginAudit,
                 name: "SALoginAudit",
-                meta: { requiresAuth: true, requiresAdmin: true }
+                meta: { requiresAuth: true, requiresAdmin: true },
+            },
+            {
+                path: "/orderdetail/:id",
+                component: OrderDetail,
+                name: "OrderDetail",
+                meta: { requiresAuth: true, requiresMember: false },
             }
-
-
         ]
     },
 

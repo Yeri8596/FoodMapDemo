@@ -4,6 +4,7 @@ import axios from "axios";
 import { defineStore } from "pinia";
 import Swal from "sweetalert2";
 import { computed, ref } from "vue";
+import { ElMessage } from "element-plus";
 
 export const useCartStore = defineStore('cart', () => {
     //data
@@ -29,7 +30,7 @@ export const useCartStore = defineStore('cart', () => {
     async function findCartByMember(memberId) {
         try {
             const response = await axiosapi.get(`/api/cart/members/${memberId}`)
-            // console.log("response.data", response.data);
+            console.log("response.data", response.data);
             if (response.data && response.data.storeCarts && response.data.storeCarts.length > 0) {
                 carts.value = response.data;
             } else {
@@ -52,7 +53,7 @@ export const useCartStore = defineStore('cart', () => {
             })
 
             if (response.data && response.data.storeCarts) {
-                // console.log("response.cart", response.data);
+                console.log("response.cart", response.data);
                 // cart.value = response.data;
                 cart.value = response.data;
             } else {
@@ -100,7 +101,8 @@ export const useCartStore = defineStore('cart', () => {
                 productId: productId,
                 quantity: quantity
             })
-            console.log("購物車商品數量加入成功");
+            // console.log("購物車商品數量加入成功");
+            ElMessage.success("商品數量更新成功");
             // 操作成功後，重新查詢並更新 carts
 
             // cart.value = response.data;
@@ -124,7 +126,8 @@ export const useCartStore = defineStore('cart', () => {
                 storeId: storeId,
                 quantity: quantity
             })
-            console.log("購物車商品數量減少成功");
+            ElMessage.success("商品數量減少成功");
+            // console.log("購物車商品數量減少成功");
             await findCartByMember(memberId);
             // cart.value = response.data;
 
@@ -148,7 +151,7 @@ export const useCartStore = defineStore('cart', () => {
                     quantity: quantity
                 })
                 // console.log("購物車商品數量更新成功", response.data);
-
+                ElMessage.success("商品數量更新成功");
             } else {
                 response = await axiosapi.post("/api/cart/add", {
                     memberId: memberId,
@@ -156,6 +159,7 @@ export const useCartStore = defineStore('cart', () => {
                     quantity: quantity
                 })
                 // console.log("購物車商品數量加入成功", response.data);
+                ElMessage.success("成功加入購物車");
             }
 
             cart.value = response.data;
@@ -177,8 +181,8 @@ export const useCartStore = defineStore('cart', () => {
                 }
 
             })
-
-            console.log("購物車單一商品刪除成功");
+            ElMessage.success("購物車商品刪除成功");
+            // console.log("購物車單一商品刪除成功");
             await findCartByMember(memberId);
 
             // cart.value = response.data;
@@ -197,7 +201,8 @@ export const useCartStore = defineStore('cart', () => {
                 }
 
             })
-            console.log("整台購物車商品刪除成功");
+            ElMessage.success("購物車刪除成功");
+            // console.log("整台購物車商品刪除成功");
             await findCartByMember(memberId);
 
             // await findCartByMember(memberId);

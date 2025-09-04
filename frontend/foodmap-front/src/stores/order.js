@@ -97,10 +97,11 @@ export const useOrderStore = defineStore('order', () => {
                 }
             });
 
-            // console.log("response.data", response.data);
+            console.log("response.order", response.data);
             if (response.data) {
                 orders.value = response.data.content;
                 totalOrders.value = response.data.totalElements;
+
             } else {
                 orders.value = [];
                 totalOrders.value = 0;

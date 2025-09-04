@@ -119,6 +119,10 @@ onMounted(() => {
     cartStore.findCartByMember(auth.memberId);
     document.addEventListener('click', onClickOutside);
     document.addEventListener('keydown', onEscClose);
+
+    if (auth.memberId) {
+        cartStore.findCartByMember(auth.memberId);
+    }
 })
 
 onBeforeUnmount(() => {
@@ -268,15 +272,20 @@ function handleLogout() {
 .cart-icon-wrapper.has-items::after {
     content: var(--cart-count);
     position: absolute;
-    top: -5px;
-    right: -10px;
+    top: -1px;
+    right: -2px;
     background-color: #f04e4e;
     color: #fff;
-    border-radius: 50%;
-    padding: 2px 6px;
-    font-size: 10px;
-    line-height: 1;
-    white-space: nowrap;
+    border-radius: 999px;
+    padding: 1px 4px;
+    font-size: 11px;
+    font-weight: bold;
+    min-width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
 }
 
 /* 購物車圖示自帶的 span 尺寸也一致 */
