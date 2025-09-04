@@ -89,12 +89,21 @@ public class UserController {
 
 	}
 
-
+// test 給管理員登入 不寫出來
 	
 	@PostMapping("/loginPost")
 	public String login(HttpSession session, @RequestBody String json) {
+		
+	    // [Audit+] 這三行是新增的：準備記錄用
+	    int status = 500;               // 預設當作例外，確保 finally 一定有值
+	    String auditEmail = null;       // 紀錄用 email（就算失敗也會寫）
+	    HttpServletRequest req = null;  // 取用以記錄 IP / UA
+	        // [Audit+] 取得 request（不更動方法參數）
+	        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+	        if (attrs != null) req = attrs.getRequest();
+		
+		
 		JSONObject responseJson = new JSONObject();
-		int status = 500; // 預設認為失敗（例外）
 		
 		// 接收資料
 		JSONObject obj = new JSONObject(json);
@@ -102,10 +111,13 @@ public class UserController {
 		String email = obj.isNull("email") ? null : obj.getString("email");
 		String password = obj.isNull("password") ? null : obj.getString("password");
 		
+		auditEmail = email; // [Audit+] 保留 email 供記錄
+		
 		// 驗證資料
 		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
 			responseJson.put("success", false);
 			responseJson.put("message", "請輸入帳號與密碼");
+			status = 404; // [Audit+]
 			return responseJson.toString();
 		}
 
@@ -117,10 +129,12 @@ public class UserController {
 		if (bean == null) {
 			responseJson.put("success", false);
 			responseJson.put("message", "登入失敗");
+			status = 404; // [Audit+]
 		} else {
 			session.setAttribute("user", bean);
 			responseJson.put("success", true);
 			responseJson.put("message", "登入成功");
+			status = 404; // [Audit+]
 			// JWT begin
 
 			// 取得身分
@@ -151,7 +165,10 @@ public class UserController {
 			responseJson.put("email", bean.getEmail());
 
 			// JWT end
+			
+			status = 200; 
 		}
+		loginAuditService.record(auditEmail, req, status);
 		return responseJson.toString();
 		
 	}
@@ -247,12 +264,24 @@ public class UserController {
 
 	@PostMapping("/storeLoginPost")
 	public String storeLogin(HttpSession session, @RequestBody String json) {
+		
+	    // [Audit+] 這三行是新增的：準備記錄用
+	    int status = 500;               // 預設當作例外，確保 finally 一定有值
+	    String auditEmail = null;       // 紀錄用 email（就算失敗也會寫）
+	    HttpServletRequest req = null;  // 取用以記錄 IP / UA
+	        // [Audit+] 取得 request（不更動方法參數）
+	        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+	        if (attrs != null) req = attrs.getRequest();
+		
+		
 		JSONObject responseJson = new JSONObject();
 		// 接收資料
 		JSONObject obj = new JSONObject(json);
 		String email = obj.isNull("email") ? null : obj.getString("email");
 		String password = obj.isNull("password") ? null : obj.getString("password");
 
+		auditEmail = email; // [Audit+] 保留 email 供記錄
+		
 		// 前端寫入
 //		String usertype = obj.getString("usertype");
 
@@ -260,6 +289,7 @@ public class UserController {
 		if (email == null || email.length() == 0 || password == null || password.length() == 0) {
 			responseJson.put("success", false);
 			responseJson.put("message", "請輸入帳號與密碼");
+			status = 404;
 			return responseJson.toString();
 		}
 
@@ -273,9 +303,11 @@ public class UserController {
 		if (bean == null) {
 			responseJson.put("success", false);
 			responseJson.put("message", "登入失敗");
+			status = 404;
 		} else if (!"store".equalsIgnoreCase(userType)) {
 			responseJson.put("success", false);
-			responseJson.put("message", "非一般會員帳號");
+			responseJson.put("message", "非店家會員帳號");
+			status = 404;
 		} else {
 			session.setAttribute("user", bean);
 			responseJson.put("success", true);
@@ -295,8 +327,10 @@ public class UserController {
 			responseJson.put("email", bean.getEmail());
 
 			// JWT end
-
+			status = 200;
+			
 		}
+		loginAuditService.record(auditEmail, req, status);
 		return responseJson.toString();
 
 	}

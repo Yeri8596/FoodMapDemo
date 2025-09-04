@@ -105,7 +105,7 @@ const handleRegister = async () => {
           <button type="button" class="eye-btn" @click="showPassword = !showPassword" :aria-pressed="showPassword"
             :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'" title="顯示/隱藏密碼">
             <!-- 用文字圖示，避免引入額外 icon 套件 -->
-            {{ showPassword ? '隱藏' : '顯示' }}
+            {{ showPassword ? ' 😌' : '👁️' }}
           </button>
         </div>
         <small class="hint">需同時包含大小寫字母，長度 6–20 個字元</small>

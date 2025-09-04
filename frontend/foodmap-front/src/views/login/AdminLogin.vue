@@ -22,7 +22,7 @@ async function onSubmit() {
     loading.value = true;
     try {
         await auth.login(account.value, password.value,userType.value);
-        router.push('/'); // 成功導回首頁（依你路由調整）
+        router.push('/super-admin'); // 成功導回首頁（依你路由調整）
     } catch (e) {
         err.value = e?.message || '登入失敗';
     } finally {
@@ -34,7 +34,7 @@ async function onSubmit() {
 <template>
     <div class="login-wrap">
         <form class="card" @submit.prevent="onSubmit">
-        <h2>一般用戶登入</h2>
+        <h2>管理登入</h2>
 
         <label>帳號Email</label>
         <input v-model.trim="account" autocomplete="email" />

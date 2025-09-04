@@ -83,7 +83,61 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        // =====================test======================
+        //=====================store========================
+        
+        async storeLogin(identifier, password, userType) {
+            const { data } = await api.post('/api/storeLoginPost', { email: identifier, password, userType });
+            console.log(data);
+
+            if (!data?.success || !data?.token) {
+                throw new Error(data?.message || '登入失敗');
+            }
+            if (isExpired(data.token)) {
+                throw new Error('收到的 Token 已過期');
+            }
+            // 儲存 token / userId / userType
+            this._persistToken(data.token);
+            this._persistProfile({ email: data.email || identifier, userId: data.userId, userType: data.userType });
+
+            try {
+                let res = null;
+
+                // 根據 userType 判斷要打哪個 API
+                if (this.userType.toLowerCase() === 'member') {
+                    res = await api.get(`/api/members/profile`, {
+                        headers: { Authorization: `Bearer ${data.token}` }
+                    });
+                    this.profile = res.data;
+                    this.memberId = res.data.memberId; // 會員專用
+                } else if (this.userType.toLowerCase() === 'store') {
+                    res = await api.get(`/api/stores/GET/admin/stores`, {
+                        headers: { Authorization: `Bearer ${data.token}` }
+                    });
+                    this.profile = res.data;
+                }
+                // 再更新 local/sessionStorage
+                this._persistProfile({
+                    email: this.email,
+                    userId: this.userId,
+                    userType: this.userType,
+                    memberId: this.memberId,
+                });
+            } catch (err) {
+                console.error("載入會員資料失敗", err);
+                this.profile = null;
+            }
+
+            // 苔英新增：可以解析token回來的字串拿出userId存到pinia，後續就可使用
+            // const subObject = JSON.parse(payload.sub);
+            // const userId = subObject.userId;
+
+            return data;
+        },
+
+
+
+
+        // =====================member======================
 
 
         async memberLogin(identifier, password, userType) {

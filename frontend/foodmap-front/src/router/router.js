@@ -58,6 +58,7 @@ import { name } from "dayjs/locale/zh-tw";
 import Error403 from "@/views/error/Error403.vue";
 import Test from "@/views/error/Test.vue";
 import SALoginAudit from "@/views/superAdmin/SALoginAudit.vue";
+import AdminLogin from "@/views/login/AdminLogin.vue";
 // import test from "@/views/error/test.vue";
 
 //前台路由
@@ -159,6 +160,11 @@ const routes = [
                 path: "/login/UserLogin",
                 component: UserLogin,
                 name: "UserLogin"
+            },
+            {
+                path: "/login/AdminLogin",
+                component: AdminLogin,
+                name: "AdminLogin"
             },
             {
                 path: "/AddStore",

@@ -72,17 +72,21 @@
                         <!-- 未登入才顯示 -->
                         <template v-if="!auth.isAuthed">
                             <li>
-                                <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }">登入</RouterLink>
+                                <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }">登入/註冊</RouterLink>
                             </li>
-                            <li>
+                            <!-- <li>
                                 <RouterLink class="dropdown-item" :to="{ name: 'MemberRegister' }">用戶註冊</RouterLink>
-                            </li>
+                            </li> -->
                             <li>
+                                <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家專區</RouterLink>
+                            </li>
+
+                            <!-- <li>
                                 <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }">店家登入</RouterLink>
                             </li>
                             <li>
                                 <RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }">店家註冊</RouterLink>
-                            </li>
+                            </li> -->
                         </template>
 
                         <!-- 已登入顯示 -->
