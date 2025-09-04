@@ -236,7 +236,7 @@ public class StoresController {
 	// 店家接單 亭雅
 	@PutMapping("/orders/{orderId}/accept")
 	@Operation(summary = "店家接單")
-	public ResponseEntity<OrderResponseDto> acceptOrder(@PathVariable Integer orderId, HttpServletRequest request) {
+	public ResponseEntity<OrderResponseDto> acceptOrder(@PathVariable String orderId, HttpServletRequest request) {
 		Integer storeId = (Integer) request.getAttribute("storeId"); // 從 JWT/Interceptor 取出目前店家的 storeId
 		OrderResponseDto dto = storesService.acceptOrder(orderId, storeId, "店家已接單");
 		return ResponseEntity.ok(dto);

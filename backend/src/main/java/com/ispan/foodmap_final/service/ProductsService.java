@@ -63,8 +63,7 @@ public class ProductsService {
 	}
 
 	// 根據店家ID新增產品
-    public Products addProduct(Integer storeId,ProductsDto productsDto, MultipartFile image) {
-
+	public Products addProduct(Integer storeId, ProductsDto productsDto, MultipartFile image) {
 
 		Stores stores = storesRepo.findById(storeId)
 				.orElseThrow(() -> new RuntimeException("找不到指定的店家 ID" + productsDto.getStoresId()));
@@ -94,8 +93,7 @@ public class ProductsService {
 	}
 
 	// 找某個店家的所有商品
-	public List<ProductsDto> findProductsByStoreId(Integer storeId,Integer categoryId, String keyword) {
-
+	public List<ProductsDto> findProductsByStoreId(Integer storeId, Integer categoryId, String keyword) {
 
 		boolean hasCategory = (categoryId != null);
 		boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
@@ -108,7 +106,7 @@ public class ProductsService {
 	}
 
 	// 查看已下架產品
-	public List<ProductsDto> findProductsUnavaliableByStoreId(Integer storeId,Integer categoryId, String keyword) {
+	public List<ProductsDto> findProductsUnavaliableByStoreId(Integer storeId, Integer categoryId, String keyword) {
 
 		boolean hasCategory = (categoryId != null);
 		boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
@@ -120,8 +118,7 @@ public class ProductsService {
 	}
 
 	// 查詢已刪除產品
-	public List<ProductsDto> findDeletedProductsByStoreId(Integer storeId,Integer categoryId, String keyword) {
-
+	public List<ProductsDto> findDeletedProductsByStoreId(Integer storeId, Integer categoryId, String keyword) {
 
 		boolean hasCategory = (categoryId != null);
 		boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
@@ -134,7 +131,7 @@ public class ProductsService {
 
 	// 根據產品ID查詢產品
 	public Optional<Products> findProductsById(Integer id) {
-		
+
 		return productsRepo.findById(id);
 
 	}
@@ -161,7 +158,6 @@ public class ProductsService {
 		return result.stream().map(this::convertToDto).collect(Collectors.toList());
 	}
 
-
 	public List<ProductsDto> searchProductsInStore(Integer storsId, Integer categoryId, String keyword) {
 		Integer storeId = AuthUtils.getCurrentStoreId();
 
@@ -173,8 +169,8 @@ public class ProductsService {
 	}
 
 	// 編輯店家底下的產品
-    public Products editProductById(Integer storeId,Integer id, ProductsDto productsDto, MultipartFile image) throws IOException {
-		
+	public Products editProductById(Integer storeId, Integer id, ProductsDto productsDto, MultipartFile image)
+			throws IOException {
 
 		Products products = productsRepo.findById(id).orElseThrow(() -> new RuntimeException("找不到要更新的店家，ID: " + id));
 
@@ -204,8 +200,8 @@ public class ProductsService {
 	}
 
 	// 軟刪除產品
-	public void deleteProductById(Integer id,Integer storeId) {
-		
+	public void deleteProductById(Integer id, Integer storeId) {
+
 		Products product = productsRepo.findById(id).orElseThrow(() -> new RuntimeException("找不到要刪除的商品，ID: " + id));
 
 		if (!product.getStores().getId().equals(storeId)) {
@@ -218,7 +214,7 @@ public class ProductsService {
 
 	}
 
-	public Products SetProduct(Integer id,Integer storeId) {
+	public Products SetProduct(Integer id, Integer storeId) {
 
 		Products products = productsRepo.findById(id).orElseThrow(() -> new NoSuchElementException("找不到此商品ID: " + id));
 
@@ -233,7 +229,7 @@ public class ProductsService {
 	}
 
 	// 下架產品
-	public Products unavailableProduct(Integer id,Integer storeId) {
+	public Products unavailableProduct(Integer id, Integer storeId) {
 
 		Products products = productsRepo.findById(id).orElseThrow(() -> new NoSuchElementException("找不到此商品ID: " + id));
 
@@ -247,7 +243,7 @@ public class ProductsService {
 	}
 
 	// 下架產品重新上架
-	public Products availableProduct(Integer id,Integer storeId) {
+	public Products availableProduct(Integer id, Integer storeId) {
 
 		Products products = productsRepo.findById(id).orElseThrow(() -> new NoSuchElementException("找不到此商品ID: " + id));
 

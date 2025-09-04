@@ -13,6 +13,10 @@ const stores = ref([]);
 const auth = useAuthStore();
 const router = useRouter()
 
+// 關鍵字查詢
+const searchStore = useSearchStore();
+const { searchResults } = storeToRefs(searchStore);
+
 // 預設輪播圖片
 const banners = [
     { id: 1, image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=1200&h=400&fit=crop" },
@@ -62,6 +66,10 @@ const newStores = computed(() =>
     [...stores.value].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4)
 );
 
+const displayStores = computed(() =>
+    searchResults.value.length > 0 ? searchResults.value : stores.value
+);
+
 // 收藏 / 取消收藏
 const toggleFavorite = async (store) => {
     // 如果未登入，導向登入頁
@@ -78,7 +86,6 @@ const toggleFavorite = async (store) => {
 
         // 操作完 → 重新撈收藏清單
         const favRes = await axios.get(`/api/favorites/members/${auth.profile.memberId} `);
-        // 
         const favorites = favRes.data;
 
         stores.value = stores.value.map(s => ({
@@ -239,7 +246,7 @@ watch(() => auth.token, (newToken) => {
             <h3 class="fw-bold mb-4 text-start">所有餐廳</h3>
             <div class="row g-4">
 
-                <div class="col-md-3 col-sm-6" v-for="store in stores" :key="store.id">
+                <div class="col-md-3 col-sm-6" v-for="store in displayStores" :key="store.id">
                     <div class="card store-card h-100 shadow-sm">
                         <div class="position-relative">
 
