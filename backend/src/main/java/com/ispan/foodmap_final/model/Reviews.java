@@ -44,6 +44,11 @@ public class Reviews {
 	@JsonIgnore
 	private Stores stores;
 
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "order_id", referencedColumnName = "order_id")
+	@JsonIgnore
+	private Orders order;
+
 	@Column(nullable = false)
 	private Integer rating; // 評分 (1~5)
 

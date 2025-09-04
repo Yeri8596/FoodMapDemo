@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -17,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ispan.foodmap_final.dto.review.MemberReviewResponseDto;
 import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
 import com.ispan.foodmap_final.model.Members;
+import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Reviews;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.MemberRepository;
+import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ReviewsRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 
@@ -36,30 +39,78 @@ public class ReviewService {
 	@Autowired
 	private MemberRepository memberRepo;
 
+	@Autowired
+	private OrdersRepositoy ordersRepo;
+
+	@Autowired
+	private Hashids hashids;
+
 	/**
 	 * 新增一筆留言，並且建立與會員（Members）與店家（Stores）的關聯
 	 * 
 	 * @param memberId 會員 ID（外鍵）
 	 * @param storeId  店家 ID（外鍵）
+	 * @param hashId   前端傳來的加鹽後 orderId（例如：a3E4pZ）
 	 * @param rating   評分（1~5）
 	 * @param content  留言內容
 	 * @return 儲存完成的 Reviews 物件（包含自動生成的主鍵與時間）
+	 * 
 	 */
-	public Reviews addReview(Integer memberId, Integer storeId, Integer rating, String content) {
+	public Reviews addReview(Integer memberId, Integer storeId, String hashId, Integer rating, String content) {
+		// 取得會員與店家實體
 		Members member = memberRepo.findById(memberId).orElse(null);
 		Stores store = storesRepo.findById(storeId).orElse(null);
 
+		// 若會員或店家不存在，則無法留言
 		if (member == null || store == null) {
 			return null;
 		}
 
+		// 解碼加鹽的 hashId → 取得原始 orderId（整數）
+		long[] decodeLongIds = hashids.decode(hashId);
+		Integer orderId = null;
+		if (decodeLongIds.length > 0) {
+			orderId = (int) decodeLongIds[0];
+		} else {
+			return null;
+		}
+
+		// 根據解碼後的 orderId 查詢訂單
+		Orders order = ordersRepo.findById(orderId).orElse(null);
+		if (order == null) {
+			return null;
+		}
+
+		// 檢查：訂單是否屬於該會員
+		if (!order.getMembers().getMemberId().equals(memberId)) {
+			return null;
+		}
+
+		// 檢查：訂單是否屬於該店家
+		if (!order.getStores().getId().equals(storeId)) {
+			return null;
+		}
+
+		// 檢查：訂單是否為「已完成」狀態，未完成不能留言
+		if (order.getStatus() != Orders.orderStatus.Completed) {
+			return null;
+		}
+
+		// 檢查：是否已經對該筆訂單留言過（每筆訂單僅限留言一次）
+		if (reviewsRepo.existsByOrder_Id(orderId)) {
+			return null;
+		}
+
+		// 建立新的 Reviews 物件
 		Reviews review = new Reviews();
 		review.setMembers(member);
 		review.setStores(store);
+		review.setOrder(order);
 		review.setRating(rating);
 		review.setContent(content);
 		review.setCreatedAt(new Date());
 
+		// 儲存評論到資料庫
 		return reviewsRepo.save(review);
 	}
 
@@ -91,7 +142,7 @@ public class ReviewService {
 		Pageable pageable = PageRequest.of(page, size, sortByCreatedAt);
 
 		// 查詢該會員的評論（只取 isActive = true 的）
-		Page<Reviews> reviewPage = reviewsRepo.findByMembers_MemberIdAndIsActiveTrue(memberId, pageable);
+		Page<Reviews> reviewPage = reviewsRepo.findByMembers_MemberId(memberId, pageable);
 
 		// 建立 DTO 清單
 		List<MemberReviewResponseDto> list = new ArrayList<>();
@@ -106,6 +157,7 @@ public class ReviewService {
 			response.setContent(r.getContent());
 			response.setCreatedAt(r.getCreatedAt());
 			response.setReply(r.getReply());
+			response.setDeleted(!r.getIsActive());
 
 			list.add(response);
 		}

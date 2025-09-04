@@ -92,8 +92,11 @@ const toggleFavorite = async () => {
     }
     try {
         await favoriteStore.toggleFavorite(memberId.value, storeId);
+        const msg = isFavorited.value ? '已加入收藏' : '已取消收藏';
+        ElMessage.success(msg);
     } catch (err) {
         console.error("收藏失敗", err);
+        ElMessage.error("操作失敗，請稍後再試");
     }
 };
 
@@ -280,9 +283,9 @@ const availableTimes = computed(() => {
     <div class="spacer"></div>
 
     <!-- 測試按鈕（正式上線可以刪掉） -->
-    <div class="text-center my-3">
+    <!-- <div class="text-center my-3">
         <button class="btn btn-warning btn-sm" @click="resetTour">重置導覽（測試用）</button>
-    </div>
+    </div> -->
 
     <!-- 店家資訊 -->
     <div class="store-info-container">

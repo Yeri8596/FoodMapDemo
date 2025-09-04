@@ -34,6 +34,7 @@ import Checkout from "@/views/member/Checkout.vue";
 import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import MyReservations from "@/views/member/MyReservations.vue";
+import MyReviews from "@/views/member/MyReviews.vue";
 
 // product
 import Menu from "@/views/products/Menu.vue";
@@ -94,6 +95,7 @@ const routes = [
                 name: "Menu",
                 meta: { requiresAuth: false, requiresMember: false } //調整預設公開by 博文
             },
+            // ================== 消費者區塊 ======================
             {
                 path: '/member/profile',
                 component: MemberProfile,
@@ -119,16 +121,17 @@ const routes = [
                 meta: { requiresAuth: true, requiresMember: true }
             },
             {
+                path: "/member/MyReviews",
+                component: MyReviews,
+                name: "MyReviews",
+                meta: { requiresAuth: true, requiresMember: true }
+            },
+            // ================== 消費者區塊 ======================
+            {
                 path: "/store/orders",
                 component: StoreOrders,
                 name: "StoreOrders",
                 meta: { requiresAuth: true, requiresMember: true, requiresStore: false },
-            },
-            {
-                path: "/admin/AdminOrders",
-                component: AdminOrders,
-                name: "AdminOrders",
-                meta: { requiresAuth: true, requiresStore: false },
             },
             {
                 path: "/orderdetail/:id",
@@ -313,9 +316,16 @@ const routes = [
                 component: StoreApproval,
                 name: "StoreApproval",
                 meta: { requiresAuth: true, requiresAdmin: true }
-            },
+            }
+            ,
+            {
+                path: "AdminOrders",
+                component: AdminOrders,
+                name: "AdminOrders",
+                meta: { requiresAuth: true, requiresStore: false },
+            }
 
-            
+
         ]
     },
 
@@ -353,6 +363,7 @@ router.beforeEach((to) => {
         return { path: '/' };
     }
 });
+
 
 // 先寫跳轉登入 後續在分流角色
 

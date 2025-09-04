@@ -9,8 +9,11 @@ import org.springframework.data.repository.query.Param;
 import com.ispan.foodmap_final.model.Reviews;
 
 public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
-	// 查詢某會員的所有評論
+	// 查詢某會員的評論
 	Page<Reviews> findByMembers_MemberIdAndIsActiveTrue(Integer memberId, Pageable pageable);
+
+	// 查詢某會員的所有評論（包含已刪除與未刪除）
+	Page<Reviews> findByMembers_MemberId(Integer memberId, Pageable pageable);
 
 	// 查詢某店家的所有評論
 	Page<Reviews> findByStores_IdAndIsActiveTrue(Integer storeId, Pageable pageable);
@@ -21,4 +24,7 @@ public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
 
 	// 計算該店有幾筆評分
 	Integer countReviewsByStores_id(Integer storeId);
+
+	// 可檢查同一張訂單是否已經被評論過
+	boolean existsByOrder_Id(Integer orderId);
 }

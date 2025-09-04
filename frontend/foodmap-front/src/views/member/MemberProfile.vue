@@ -26,6 +26,18 @@
                     <li class="list-group-item" :class="{ active: activeTab === 'account' }"
                         @click="activeTab = 'account'">
                         密碼管理</li>
+                    <li class="list-group-item" :class="{ 'router-active': $route.name === 'MemberFavorites' }"
+                        @click="navigateWithDelay('MemberFavorites')">
+                        我的收藏
+                    </li>
+                    <li class="list-group-item" :class="{ 'router-active': $route.name === 'MyReservations' }"
+                        @click="navigateWithDelay('MyReservations')">
+                        我的訂位
+                    </li>
+                    <li class="list-group-item" :class="{ 'router-active': $route.name === 'MyReviews' }"
+                        @click="navigateWithDelay('MyReviews')">
+                        我的評論
+                    </li>
                 </ul>
             </div>
 
@@ -157,7 +169,7 @@ import axiosapi from '@/plugins/axios';
 import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
-import { storeToRefs } from 'pinia';
+import { ElMessage } from 'element-plus'
 
 // router
 const router = useRouter()
@@ -273,11 +285,11 @@ async function submitForm() {
 
     try {
         await axiosapi.put('/api/members/info', request)
-        alert('會員資料更新成功！')
+        ElMessage.success('會員資料更新成功！')
         fetchProfile() // 更新完再拉一次最新資料
         // 重新拉一次會員資料 → 確保 Navbar / Profile 同步
     } catch (err) {
-        alert('更新失敗')
+        ElMessage.error('更新失敗，請稍後再試')
         console.error(err)
     }
 }
@@ -288,7 +300,7 @@ async function updatePassword() {
     if (errors.passwordNotMatch) return
 
     if (!passwordForm.oldPassword) {
-        alert('請輸入舊密碼')
+        ElMessage.warning('請輸入舊密碼')
         return
     }
 
@@ -299,12 +311,12 @@ async function updatePassword() {
     }
     try {
         await axiosapi.put('/api/members/password', request)
-        alert('密碼更新成功！')
+        ElMessage.success('密碼更新成功！')
         passwordForm.oldPassword = ''
         passwordForm.newPassword = ''
         passwordForm.confirmPassword = ''
     } catch (err) {
-        alert('密碼更新失敗')
+        ElMessage.error('密碼更新失敗')
         console.error(err)
     }
 }
@@ -323,6 +335,47 @@ function handleUpload(event) {
         reader.readAsDataURL(file) // 讀檔案 → Base64
     }
 }
+
+const isLoading = ref(false);
+
+function navigateWithDelay(routeName) {
+    isLoading.value = true;
+    setTimeout(() => {
+        router.push({ name: routeName });
+        isLoading.value = false;
+    }, 500); // 可調整延遲時間
+}
 </script>
 
-<style></style>
+<style>
+.list-group {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 0 transparent;
+}
+
+.list-group-item {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    border-bottom: 1px solid #eee;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.list-group-item:hover {
+    background-color: #f5f5f5;
+    transform: translateX(3px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.list-group-item.active,
+.list-group-item.router-active {
+    background-color: #0d6efd !important;
+    color: white;
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 #084298;
+}
+</style>

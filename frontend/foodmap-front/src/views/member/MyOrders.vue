@@ -3,6 +3,8 @@ import { useAuthStore } from "@/stores/auth";
 import { useOrderStore } from "@/stores/order";
 import { storeToRefs } from "pinia";
 import { onMounted, ref } from "vue";
+import { ElMessage } from "element-plus";
+import axiosapi from "@/plugins/axios";
 
 const orderStore = useOrderStore();
 const authStore = useAuthStore();
@@ -32,6 +34,47 @@ const handlePageChange = (newPage) => {
     page.value = newPage;
     orderStore.findMemberOrders(memberId, page.value, size.value);
 };
+
+// 評論相關
+const isReviewVisible = ref(false); // 控制彈窗開關
+const currentOrder = ref(null); // 暫存目前要評論的訂單
+const newReview = ref({
+    rating: 5,
+    content: ""
+});
+
+const submitReview = async () => {
+    if (!currentOrder.value) return;
+
+    try {
+        await axiosapi.post("/api/reviews", {
+            storeId: currentOrder.value.storeId,
+            memberId: authStore.memberId,
+            hashId: currentOrder.value.orderId,
+            rating: newReview.value.rating,
+            content: newReview.value.content
+        });
+
+        ElMessage.success("評論成功！");
+        closeReview();
+        newReview.value = { rating: 5, content: "" };
+    } catch (err) {
+        console.error("送出評論失敗", err);
+        ElMessage.error("評論失敗，請稍後再試");
+    }
+};
+
+const openReview = (order) => {
+    console.log("你點擊的訂單：", order);
+    currentOrder.value = order; // 把當前訂單存起來
+    isReviewVisible.value = true; // 開啟評論彈窗
+};
+
+const closeReview = () => {
+    isReviewVisible.value = false; // 關閉評論彈窗
+    currentOrder.value = null; // 清空暫存
+};
+
 </script>
 
 <template>
@@ -57,6 +100,11 @@ const handlePageChange = (newPage) => {
                     <div class="order-amount">
                         <span class="label">總金額</span>
                         <span class="amount-value">${{ order.orderTotalAmount }}</span>
+
+                        <!-- 顯示評論按鈕 -->
+                        <div v-if="order.status.toLowerCase() === 'completed'" class="review-bottom">
+                            <el-button class="review-btn" size="small" @click="openReview(order)">評論</el-button>
+                        </div>
                     </div>
                 </div>
 
@@ -106,6 +154,39 @@ const handlePageChange = (newPage) => {
                 :page-size="size" @current-change="handlePageChange" />
         </div>
     </div>
+
+    <!-- 評論彈窗 -->
+    <el-dialog v-model="isReviewVisible" width="60%" center>
+        <template #header>
+            <h4>店家評論</h4>
+        </template>
+
+
+        <!-- 自己的留言表單 -->
+        <div class="card p-3 mb-4 shadow-sm">
+            <div class="d-flex align-items-center mb-2">
+                <span class="me-2">給星星：</span>
+                <div>
+                    <i v-for="n in 5" :key="n" :class="[
+                        'bi',
+                        n <= newReview.rating ? 'bi-star-fill text-warning' : 'bi-star text-muted',
+                        'fs-4',
+                        'me-1',
+                    ]" role="button" @click="newReview.rating = n"></i>
+                </div>
+            </div>
+
+            <textarea v-model="newReview.content" class="form-control" rows="3" placeholder="寫下你的評論..."></textarea>
+
+            <div class="text-end mt-2">
+                <button @click="submitReview" class="btn btn-primary">送出評論</button>
+            </div>
+        </div>
+
+        <template #footer>
+            <el-button @click="closeReview">關閉</el-button>
+        </template>
+    </el-dialog>
 </template>
 
 <style scoped>
@@ -333,7 +414,9 @@ body {
 
     .order-amount {
         text-align: center;
-        margin-top: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
     }
 
     .order-amount .amount-value {
@@ -349,5 +432,26 @@ body {
 .tr-2 {
     background-color: rgba(255, 255, 255);
 
+}
+
+/* 評論按鈕 */
+.review-bottom {
+    margin-top: 0.75rem;
+}
+
+.review-btn {
+    background-color: #f49851 !important;
+    border-color: #f49851 !important;
+    color: white !important;
+    font-weight: bold;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.review-btn:hover {
+    background-color: #d97f38 !important;
+    border-color: #d97f38 !important;
 }
 </style>

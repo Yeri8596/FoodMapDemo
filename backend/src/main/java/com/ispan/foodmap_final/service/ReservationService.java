@@ -232,6 +232,21 @@ public class ReservationService {
 		return reservationRepo.findTopByMember_MemberIdOrderByCreatedTimeDesc(memberId).orElse(null);
 	}
 
+	/**
+	 * 分頁查詢某位會員的訂位紀錄（依建立時間排序）
+	 */
+	@Transactional(readOnly = true)
+	public Page<ReservationResponseDto> findByMemberId(Integer memberId, int page, int size) {
+		// 建立分頁條件（第幾頁、每頁幾筆、排序欄位）
+		Pageable pageable = PageRequest.of(page, size, Sort.by("createdTime").descending());
+
+		// 查詢分頁結果
+		Page<Reservations> reservationsPage = reservationRepo.findByMember_MemberId(memberId, pageable);
+
+		// 將 entity 轉換成 DTO（支援 map）
+		return reservationsPage.map(reservation -> toDto(reservation));
+	}
+
 	// 把 entity 轉成 dto
 	public ReservationResponseDto toDto(Reservations reservation) {
 		ReservationResponseDto dto = new ReservationResponseDto();

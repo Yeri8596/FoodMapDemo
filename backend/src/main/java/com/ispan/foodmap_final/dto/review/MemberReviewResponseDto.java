@@ -41,4 +41,7 @@ public class MemberReviewResponseDto {
 	private Date createdAt;
 
 	private String reply;
+
+	private boolean deleted;
+
 }

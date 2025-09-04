@@ -33,11 +33,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ReservationResponseDto {
 
-	// 狀態欄位（統一格式）
-	private boolean success;
-
-	private String message;
-
 	// 訂位本身的資料
 	private Integer reservationId;
 

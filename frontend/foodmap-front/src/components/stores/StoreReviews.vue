@@ -91,7 +91,13 @@
 
 <script setup>
 import axiosapi from '@/plugins/axios'
+import { ElMessage } from 'element-plus';
+import { useAuthStore } from "@/stores/auth";
 import { ref, onMounted } from 'vue'
+
+// pinia auth store（抓登入者 storeId）
+const authStore = useAuthStore();
+const storeId = authStore.userId;
 
 // 評論資料
 const reviews = ref([])
@@ -115,17 +121,29 @@ const sortOptions = [
 async function fetchReviews() {
     try {
         const res = await axiosapi.get(`/api/reviews/store`, {
-            params: { page: page.value, size: 5, sort: sort.value }
+            params: {
+                page: page.value,
+                size: 5,
+                sort: sort.value,
+                storeId: storeId
+            }
         })
-        reviews.value = res.data.content.map(r => ({
-            ...r,
-            replyTemp: "" // 給每個評論一個暫存欄位
-        }))
-        totalPages.value = res.data.totalPages
-        totalReviews.value = res.data.totalElements
 
-        const avgRes = await axiosapi.get(`/api/reviews/store/average-rating`)
-        averageRating.value = avgRes.data.data
+        const result = res.data?.data || {};
+        const list = result.content || [];
+
+        reviews.value = list.map(r => ({
+            ...r,
+            replyTemp: ""
+        }));
+
+        totalPages.value = result.totalPages || 0;
+        totalReviews.value = result.totalElements || 0;
+
+        // 平均分數也加 storeId
+        const avgRes = await axiosapi.get(`/api/reviews/store/average-rating`);
+        averageRating.value = avgRes.data?.data || 0;
+
     } catch (err) {
         errorMsg.value = "載入評論失敗"
         console.error(err)
@@ -135,11 +153,22 @@ async function fetchReviews() {
 // 店家回覆
 async function submitReply(reviewId, reply) {
     try {
-        await axiosapi.put(`/api/reviews/${reviewId}/reply`, { reply })
-        fetchReviews() // 更新後重新載入
+        await axiosapi.put(`/api/reviews/${reviewId}/reply`, { reply });
+
+        // 顯示成功提示
+        ElMessage({
+            message: '回覆成功！',
+            type: 'success',
+            duration: 1500,
+        });
+
+        fetchReviews(); // 重新載入評論清單
     } catch (err) {
-        console.error("回覆評論失敗", err)
-        errorMsg.value = "回覆失敗"
+        console.error("回覆評論失敗", err);
+        errorMsg.value = "回覆失敗";
+
+        // 顯示錯誤提示
+        ElMessage.error('回覆失敗，請稍後再試');
     }
 }
 
