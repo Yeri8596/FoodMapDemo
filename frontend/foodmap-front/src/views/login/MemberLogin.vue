@@ -21,7 +21,7 @@ async function onSubmit() {
   }
   loading.value = true;
   try {
-    await auth.login(account.value, password.value, userType.value);
+    await auth.memberLogin(account.value, password.value, userType.value);
     router.push('/'); // 成功導回首頁（依你路由調整）
   } catch (e) {
     err.value = e?.message || '登入失敗';
@@ -45,7 +45,7 @@ async function onSubmit() {
         <input :type="showPassword ? 'text' : 'password'" v-model="password" autocomplete="current-password" />
         <button type="button" class="link eye-btn" @click="showPassword = !showPassword" :aria-pressed="showPassword"
           :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'" title="顯示/隱藏密碼">
-          {{ showPassword ? ' 隱藏' : ' 顯示' }}
+          {{ showPassword ? ' 😌' : '👁️' }}
         </button>
       </div>
 

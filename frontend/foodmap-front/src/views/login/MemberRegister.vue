@@ -3,6 +3,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import axiosapi from "@/plugins/axios";
+// import vueRecaptcha from 'vue3-recaptcha2';
 
 const router = useRouter();
 
@@ -74,6 +75,8 @@ const handleRegister = async () => {
     submitting.value = false;
   }
 };
+
+
 </script>
 
 <template>
@@ -102,7 +105,7 @@ const handleRegister = async () => {
           <button type="button" class="eye-btn" @click="showPassword = !showPassword" :aria-pressed="showPassword"
             :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'" title="顯示/隱藏密碼">
             <!-- 用文字圖示，避免引入額外 icon 套件 -->
-            {{ showPassword ? "N" : "Y" }}
+            {{ showPassword ? ' 😌' : '👁️' }}
           </button>
         </div>
         <small class="hint">需同時包含大小寫字母，長度 6–20 個字元</small>

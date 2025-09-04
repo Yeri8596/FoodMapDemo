@@ -52,14 +52,25 @@
 
                     <div v-if="dropdownOpen" class="custom-dropdown shadow">
                         <template v-if="!auth.isAuthed">
-                            <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }" @click.stop="closeDropdown">
+
+                            <!-- 備用的登入註冊按鈕(錦鴻) -->
+                            <!-- <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }" @click.stop="closeDropdown">
                                 登入</RouterLink>
                             <RouterLink class="dropdown-item" :to="{ name: 'MemberRegister' }"
                                 @click.stop="closeDropdown">用戶註冊</RouterLink>
                             <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }" @click.stop="closeDropdown">
                                 店家登入</RouterLink>
                             <RouterLink class="dropdown-item" :to="{ name: 'StoreRegister' }"
-                                @click.stop="closeDropdown">店家註冊</RouterLink>
+                                @click.stop="closeDropdown">店家註冊</RouterLink> -->
+
+                            <!-- 博文修改的  -->
+                            <RouterLink class="dropdown-item" :to="{ name: 'MemberLogin' }" @click.stop="closeDropdown">
+                                登入 / 註冊
+                            </RouterLink>
+
+                            <RouterLink class="dropdown-item" :to="{ name: 'StoreLogin' }" @click.stop="closeDropdown">
+                                店家專區
+                            </RouterLink>
                         </template>
 
                         <template v-else>

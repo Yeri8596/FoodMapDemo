@@ -65,7 +65,14 @@ public class SpringConfig implements WebMvcConfigurer {
 						"/**/*.jpg",
 						"/**/*.jpeg", 
 						"/**/*.gif",
-						"/error/**"
+						"/error/**",
+						"/api/recaptchaOnly",
+						
+						//後台數據
+						"/api/audits",
+						"/api/audits/**",
+						"/api/__audit_test",
+						"/api/__audit_test/**"
 						); // 排除過濾路徑
 
 //		registry.addInterceptor(jwtInterCeptor)

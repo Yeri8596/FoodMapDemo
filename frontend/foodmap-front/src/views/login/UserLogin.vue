@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import VueRecaptcha from 'vue3-recaptcha2';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -19,6 +20,10 @@ async function onSubmit() {
         return;
     }
     loading.value = true;
+
+
+
+    
     try {
         await auth.login(account.value, password.value);
         router.push('/'); // 成功導回首頁（依你路由調整）
@@ -28,12 +33,14 @@ async function onSubmit() {
         loading.value = false;
     }
 }
+
+
 </script>
 
 <template>
     <div class="login-wrap">
         <form class="card" @submit.prevent="onSubmit">
-        <h2>一般用戶登入</h2>
+        <h2>登入</h2>
 
         <label>帳號Email</label>
         <input v-model.trim="account" autocomplete="email" />

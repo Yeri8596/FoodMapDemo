@@ -21,7 +21,7 @@ async function onSubmit() {
     }
     loading.value = true;
     try {
-        await auth.login(account.value, password.value, userType.value);
+        await auth.storeLogin(account.value, password.value, userType.value);
         router.push('/admin'); // 成功導回首頁（依你路由調整）
         const response = await auth.login(account.value, password.value, userType.value);
         // console.log('檢查token回傳',response);
@@ -52,7 +52,7 @@ async function onSubmit() {
             <div class="pwd">
                 <input :type="showPassword ? 'text' : 'password'" v-model="password" autocomplete="current-password" />
                 <button type="button" class="link" @click="showPassword = !showPassword">
-                    {{ showPassword ? '隱藏' : '顯示' }}
+                    {{ showPassword ? ' 😌' : '👁️' }}
                 </button>
             </div>
 
@@ -66,6 +66,12 @@ async function onSubmit() {
             <button class="primary" :disabled="loading">
                 {{ loading ? '登入中…' : '登入' }}
             </button>
+
+    <!-- ★ 新增：註冊導引 -->
+    <div class="register-cta">
+        <span>還沒成為會員？</span>
+        <RouterLink class="link-btn" to="/login/StoreRegister">前往註冊</RouterLink>
+    </div>
 
             <p v-if="err" class="error">{{ err }}</p>
 
@@ -134,6 +140,19 @@ input:focus {
     color: #5b8cff;
     padding: 0 6px
 }
+
+.link-btn {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 6px 10px;
+    border: 1px solid #d9d9e3;
+    border-radius: 10px;
+    background: #fff;
+    color: #333;
+    text-decoration: none
+}
+
+
 
 .row {
     margin: 10px 0 4px;

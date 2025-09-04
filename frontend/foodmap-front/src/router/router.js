@@ -57,6 +57,9 @@ import { name } from "dayjs/locale/zh-tw";
 
 //error
 import Error403 from "@/views/error/Error403.vue";
+import Test from "@/views/error/Test.vue";
+import SALoginAudit from "@/views/superAdmin/SALoginAudit.vue";
+import AdminLogin from "@/views/login/AdminLogin.vue";
 // import test from "@/views/error/test.vue";
 
 //前台路由
@@ -131,7 +134,7 @@ const routes = [
                 path: "/store/orders",
                 component: StoreOrders,
                 name: "StoreOrders",
-                meta: { requiresAuth: true, requiresMember: true, requiresStore: false },
+                meta: { requiresAuth: true, requiresMember: false, requiresStore: true },
             },
             {
                 path: "/orderdetail/:id",
@@ -166,6 +169,11 @@ const routes = [
                 path: "/login/UserLogin",
                 component: UserLogin,
                 name: "UserLogin"
+            },
+            {
+                path: "/login/AdminLogin",
+                component: AdminLogin,
+                name: "AdminLogin"
             },
             {
                 path: "/AddStore",
@@ -285,12 +293,17 @@ const routes = [
     // Error 報錯頁面
     {
         path: '/error',
-        component: Error,
+        component: PublicLayout,
         children: [
             {
-                path: "/Error403",
+                path: "Error403",
                 component: Error403,
                 name: "Error403",
+            },
+            {
+                path: "Test",
+                component: Test,
+                name: "Test",
             },
         ]
     },
@@ -323,6 +336,12 @@ const routes = [
                 component: AdminOrders,
                 name: "AdminOrders",
                 meta: { requiresAuth: true, requiresStore: false },
+            },
+            {
+                path: "SALoginAudit",
+                component: SALoginAudit,
+                name: "SALoginAudit",
+                meta: { requiresAuth: true, requiresAdmin: true }
             }
 
 
@@ -335,16 +354,22 @@ const router = createRouter({
     routes
 });
 
+//  onMount
 router.beforeEach((to) => {
+
     const auth = useAuthStore();
-    if (to.meta.requiresAuth && !auth.isAuthed) {
-        return { path: "/login/UserLogin", query: { redirect: to.fullPath } };
-    }
+
+
+    // if (to.meta.requiresAuth && !auth.isAuthed) {
+
+    //     console.log()
+    //     return { path: "/login/UserLogin", query: { redirect: to.fullPath } };
+    // }
 
     if (to.meta.requiresStore && !auth.isStore) {
         if (auth.isAuthed) {
-            // return { path: "/Error403" };
-            return { redirect: '/' };
+            return { path: "/error/Error403" };
+            // return { redirect: '/' };
         } else {
             return { path: "/login/StoreLogin" };
         }
@@ -352,12 +377,14 @@ router.beforeEach((to) => {
 
     if (to.meta.requiresMember && !auth.isMember) {
         if (auth.isAuthed) {
-            // return { path: "/Error403" };
-            return { redirect: '/' };
+            return { path: "/error/Error403" };
+            // return { redirect: '/' };
         } else {
             return { path: "/login/MemberLogin" };
         }
     }
+
+
 
     if (to.meta.requiresAdmin && !auth.isAdmin) {
         return { path: '/' };

@@ -42,6 +42,11 @@
                 </RouterLink>
             </li>
             <li class="nav-item">
+                <RouterLink to="/super-admin/SALoginAudit" class="nav-link">
+                    <i class="bi bi-chat-dots me-2"></i> 登入紀錄查看
+                </RouterLink>
+            </li>
+            <li class="nav-item">
                 <RouterLink to="/super-admin/system-settings" class="nav-link">
                     <i class="bi bi-gear-fill me-2"></i> 系統設定
                 </RouterLink>
