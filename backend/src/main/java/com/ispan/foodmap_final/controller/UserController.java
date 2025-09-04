@@ -228,8 +228,11 @@ public class UserController {
 				responseJson.put("message", "登入成功");
 	
 				// JWT begin
-				JSONObject subject = new JSONObject().put("email", bean.getEmail()).put("userId", bean.getUserId())
-						.put("memberId", membersService.findByUserId(bean.getUserId())).put("userType", bean.getUserType());
+				JSONObject subject = new JSONObject()
+						.put("email", bean.getEmail())
+						.put("userId", bean.getUserId())
+						.put("memberId", membersService.findByUserId(bean.getUserId()))
+						.put("userType", bean.getUserType());
 	
 				subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()));
 	
@@ -314,17 +317,23 @@ public class UserController {
 			responseJson.put("message", "登入成功");
 
 			// JWT begin
-			JSONObject subject = new JSONObject().put("email", bean.getEmail()).put("userId", bean.getUserId())
-					.put("storeId", storeService.findStoresById(bean.getUserId())).put("userType", bean.getUserType());
-
-			subject.put("store_id", storeRepo.findStoreIdByUserId(bean.getUserId()));
+			
+			Integer userId = bean.getUserId();
+			
+			Integer storeId = storeRepo.findStoreIdByUserId(userId);
+			
+			JSONObject subject = new JSONObject()
+					.put("email", email)
+					.put("userId", userId)
+					.put("storeId", storeId)
+					.put("userType", bean.getUserType());
 
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
-			responseJson.put("userId", bean.getUserId());
-			responseJson.put("userType", bean.getUserType());
-			responseJson.put("storeId", storeService.findStoresById(bean.getUserId()));
-			responseJson.put("email", bean.getEmail());
+			responseJson.put("userId", userId);
+			responseJson.put("userType", userType);
+			responseJson.put("storeId", storeId);
+			responseJson.put("email", email);
 
 			// JWT end
 			status = 200;
