@@ -121,6 +121,8 @@ import Modal from '@/components/Modal.vue'
 import AddProductForm from '@/components/products/AddProductForm.vue'
 import { useBadgeStore } from '@/stores/badge';
 import Chart from 'chart.js/auto'
+import { onMounted, onUnmounted } from 'vue'
+
 
 export default {
     name: 'DashboardHome',
@@ -160,17 +162,23 @@ export default {
     mounted() {
         this.initDashboard();
         this.$nextTick(() => this.loadSalesChart())
+
     },
+
+    
 
     // 切頁回來（keep-alive）會跑 activated
     activated() {
         this.initDashboard();
         this.loadSalesChart()
+        const badge = useBadgeStore()
+        badge.startPolling(15000)
 
     },
 
     beforeUnmount() {              // ✅ 組件卸載時銷毀圖表
         if (this.chart) this.chart.destroy()
+
     },
 
     deactivated() {                // ✅ keep-alive 離開時銷毀，避免重複綁定
@@ -191,7 +199,7 @@ export default {
         async fetchDashboardData() {
             this.isLoading = true
             try {
-                const { data } = await api.get('/api/stores/dashboard')
+                const { data } = await api.get('/api/stores/GET/dashboard')
                 this.summary = { ...this.summary, ...data }
                 const badge = useBadgeStore()
                 badge.setPending(this.summary.pendingOrders)

@@ -60,32 +60,33 @@
 </template>
 
 <script>
-import { mapState } from 'pinia';
-import { useBadgeStore } from '@/stores/badge';
-
 export default {
-    name: 'AppSidebar',
-    data() {
-        return {
-            // 用來追蹤當前哪個子選單是展開的
-            openMenu: null,
-        };
+  name: 'AppSidebar',
+  data() {
+    return {
+      openMenu: null,     // 追蹤展開的子選單
+      pending: 0,         // 模擬訂單數量
+      _poller: null,      // setInterval 的 id
+    }
+  },
+  methods: {
+    toggleMenu(menuName) {
+      this.openMenu = this.openMenu === menuName ? null : menuName
     },
-    computed: {
-        // 會得到 this.pending（數字）
-        ...mapState(useBadgeStore, ['pending']),
+    // 模擬 API：隨機產生待處理訂單數
+    async fetchBadges() {
+      // 這裡你可以改成固定值或其他邏輯
+      this.pending = Math.floor(Math.random() * 5) // 0~4 隨機數
     },
-    methods: {
-        // 點擊主選單時，切換對應子選單的展開/收合狀態
-        toggleMenu(menuName) {
-            if (this.openMenu === menuName) {
-                this.openMenu = null; // 如果點擊的是已經展開的，就收合
-            } else {
-                this.openMenu = menuName; // 否則就展開點擊的那個
-            }
-        },
-    },
-};
+  },
+  async mounted() {
+    await this.fetchBadges()                        // 初次抓取
+    this._poller = setInterval(this.fetchBadges, 15000) // 每 15 秒更新一次
+  },
+  beforeUnmount() {
+    clearInterval(this._poller)
+  },
+}
 </script>
 
 <style>

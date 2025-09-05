@@ -199,13 +199,13 @@ public class StoresController {
 		return ResponseEntity.notFound().build();
 	}
 
-	@GetMapping("/dashboard")
+	@GetMapping("/GET/dashboard")
 	@Operation(summary = "店家後台首頁顯示數據", description = "店家後台首頁顯示數據")
 	@ApiResponse(responseCode = "200", description = "店家後台首頁顯示數據成功")
 	public ResponseEntity<?> getDashboardSummary(HttpServletRequest request) {
-
+		Integer storeId = (Integer) request.getAttribute("storeId");
+		System.out.println("storeId:"+storeId);
 		try {
-			Integer storeId = (Integer) request.getAttribute("storeId");
 			DashboardSummaryDto summary = storesService.getSummary(storeId);
 			return ResponseEntity.ok(summary);
 		} catch (Exception e) {

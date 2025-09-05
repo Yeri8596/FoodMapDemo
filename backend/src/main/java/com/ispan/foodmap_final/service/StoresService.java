@@ -282,8 +282,9 @@ public class StoresService {
 		// 直接呼叫 JpaRepository 內建的 count() 方法
 		return storesRepo.count();
 	}
-
-	public DashboardSummaryDto getSummary(Integer storeId) { // 店家後台主頁功能顯示
+	
+	// 店家後台主頁功能顯示
+	public DashboardSummaryDto getSummary(Integer storeId) { 
 
 		DashboardSummaryDto dto = new DashboardSummaryDto();
 
@@ -322,7 +323,6 @@ public class StoresService {
 		if (note != null) {
 			orders.setAdminNotes(note);
 		}
-		// 若你有 updatedAt 欄位：o.setUpdatedAt(LocalDateTime.now());
 
 		orderRepo.save(orders);
 		return new OrderResponseDto(orders);

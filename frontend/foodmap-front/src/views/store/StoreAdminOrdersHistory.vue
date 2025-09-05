@@ -23,7 +23,11 @@
         <td>{{ String(o.orderTime).slice(0,16) }}</td>
         <td>{{ String(o.pickupDate).slice(0,10) }}</td>
         <td>{{ String(o.pickupTime).slice(0,5) }}</td>
-        <td>{{ statusMap[o.status] }}</td>
+        <td>
+  <span :class="statusClass(o.status)">
+    {{ statusMap[o.status] }}
+  </span>
+</td>
         <td>
           <button class="btn btn-sm btn-outline-primary" @click="openDetails(o)">
             查看明細
@@ -31,7 +35,7 @@
         </td>
       </tr>
       <tr v-if="orders.length===0">
-        <td colspan="7" class="text-center text-muted">目前沒有訂單</td>
+        <td colspan="8" class="text-center text-muted">目前沒有訂單</td>
       </tr>
     </tbody>
   </table>
@@ -103,6 +107,17 @@ const statusMap = {
   Cancelled: "已取消"
 };
 
+const statusClass = (status) => {
+  switch (status) {
+    case 'Pending':        return 'status-pending'
+    case 'Paid':           return 'status-paid'
+    case 'StoreConfirmed': return 'status-confirmed'
+    case 'Completed':      return 'status-completed'
+    case 'Cancelled':      return 'status-cancelled'
+    default:               return 'status-default'
+  }
+}
+
 const orderDetails = ref([]);         //明細列表
 const detailTotal = computed(() =>
   orderDetails.value.reduce(
@@ -156,15 +171,6 @@ onMounted(loadMyOrders);
 .tab:hover{ background:#fafafa; }
 .tab.active{ background:#ff2e63; color:#fff; border-color:#ff2e63; }
 
-/* 狀態徽章（熊貓配色） */
-.badge{ border-radius:6px; padding:.35rem .5rem; font-weight:600; font-size:.85rem; }
-.badge-warn{ background:#ffe08a; color:#402d00; }       /* Pending */
-.badge-info{ background:#a8e6ff; color:#063a4b; }       /* StoreConfirmed */
-.badge-pay{  background:#8ccaf7; color:#0b3152; }       /* Paid */
-.badge-done{ background:#2ecc71; color:#fff; }          /* Completed */
-.badge-cancel{ background:#b6b8c0; color:#fff; }        /* Cancelled */
-.badge-mute{ background:#eee; color:#666; }
-
 /* Modal（純 CSS） */
 .modal-backdrop {
   position: fixed;
@@ -205,6 +211,44 @@ onMounted(loadMyOrders);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.status-badge {
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-block;
+}
+
+.status-pending {
+  color: #d48806;  /* 橘黃色字 */
+  font-weight: 600;
+}
+
+.status-paid {
+  color: #722ed1;  /* 紫色字 */
+  font-weight: 600;
+}
+
+.status-confirmed {
+  color: #1890ff;  /* 藍色字 */
+  font-weight: 600;
+}
+
+.status-completed {
+  color: #52c41a;  /* 綠色字 */
+  font-weight: 600;
+}
+
+.status-cancelled {
+  color: #8c8c8c;  /* 灰色字 */
+  font-weight: 600;
+}
+
+.status-default {
+  color: #595959;  /* 預設灰 */
+  font-weight: 600;
 }
 table tfoot td { border-top: 2px solid #eee; }
 
