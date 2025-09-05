@@ -119,7 +119,6 @@ import api from '@/plugins/axios'
 import Swal from 'sweetalert2'
 import Modal from '@/components/Modal.vue'
 import AddProductForm from '@/components/products/AddProductForm.vue'
-import { useBadgeStore } from '@/stores/badge';
 import Chart from 'chart.js/auto'
 import { onMounted, onUnmounted } from 'vue'
 
@@ -171,9 +170,6 @@ export default {
     activated() {
         this.initDashboard();
         this.loadSalesChart()
-        const badge = useBadgeStore()
-        badge.startPolling(15000)
-
     },
 
     beforeUnmount() {              // ✅ 組件卸載時銷毀圖表
@@ -201,9 +197,6 @@ export default {
             try {
                 const { data } = await api.get('/api/stores/GET/dashboard')
                 this.summary = { ...this.summary, ...data }
-                const badge = useBadgeStore()
-                badge.setPending(this.summary.pendingOrders)
-                console.log('📌 設定 badge 數量為：', this.summary.pendingOrders)
 
             } catch (err) {
                 console.error('載入總覽數據失敗:', err)

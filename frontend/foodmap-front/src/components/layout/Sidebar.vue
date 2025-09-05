@@ -60,35 +60,57 @@
 </template>
 
 <script>
+import axios from '@/plugins/axios'
+import { mapState, mapActions } from 'pinia'
+import { useBadgeStore } from '@/stores/badge'
+
 export default {
   name: 'AppSidebar',
   data() {
     return {
-      openMenu: null,     // 追蹤展開的子選單
-      pending: 0,         // 模擬訂單數量
-      _poller: null,      // setInterval 的 id
+      openMenu: null,
+      _poller: null, // setInterval id
     }
   },
+  computed: {
+    // ← 從 Pinia 讀 pending（不再用本地 data 的 pending）
+    ...mapState(useBadgeStore, ['pending']),
+  },
   methods: {
+    ...mapActions(useBadgeStore, ['setPending']),
     toggleMenu(menuName) {
       this.openMenu = this.openMenu === menuName ? null : menuName
     },
-    // 模擬 API：隨機產生待處理訂單數
+    // ✅ 用後端真實數據初始化 / 更新徽章
     async fetchBadges() {
-      // 這裡你可以改成固定值或其他邏輯
-      this.pending = Math.floor(Math.random() * 5) // 0~4 隨機數
+      try {
+        // 建議由你的 dashboard 或「今日訂單」API 取值
+        // 1) 直接拿 pendingOrders：
+        const { data } = await axios.get('/api/stores/GET/dashboard')
+        const n = Number(data?.pendingOrders) || 0
+
+        // 若你希望「可接單＝Pending + Paid」且 dashboard 沒算，也可改打今日訂單，前端自行統計：
+        // const { data } = await axios.get('/api/stores/GET/today/orders')
+        // const n = Array.isArray(data) ? data.filter(o => ['Pending','Paid'].includes(o.status)).length : 0
+
+        this.setPending(n)
+      } catch (e) {
+        // 失敗時避免亂數或殘值
+        this.setPending(0)
+        // console.error('fetchBadges failed:', e)
+      }
     },
   },
   async mounted() {
-    await this.fetchBadges()                        // 初次抓取
-    this._poller = setInterval(this.fetchBadges, 15000) // 每 15 秒更新一次
+    await this.fetchBadges()                         // 首次載入抓一次真正數字
+    this._poller = setInterval(this.fetchBadges, 15000) // 每 15 秒輪詢更新
   },
   beforeUnmount() {
     clearInterval(this._poller)
+    this._poller = null
   },
 }
 </script>
-
 <style>
 :root {
     --sidebar-bg-color: #fff9e6;
