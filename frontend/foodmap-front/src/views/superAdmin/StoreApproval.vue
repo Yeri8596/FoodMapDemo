@@ -122,7 +122,7 @@ export default {
     async approve(store) {
       const ok = await Swal.fire({
         title: `確定通過「${store.name}」？`,
-        text: '通過後會寄出通知信，並且 openStatus 將保持為關閉（false）。',
+        text: '通過後會寄出通知信，並且營業狀態將預設為關閉。',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: '通過',
@@ -217,6 +217,7 @@ export default {
   transition: transform .12s ease, box-shadow .2s ease, opacity .2s ease;
   display: inline-flex;
   align-items: center;
+  margin-left: 10px;
 }
 
 .btn-reject:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(239, 68, 68, 0.32); }
