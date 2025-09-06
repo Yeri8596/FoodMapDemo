@@ -6,10 +6,10 @@
         <div class="container-fluid d-flex justify-content-between align-items-center">
 
             <!-- 左側：LOGO -->
-            <RouterLink class="navbar-brand brand-logo" :to="{ name: 'Home' }">
-                食<span class="logo-highlight">時</span>相伴
+            <RouterLink class="navbar-brand brand-logo d-flex align-items-center" :to="{ name: 'Home' }">
+                <img src="@/assets/images/logo1.png" alt="食時相伴 Logo" class="logo-img"/>
+                <span class="logo-text">食<span class="logo-highlight">時</span>相伴</span>
             </RouterLink>
-
             <!-- 中間：地區選單 + 搜尋框 -->
             <div class="d-flex mx-auto align-items-center w-50">
                 <div class="me-2" style="min-width: 150px;">
@@ -203,6 +203,14 @@ watch(() => searchStore.keyword, async (newVal) => {
 </script>
 
 <style scoped>
+
+.navbar {
+  background-color: #fffaf3 !important; /* 米白色背景 */
+  border-bottom: 1px solid #f3e9d2;     /* 淡米黃分隔線 */
+}
+
+
+
 .custom-dropdown {
     position: absolute;
     top: 120%;
@@ -258,13 +266,13 @@ watch(() => searchStore.keyword, async (newVal) => {
 
 /* logo 樣式 */
 :deep(.navbar-brand.brand-logo) {
-    margin-left: 40px;
-    font-size: 1.8rem !important;
-    font-weight: 700 !important;
-    color: #222 !important;
-    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-    text-decoration: none !important;
-    letter-spacing: 2px;
+  margin-left: 40px;
+  font-size: 1.8rem !important;
+  font-weight: 700 !important;
+  color: #5c3d2e !important; /* 深咖啡字 */
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  text-decoration: none !important;
+  letter-spacing: 2px;
 }
 
 :deep(.navbar-brand.brand-logo:hover) {
@@ -346,5 +354,25 @@ watch(() => searchStore.keyword, async (newVal) => {
 /* 商家 icon（最左邊）不動 */
 .fix-store-icon {
     margin-top: 2px;
+}
+
+/*logo*/
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 4px;             /* 圖文距離：想更貼可改 2px */
+  white-space: nowrap;  /* 品牌不斷行 */
+}
+
+/* 放大圖示（想再大可改 64px） */
+.logo-img {
+  height: 60px;         /* 原 48 → 60 */
+  width: auto;
+  object-fit: contain;
+}
+
+/* 調整字距，避免看起來太疏 */
+.logo-text {
+  letter-spacing: 0.5px; /* 之前有 2px，會顯鬆 */
 }
 </style>
