@@ -14,6 +14,7 @@ import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.FavoritesRepository;
 import com.ispan.foodmap_final.repository.MemberRepository;
+import com.ispan.foodmap_final.repository.ReviewsRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 
 @Service
@@ -28,6 +29,9 @@ public class FavoritesService {
 
 	@Autowired
 	private MemberRepository memberRepo;
+
+	@Autowired
+	private ReviewsRepository reviewsRepo;
 
 	/**
 	 * 新增一筆收藏，並建立與會員（Members）與店家（Stores）的關聯
@@ -206,6 +210,10 @@ public class FavoritesService {
 		dto.setCreatedAt(favorite.getCreatedAt());
 		dto.setUpdatedAt(favorite.getUpdatedAt());
 		dto.setFavorited(favorite.getIsActive());
+
+		// 查詢平均評分
+		Double avgRating = reviewsRepo.findAverageRatingByStoreId(favorite.getStores().getId());
+		dto.setRating(avgRating != null ? avgRating : 0.0); // 若無評分則回傳 0
 
 		return dto;
 	}

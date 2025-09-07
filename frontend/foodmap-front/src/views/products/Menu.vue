@@ -12,6 +12,7 @@ import ReviewSection from '@/components/stores/ReviewSection.vue';
 import { useReservationStore } from '@/stores/reservation';
 import dayjs from 'dayjs';
 import { ElMessage } from "element-plus";
+import axiosapi from '@/plugins/axios';
 
 /* 引入 driver.js */
 import { driver } from 'driver.js';
@@ -66,6 +67,22 @@ onMounted(async () => {
 
 const productDetail = computed(() => productStore.product);
 
+// 用來接收後端回傳的有效評論統計資料
+const reviewSummary = ref({
+    averageRating: 0.0,
+    activeReviewCount: 0
+});
+
+// 撈評論統計資料
+const fetchReviewSummary = async (id) => {
+    try {
+        const { data } = await axiosapi.get(`/api/reviews/store/${id}/summary`);
+        reviewSummary.value = data;
+    } catch (error) {
+        console.error("取得評論統計失敗", error);
+    }
+};
+
 // 將資料載入邏輯集中在一個 watch 區塊，並加上 loading 狀態
 const isLoading = ref(true);
 watch(storeId, async (newId) => {
@@ -76,7 +93,7 @@ watch(storeId, async (newId) => {
                 // 載入店家與商品資訊
                 storeStore.findStore(newId),
                 productStore.findProduct(newId),
-
+                fetchReviewSummary(newId)
             ]);
             // 如果已登入才載入會員相關資料，避免未登入的重複請求
             if (auth.memberId) {
@@ -179,10 +196,6 @@ function startTour() {
     });
     tour.drive();
     localStorage.setItem("hasSeenTour", "1");
-}
-function resetTour() {
-    localStorage.removeItem("hasSeenTour");
-    alert("已重置導覽，下次登入後會再次顯示");
 }
 
 // ======================== 訂位流程控制 ========================
@@ -314,6 +327,7 @@ const availableTimes = computed(() => {
     return times;
 });
 // ======================== 訂位流程控制 End ========================
+
 </script>
 
 <template>
@@ -356,19 +370,11 @@ const availableTimes = computed(() => {
                 </button>
             </div>
 
-            <!-- 評論與星等 -->
-            <!-- <div class="store-info-line">
-                        <span class="fluent-color--star-32"></span>
-                        <span>{{ storeDetail.rating }} ({{ storeDetail.ratingCount }})</span>
-                        <span class="tdesign--time-filled"></span>
-                        <span>{{ storeDetail.openingTime }} - {{ storeDetail.closingTime }}</span>
-                    </div> -->
-
             <!-- 評分 + 查看評論 + 更多資訊 -->
             <div class="store-rating">
                 <i class="bi bi-star-fill text-warning"></i>
-                <span class="rating-text">{{ storeDetail.rating }} /5</span>
-                <span class="rating-count">({{ storeDetail.ratingCount }} 則評論)</span>
+                <span class="rating-text">{{ reviewSummary.averageRating }} /5</span>
+                <span class="rating-count">({{ reviewSummary.activeReviewCount }} 則評論)</span>
 
                 <!-- 評論按鈕 -->
                 <button class="btn btn-outline-primary btn-sm ms-2" @click="openReview">

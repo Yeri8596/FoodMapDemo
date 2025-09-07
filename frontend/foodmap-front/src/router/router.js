@@ -60,6 +60,7 @@ import Error403 from "@/views/error/Error403.vue";
 import Test from "@/views/error/Test.vue";
 import SALoginAudit from "@/views/superAdmin/SALoginAudit.vue";
 import AdminLogin from "@/views/login/AdminLogin.vue";
+import StoreAdminReservations from "@/views/store/StoreAdminReservations.vue";
 // import test from "@/views/error/test.vue";
 
 //前台路由
@@ -278,6 +279,11 @@ const routes = [
                 path: "storeadminorders",
                 component: StoreAdminOrders,
                 name: "StoreAdminOrders"
+            },
+            {
+                path: "storeadminreservations",
+                component: StoreAdminReservations,
+                name: "storeAdminReservations"
             }
         ]
     },

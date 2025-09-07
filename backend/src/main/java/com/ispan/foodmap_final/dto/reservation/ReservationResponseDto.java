@@ -42,6 +42,8 @@ public class ReservationResponseDto {
 
 	private String storeName;
 
+	private String memberName;
+	
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Taipei")
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date reservationTime;

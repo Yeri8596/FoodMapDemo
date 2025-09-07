@@ -2,9 +2,26 @@
     <div class="container my-5">
         <h2 class="fw-bold mb-4">我的收藏</h2>
 
+
+        <!-- 排序按鈕區 -->
+        <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+            <div class="d-flex gap-2">
+                <el-button @click="toggleSort('name')" size="small" round plain>
+                    名稱排序
+                    <i
+                        :class="sortBy === 'nameAsc' ? 'bi bi-caret-up-fill' : sortBy === 'nameDesc' ? 'bi bi-caret-down-fill' : ''"></i>
+                </el-button>
+                <el-button @click="toggleSort('rating')" size="small" round plain>
+                    評分排序
+                    <i
+                        :class="sortBy === 'ratingAsc' ? 'bi bi-caret-up-fill' : sortBy === 'ratingDesc' ? 'bi bi-caret-down-fill' : ''"></i>
+                </el-button>
+            </div>
+        </div>
+
         <!-- 有收藏資料 -->
         <div v-if="favoriteStores.length" class="row g-4">
-            <div class="col-md-3 col-sm-6" v-for="store in favoriteStores" :key="store.favoriteId || store.storeId">
+            <div class="col-md-3 col-sm-6" v-for="store in sortedFavorites" :key="store.favoriteId || store.storeId">
                 <div class="card store-card h-100 shadow-sm" @click="goStoreDetail(store.storeId)"
                     style="cursor:pointer">
 
@@ -20,6 +37,7 @@
                         ]" role="button" title="切換收藏" @click.stop="toggleFavorite(store)">
                         </i>
                     </div>
+
                     <!-- 店家內容 -->
                     <div class="card-body small">
                         <!-- 店名 -->
@@ -40,19 +58,17 @@
                             <span>{{ store.storeAddress }}</span>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
 
         <!-- 沒有收藏資料 -->
         <div v-else class="text-muted">目前沒有收藏。</div>
-
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import api from '@/plugins/axios'
 import noImage from '@/assets/images/no_image_logo.png'
 import dayjs from 'dayjs'
@@ -68,14 +84,57 @@ dayjs.locale('zh-tw')
 
 // 狀態
 const favoriteStores = ref([]);
-const errorMsg = ref('');
 const auth = useAuthStore();
-const memberId = auth.profile?.memberId;
-
+const memberId = computed(() => auth.profile?.memberId);
 const router = useRouter();
+
+// 監聽 memberId 變化（登入後再載入）
+watch(memberId, async (id) => {
+    if (id) {
+        await fetchFavorites();
+    } else if (auth.token) {
+        // 有 token 代表可能還在補 profile → 延遲觀察
+        setTimeout(() => {
+            if (!auth.profile) {
+                ElMessage.warning('尚未登入，無法查看收藏');
+            }
+        }, 500); // 延遲 0.5 秒觀察是否補成功
+    } else {
+        ElMessage.warning('尚未登入，無法查看收藏');
+    }
+}, { immediate: true }); // 立即執行一次（搭配刷新）
 
 function goStoreDetail(storeId) {
     router.push({ name: 'Menu', params: { id: storeId } })
+}
+
+// 排序條件
+const sortBy = ref('nameAsc');
+
+// 排序後的收藏清單
+const sortedFavorites = computed(() => {
+    return [...favoriteStores.value].sort((a, b) => {
+        switch (sortBy.value) {
+            case 'nameAsc':
+                return a.storeName.localeCompare(b.storeName);
+            case 'nameDesc':
+                return b.storeName.localeCompare(a.storeName);
+            case 'ratingDesc':
+                return (b.rating || 0) - (a.rating || 0);
+            case 'ratingAsc':
+                return (a.rating || 0) - (b.rating || 0);
+            default:
+                return 0;
+        }
+    });
+});
+
+function toggleSort(type) {
+    if (type === 'name') {
+        sortBy.value = sortBy.value === 'nameAsc' ? 'nameDesc' : 'nameAsc';
+    } else if (type === 'rating') {
+        sortBy.value = sortBy.value === 'ratingAsc' ? 'ratingDesc' : 'ratingAsc';
+    }
 }
 
 // 轉換成「x 天前」
@@ -87,7 +146,7 @@ function formatRelativeTime(time) {
 // 撈收藏清單
 async function fetchFavorites() {
     try {
-        const res = await api.get(`/api/favorites/members/${memberId}`)
+        const res = await api.get(`/api/favorites/members/${memberId.value}`)
         let result = []
 
         if (Array.isArray(res.data)) {
@@ -112,7 +171,7 @@ async function fetchFavorites() {
 async function toggleFavorite(store) {
     try {
         const res = await api.post('/api/favorites/toggle', {
-            memberId: memberId,
+            memberId: memberId.value,
             storeId: store.storeId
         })
         store.isFavorite = res.data.favorited // 後端回傳 true/false，直接切換
@@ -130,13 +189,6 @@ function handleImageError(e) {
     e.target.src = noImage
 }
 
-onMounted(() => {
-    if (memberId) {
-        fetchFavorites()
-    } else {
-        ElMessage.warning('尚未登入，無法查看收藏')
-    }
-})
 </script>
 
 <style scoped>

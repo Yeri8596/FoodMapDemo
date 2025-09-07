@@ -97,7 +97,6 @@ import { ref, onMounted } from 'vue'
 
 // pinia auth store（抓登入者 storeId）
 const authStore = useAuthStore();
-const storeId = authStore.userId;
 
 // 評論資料
 const reviews = ref([])
@@ -125,7 +124,6 @@ async function fetchReviews() {
                 page: page.value,
                 size: 5,
                 sort: sort.value,
-                storeId: storeId
             }
         })
 

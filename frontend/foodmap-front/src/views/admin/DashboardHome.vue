@@ -79,18 +79,13 @@
                                 <button type="button" class="btn btn-primary" @click="submitAddForm">確認新增</button>
                             </template>
                         </Modal>
+                        <button type="button" class="list-group-item list-group-item-action d-flex align-items-center"
+                            :disabled="isTogglingOpen" @click="toggleOpenStatus">
+                            <i class="bi me-2" :class="openActionIcon"></i>
+                            {{ openActionText }}
+                        </button>
+                        <router-link to="/store/reviews" custom v-slot="{ navigate }">
                             <button type="button"
-                                class="list-group-item list-group-item-action d-flex align-items-center"
-                                :disabled="isTogglingOpen" @click="toggleOpenStatus">
-                                <i class="bi me-2" :class="openActionIcon"></i>
-                                {{ openActionText }}
-                            </button>
-                        <router-link
-                            to="/store/reviews"
-                            custom
-                            v-slot="{ navigate }">
-                            <button
-                                type="button"
                                 class="list-group-item list-group-item-action d-flex align-items-center"
                                 @click="navigate">
                                 <i class="bi bi-chat-dots me-2"></i> 回覆顧客評論
@@ -251,8 +246,7 @@ export default {
         // 平均評分
         async getAverageRating() {
             try {
-                const storeId = 1; // TODO: 之後改成登入店家的 ID
-                const res = await api.get(`/api/reviews/store/${storeId}/average-rating`);
+                const res = await api.get('/api/reviews/store/average-rating');
 
                 // 支援兩種格式：純數字 or { success, data }
                 if (typeof res.data === "number") {

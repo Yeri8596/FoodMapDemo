@@ -23,7 +23,7 @@ async function onSubmit() {
     try {
         await auth.storeLogin(account.value, password.value, userType.value);
         router.push('/admin'); // 成功導回首頁（依你路由調整）
-        const response = await auth.login(account.value, password.value, userType.value);
+        // const response = await auth.login(account.value, password.value, userType.value);
         // console.log('檢查token回傳',response);
         // const { token, email, userId, userType: serverUserType } = response.data
         // localStorage.setItem('jwt_token', token)
@@ -31,7 +31,7 @@ async function onSubmit() {
         // localStorage.setItem('userId', userId)
         // localStorage.setItem('userType', serverUserType)
 
-        router.push('/'); // 成功導回首頁（依你路由調整）
+        // router.push('/'); // 成功導回首頁（依你路由調整）
     } catch (e) {
         err.value = e?.message || '登入失敗';
     } finally {
@@ -67,11 +67,11 @@ async function onSubmit() {
                 {{ loading ? '登入中…' : '登入' }}
             </button>
 
-    <!-- ★ 新增：註冊導引 -->
-    <div class="register-cta">
-        <span>還沒成為會員？</span>
-        <RouterLink class="link-btn" to="/login/StoreRegister">前往註冊</RouterLink>
-    </div>
+            <!-- ★ 新增：註冊導引 -->
+            <div class="register-cta">
+                <span>還沒成為會員？</span>
+                <RouterLink class="link-btn" to="/login/StoreRegister">前往註冊</RouterLink>
+            </div>
 
             <p v-if="err" class="error">{{ err }}</p>
 

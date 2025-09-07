@@ -65,9 +65,11 @@ export const useReservationStore = defineStore("reservation", () => {
         return data;
     }
 
-    // 取消訂位（軟刪除）
+    // 取消訂位（會員端使用 → 將狀態改為 "取消訂位"）
     async function cancelReservation(id) {
-        const { data } = await axiosapi.put(`/api/reservations/${id}/cancel`);
+        const { data } = await axiosapi.put(`/api/reservations/${id}`, {
+            reservationStatus: "取消訂位"
+        });
         return data;
     }
 

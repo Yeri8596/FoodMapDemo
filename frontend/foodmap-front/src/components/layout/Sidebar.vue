@@ -55,6 +55,11 @@
                     </li>
                 </ul>
             </li>
+
+            <!-- 訂位管理 -->
+            <li class="nav-item">
+                <RouterLink to="/admin/storeadminreservations" class="nav-link">訂位管理</RouterLink>
+            </li>
         </ul>
     </nav>
 </template>

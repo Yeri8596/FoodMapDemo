@@ -141,11 +141,18 @@ public class ReservationService {
 	/**
 	 * 將訂位狀態改為「已訂位」
 	 */
-	public Optional<Reservations> confirm(Integer reservationId) {
+	public Optional<Reservations> confirm(Integer reservationId, Integer storeId) {
 		Optional<Reservations> op = reservationRepo.findById(reservationId);
 		if (op.isPresent()) {
 			Reservations reservations = op.get();
+
+			// 驗證此訂位的 storeId 是否符合
+			Integer reservationStoreId = reservations.getStore().getId();
+			if (!reservationStoreId.equals(storeId)) {
+				return Optional.empty();
+			}
 			reservations.setReservationStatus("已訂位");
+			
 			return Optional.of(reservationRepo.save(reservations));
 		}
 		return Optional.empty();
@@ -154,11 +161,18 @@ public class ReservationService {
 	/**
 	 * 將訂位狀態改為「取消訂位」
 	 */
-	public Optional<Reservations> cancel(Integer reservationId) {
+	public Optional<Reservations> cancel(Integer reservationId, Integer storeId) {
 		Optional<Reservations> op = reservationRepo.findById(reservationId);
 		if (op.isPresent()) {
 			Reservations reservations = op.get();
+
+			// 驗證該訂位是否屬於此店家
+			Integer reservationStoreId = reservations.getStore().getId();
+			if (!reservationStoreId.equals(storeId)) {
+				return Optional.empty();
+			}
 			reservations.setReservationStatus("取消訂位");
+			
 			return Optional.of(reservationRepo.save(reservations));
 		}
 		return Optional.empty();
@@ -255,6 +269,7 @@ public class ReservationService {
 		dto.setMemberId(reservation.getMember().getMemberId());
 		dto.setStoreId(reservation.getStore().getId());
 		dto.setStoreName(reservation.getStore().getName());
+		dto.setMemberName(reservation.getMember().getName());
 		dto.setReservationTime(reservation.getReservationTime());
 		dto.setReservationPeople(reservation.getReservationPeople());
 		dto.setReservationNote(reservation.getReservationNote());

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ispan.foodmap_final.dto.review.MemberReviewResponseDto;
 import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
+import com.ispan.foodmap_final.dto.review.StoreReviewSummaryDto;
 import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.Reviews;
@@ -395,6 +396,21 @@ public class ReviewService {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * 查詢某店家：有效留言數 + 平均評分
+	 */
+	@Transactional(readOnly = true)
+	public StoreReviewSummaryDto getReviewSummaryByStore(Integer storeId) {
+		Double avg = reviewsRepo.findAverageRatingByStoreId(storeId);
+		Long count = reviewsRepo.countActiveReviewsByStoreId(storeId);
+
+		StoreReviewSummaryDto dto = new StoreReviewSummaryDto();
+		dto.setAverageRating(avg != null ? Math.round(avg * 10.0) / 10.0 : 0.0);
+		dto.setActiveReviewCount(count != null ? count : 0L);
+
+		return dto;
 	}
 
 	// 把 entity 轉成 dto
