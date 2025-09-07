@@ -21,7 +21,7 @@
                     class="nav-link d-flex justify-content-between align-items-center">
                     <span><i class="bi bi-check-circle-fill me-2"></i> 店家審核</span>
                     <span v-if="badgeStore.pending > 0" class="badge bg-danger rounded-pill">{{ badgeStore.pending
-                    }}</span>
+                        }}</span>
                 </RouterLink>
             </li>
             <li class="nav-item">
@@ -32,6 +32,11 @@
             <li class="nav-item">
                 <RouterLink to="/super-admin/storeManagement" class="nav-link">
                     <i class="bi bi-shop-window me-2"></i> 店家管理
+                </RouterLink>
+            </li>
+            <li class="nav-item">
+                <RouterLink to="/super-admin/AdminOrders" class="nav-link">
+                    <i class="bi bi-chat-dots me-2"></i> 訂單管理
                 </RouterLink>
             </li>
             <li class="nav-item">
