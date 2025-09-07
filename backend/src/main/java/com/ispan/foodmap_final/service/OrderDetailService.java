@@ -12,7 +12,6 @@ import com.ispan.foodmap_final.model.OrderDetails;
 import com.ispan.foodmap_final.repository.OrderDetailsRepository;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ProductsRespository;
-import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class OrderDetailService {

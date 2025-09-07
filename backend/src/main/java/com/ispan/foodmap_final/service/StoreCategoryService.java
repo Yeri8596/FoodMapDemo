@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.StoreCategory;
 import com.ispan.foodmap_final.repository.StoreCategoryRepository;
-import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class StoreCategoryService {

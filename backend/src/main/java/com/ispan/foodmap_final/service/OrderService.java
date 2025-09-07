@@ -34,7 +34,6 @@ import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
-import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class OrderService {

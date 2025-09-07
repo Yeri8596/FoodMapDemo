@@ -18,7 +18,6 @@ import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.ProductCategoryRepository;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
-import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class ProductsService {
@@ -158,15 +157,6 @@ public class ProductsService {
 		return result.stream().map(this::convertToDto).collect(Collectors.toList());
 	}
 
-	public List<ProductsDto> searchProductsInStore(Integer storsId, Integer categoryId, String keyword) {
-		Integer storeId = AuthUtils.getCurrentStoreId();
-
-		List<Products> products = productsRepo.searchInStore(storeId, categoryId, keyword);
-
-		// 將查詢結果轉換成 DTO
-		return products.stream().map(this::convertToDto) // 假設您有 convertToDto 方法
-				.collect(Collectors.toList());
-	}
 
 	// 編輯店家底下的產品
 	public Products editProductById(Integer storeId, Integer id, ProductsDto productsDto, MultipartFile image)

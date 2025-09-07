@@ -192,10 +192,10 @@ export default {
     methods: {
         // 把初始化流程整合
         async initDashboard() {
+            await this.fetchOpenStatus();
             await this.fetchDashboardData();
             await this.getAverageRating();
             await this.getProductCategories();
-            await this.fetchOpenStatus();
         },
 
         // 總覽數據
@@ -291,10 +291,19 @@ export default {
         //營業狀態
         async fetchOpenStatus() {
             try {
-                const { data } = await api.get('/api/stores/GET/status');
-                this.isOpen = !!data.open;
+                const resp = await api.get('/api/stores/GET/status', {
+                headers: { 'Cache-Control': 'no-cache' },
+                });
+                const d = resp.data;
+
+                // 兼容兩種回傳形狀：{ open, published } 或 { isOpen: { open, published } }
+                const payload = d?.isOpen ?? d;
+
+                this.isOpen = !!payload?.open;
+                this.isPublished = !!payload?.published;
             } catch (e) {
                 console.error('讀取營業狀態失敗', e);
+                this.isOpen = false; // 安全預設
             }
         },
 

@@ -20,6 +20,7 @@ import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
 import com.ispan.foodmap_final.dto.store.StoreApprovalDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
+import com.ispan.foodmap_final.dto.store.StoreStatusDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.Orders;
 import com.ispan.foodmap_final.model.StoreCategory;
@@ -370,11 +371,17 @@ public class StoresService {
 	
 	
 	// 查看目前營業狀態
-	public boolean isStoreOpen(Integer storeId) {
+	public StoreStatusDto isStoreOpen(Integer storeId) {
 	    Stores stores = storesRepo.findById(storeId)
 	        .orElseThrow(() -> new NoSuchElementException("找不到此店家ID: " + storeId));
-	    // ★ 避免 NULL 被自動拆箱
-	    return Boolean.TRUE.equals(stores.getOpenStatus());
+	    
+	    boolean published = stores.getApprovalStatus() == Stores.ApprovalStatus.Approved;
+	    boolean effectiveOpen = published && Boolean.TRUE.equals(stores.getOpenStatus());
+
+	    StoreStatusDto dto = new StoreStatusDto();
+	    dto.published = published;
+	    dto.open = effectiveOpen;
+	    return dto;
 	}
 	
 	//恢復營業
