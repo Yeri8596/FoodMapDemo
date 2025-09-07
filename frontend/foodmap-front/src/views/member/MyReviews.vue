@@ -2,10 +2,26 @@
     <div class="container my-5">
         <h2 class="fw-bold mb-4">我的評論</h2>
 
-        <!-- 隱藏已刪除的評論 開關 -->
-        <div class="form-check form-switch mb-3">
-            <input class="form-check-input" type="checkbox" id="hideDeleted" v-model="hideDeleted" />
-            <label class="form-check-label" for="hideDeleted">隱藏已刪除的評論</label>
+        <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+            <!-- 左側：兩個排序按鈕 -->
+            <div class="d-flex gap-2">
+                <el-button @click="toggleSort('rating')" size="small" round plain>
+                    評分排序
+                    <i
+                        :class="sortBy === 'ratingAsc' ? 'bi bi-caret-up-fill' : sortBy === 'ratingDesc' ? 'bi bi-caret-down-fill' : ''"></i>
+                </el-button>
+                <el-button @click="toggleSort('date')" size="small" round plain>
+                    留言時間排序
+                    <i
+                        :class="sortBy === 'dateAsc' ? 'bi bi-caret-up-fill' : sortBy === 'dateDesc' ? 'bi bi-caret-down-fill' : ''"></i>
+                </el-button>
+            </div>
+
+            <!-- 右側：隱藏開關 -->
+            <div class="form-check form-switch mt-1">
+                <input class="form-check-input" type="checkbox" id="hideDeleted" v-model="hideDeleted" />
+                <label class="form-check-label" for="hideDeleted">隱藏已刪除的評論</label>
+            </div>
         </div>
 
         <!-- 有評論資料 -->
@@ -24,7 +40,7 @@
                 <!-- 使用 transition-group 加上動畫 -->
                 <transition-group tag="tbody" name="fade-slide">
                     <!-- 有效評論 -->
-                    <tr v-for="r in activeReviews" :key="r.reviewId">
+                    <tr v-for="r in sortedActiveReviews" :key="r.reviewId">
                         <td>{{ formatDate(r.createdAt) }}</td>
                         <td>{{ r.storeName }}</td>
                         <td>
@@ -108,6 +124,28 @@ const reviewStore = useReviewStore();
 const hideDeleted = ref(false);
 const isEditVisible = ref(false);
 const editForm = ref({ reviewId: null, content: '', rating: 0 });
+
+const sortBy = ref('dateDesc'); // 預設「時間 新 → 舊」
+
+// 排序後的評論清單（只處理 activeReviews）
+const sortedActiveReviews = computed(() => {
+    return [...activeReviews.value].sort((a, b) => {
+        if (sortBy.value === 'ratingAsc') return a.rating - b.rating;
+        if (sortBy.value === 'ratingDesc') return b.rating - a.rating;
+        if (sortBy.value === 'dateAsc') return new Date(a.createdAt) - new Date(b.createdAt);
+        if (sortBy.value === 'dateDesc') return new Date(b.createdAt) - new Date(a.createdAt);
+        return 0;
+    });
+});
+
+// 切換排序方向
+function toggleSort(type) {
+    if (type === 'rating') {
+        sortBy.value = sortBy.value === 'ratingAsc' ? 'ratingDesc' : 'ratingAsc';
+    } else if (type === 'date') {
+        sortBy.value = sortBy.value === 'dateAsc' ? 'dateDesc' : 'dateAsc';
+    }
+}
 
 onMounted(async () => {
     const memberId = auth.profile?.memberId || auth.memberId;
