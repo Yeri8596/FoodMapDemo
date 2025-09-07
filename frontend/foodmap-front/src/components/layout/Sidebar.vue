@@ -65,34 +65,57 @@
 </template>
 
 <script>
-import { mapState } from 'pinia';
-import { useBadgeStore } from '@/stores/badge';
+import axios from '@/plugins/axios'
+import { mapState, mapActions } from 'pinia'
+import { useBadgeStore } from '@/stores/badge'
 
 export default {
-    name: 'AppSidebar',
-    data() {
-        return {
-            // 用來追蹤當前哪個子選單是展開的
-            openMenu: null,
-        };
+  name: 'AppSidebar',
+  data() {
+    return {
+      openMenu: null,
+      _poller: null, // setInterval id
+    }
+  },
+  computed: {
+    // ← 從 Pinia 讀 pending（不再用本地 data 的 pending）
+    ...mapState(useBadgeStore, ['pending']),
+  },
+  methods: {
+    ...mapActions(useBadgeStore, ['setPending']),
+    toggleMenu(menuName) {
+      this.openMenu = this.openMenu === menuName ? null : menuName
     },
-    computed: {
-        // 會得到 this.pending（數字）
-        ...mapState(useBadgeStore, ['pending']),
-    },
-    methods: {
-        // 點擊主選單時，切換對應子選單的展開/收合狀態
-        toggleMenu(menuName) {
-            if (this.openMenu === menuName) {
-                this.openMenu = null; // 如果點擊的是已經展開的，就收合
-            } else {
-                this.openMenu = menuName; // 否則就展開點擊的那個
-            }
-        },
-    },
-};
-</script>
+    // ✅ 用後端真實數據初始化 / 更新徽章
+    async fetchBadges() {
+      try {
+        // 建議由你的 dashboard 或「今日訂單」API 取值
+        // 1) 直接拿 pendingOrders：
+        const { data } = await axios.get('/api/stores/GET/dashboard')
+        const n = Number(data?.pendingOrders) || 0
 
+        // 若你希望「可接單＝Pending + Paid」且 dashboard 沒算，也可改打今日訂單，前端自行統計：
+        // const { data } = await axios.get('/api/stores/GET/today/orders')
+        // const n = Array.isArray(data) ? data.filter(o => ['Pending','Paid'].includes(o.status)).length : 0
+
+        this.setPending(n)
+      } catch (e) {
+        // 失敗時避免亂數或殘值
+        this.setPending(0)
+        // console.error('fetchBadges failed:', e)
+      }
+    },
+  },
+  async mounted() {
+    await this.fetchBadges()                         // 首次載入抓一次真正數字
+    this._poller = setInterval(this.fetchBadges, 15000) // 每 15 秒輪詢更新
+  },
+  beforeUnmount() {
+    clearInterval(this._poller)
+    this._poller = null
+  },
+}
+</script>
 <style>
 :root {
     --sidebar-bg-color: #fff9e6;

@@ -2,51 +2,60 @@
     <div>
         <h1 class="h2">總覽</h1>
         <p class="text-muted">歡迎回來！這裡是您今日的店家營運狀況摘要。</p>
-
-        <!-- 營業額 -->
         <div class="row g-4 mt-4">
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-cash-coin fs-1 text-success"></i>
-                        <h6 class="card-title text-muted mt-3">今日營業額</h6>
-                        <p class="card-text fs-4 fw-bold">NT$ {{ summary.revenue }}</p>
-                    </div>
+        <!-- 營業額 -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 dashboard-card">
+                <div class="card-body text-center">
+                <i class="bi bi-cash-coin fs-1 text-success"></i>
+                <h6 class="card-title text-muted mt-3">今日營業額</h6>
+                <p class="card-text fs-4 fw-bold">NT$ {{ summary.revenue }}</p>
                 </div>
             </div>
+        </div>
 
             <!-- 訂單數 -->
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-receipt fs-1 text-primary"></i>
-                        <h6 class="card-title text-muted mt-3">今日訂單數</h6>
-                        <p class="card-text fs-4 fw-bold">{{ summary.orders }}</p>
-                    </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 dashboard-card">
+                <div class="card-body text-center">
+                <i class="bi bi-receipt fs-1 text-primary"></i>
+                <h6 class="card-title text-muted mt-3">今日訂單數</h6>
+                <p class="card-text fs-4 fw-bold">{{ summary.orders }}</p>
                 </div>
             </div>
+        </div>
 
             <!-- 待處理訂單 -->
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 bg-warning bg-opacity-10 border-warning">
-                    <div class="card-body text-center">
-                        <i class="bi bi-bell-fill fs-1 text-warning"></i>
-                        <h6 class="card-title text-muted mt-3">待處理訂單</h6>
-                        <p class="card-text fs-4 fw-bold">{{ summary.pendingOrders }}</p>
-                    </div>
-                </div>
+        <div class="col-md-6 col-lg-3">
+        <RouterLink
+            to="/admin/storeadminorders"
+            class="card h-100 dashboard-card is-clickable text-reset text-decoration-none bg-warning bg-opacity-10 border-warning"
+            aria-label="前往接單頁"
+        >
+        <div class="card-body text-center">
+            <i class="bi bi-bell-fill fs-1 text-warning"></i>
+            <h6 class="card-title text-muted mt-3">待處理訂單</h6>
+            <p class="card-text fs-4 fw-bold">{{ summary.pendingOrders }}</p>
             </div>
+        </RouterLink>
+        </div>
 
             <!-- 平均顧客評價 -->
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-star-half fs-1 text-info"></i>
-                        <h6 class="card-title text-muted mt-3">平均顧客評價</h6>
-                        <p class="card-text fs-4 fw-bold">{{ summary.rating }} ★</p>
-                    </div>
+        <div class="col-md-6 col-lg-3">
+            <div
+                class="card h-100 dashboard-card is-clickable"
+                role="button"
+                aria-label="前往評論管理頁"
+                @click="$router.push('/store/reviews')"
+            >
+                <div class="card-body text-center">
+                <i class="bi bi-star-half fs-1 text-info"></i>
+                <h6 class="card-title text-muted mt-3">平均顧客評價</h6>
+                <p class="card-text fs-4 fw-bold">{{ summary.rating }} ★</p>
                 </div>
             </div>
+        </div>
+        </div>
         </div>
 
         <div class="row g-4 mt-4">
@@ -106,7 +115,6 @@
                 </div>
             </div>
         </div>
-    </div>
 </template>
 
 <script>
@@ -114,8 +122,9 @@ import api from '@/plugins/axios'
 import Swal from 'sweetalert2'
 import Modal from '@/components/Modal.vue'
 import AddProductForm from '@/components/products/AddProductForm.vue'
-import { useBadgeStore } from '@/stores/badge';
 import Chart from 'chart.js/auto'
+import { onMounted, onUnmounted } from 'vue'
+
 
 export default {
     name: 'DashboardHome',
@@ -155,17 +164,20 @@ export default {
     mounted() {
         this.initDashboard();
         this.$nextTick(() => this.loadSalesChart())
+
     },
+
+    
 
     // 切頁回來（keep-alive）會跑 activated
     activated() {
         this.initDashboard();
         this.loadSalesChart()
-
     },
 
     beforeUnmount() {              // ✅ 組件卸載時銷毀圖表
         if (this.chart) this.chart.destroy()
+
     },
 
     deactivated() {                // ✅ keep-alive 離開時銷毀，避免重複綁定
@@ -175,10 +187,10 @@ export default {
     methods: {
         // 把初始化流程整合
         async initDashboard() {
+            await this.fetchOpenStatus();
             await this.fetchDashboardData();
             await this.getAverageRating();
             await this.getProductCategories();
-            await this.fetchOpenStatus();
         },
 
         // 總覽數據
@@ -186,11 +198,8 @@ export default {
         async fetchDashboardData() {
             this.isLoading = true
             try {
-                const { data } = await api.get('/api/stores/dashboard')
+                const { data } = await api.get('/api/stores/GET/dashboard')
                 this.summary = { ...this.summary, ...data }
-                const badge = useBadgeStore()
-                badge.setPending(this.summary.pendingOrders)
-                console.log('📌 設定 badge 數量為：', this.summary.pendingOrders)
 
             } catch (err) {
                 console.error('載入總覽數據失敗:', err)
@@ -276,10 +285,19 @@ export default {
         //營業狀態
         async fetchOpenStatus() {
             try {
-                const { data } = await api.get('/api/stores/GET/status');
-                this.isOpen = !!data.open;
+                const resp = await api.get('/api/stores/GET/status', {
+                headers: { 'Cache-Control': 'no-cache' },
+                });
+                const d = resp.data;
+
+                // 兼容兩種回傳形狀：{ open, published } 或 { isOpen: { open, published } }
+                const payload = d?.isOpen ?? d;
+
+                this.isOpen = !!payload?.open;
+                this.isPublished = !!payload?.published;
             } catch (e) {
                 console.error('讀取營業狀態失敗', e);
+                this.isOpen = false; // 安全預設
             }
         },
 
@@ -356,3 +374,24 @@ export default {
     }
 }
 </script>
+
+<style scoped>
+
+.dashboard-card {
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease;
+  border-radius: 12px;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+  background-color: #fffdf8; /* 微亮 */
+}
+
+.is-clickable { cursor: pointer; }
+.is-clickable:hover {
+  box-shadow: 0 10px 28px rgba(0,0,0,.12);
+  border-color: #ffd666;     /* 讓可點擊的卡片 hover 更明顯 */
+}
+
+</style>

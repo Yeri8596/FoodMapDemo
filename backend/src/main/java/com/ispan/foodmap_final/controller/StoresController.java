@@ -27,6 +27,7 @@ import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
+import com.ispan.foodmap_final.dto.store.StoreStatusDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.repository.StoresRepository;
@@ -199,13 +200,13 @@ public class StoresController {
 		return ResponseEntity.notFound().build();
 	}
 
-	@GetMapping("/dashboard")
+	@GetMapping("/GET/dashboard")
 	@Operation(summary = "店家後台首頁顯示數據", description = "店家後台首頁顯示數據")
 	@ApiResponse(responseCode = "200", description = "店家後台首頁顯示數據成功")
 	public ResponseEntity<?> getDashboardSummary(HttpServletRequest request) {
-
+		Integer storeId = (Integer) request.getAttribute("storeId");
+		System.out.println("storeId:"+storeId);
 		try {
-			Integer storeId = (Integer) request.getAttribute("storeId");
 			DashboardSummaryDto summary = storesService.getSummary(storeId);
 			return ResponseEntity.ok(summary);
 		} catch (Exception e) {
@@ -289,14 +290,13 @@ public class StoresController {
 
 	// 查看DB目前狀態並帶回前端
 	@GetMapping("/GET/status")
-	public ResponseEntity<Map<String, Object>> getStoreStatus(HttpServletRequest request) {
-		Integer storeId = (Integer) request.getAttribute("storeId");
-		if (storeId == null) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-					.body(Map.of("message", "缺少 storeId（請確認已登入且 token 內含 store_id）"));
-		}
-		boolean isOpen = storesService.isStoreOpen(storeId);
-		return ResponseEntity.ok(Map.of("isOpen", isOpen));
+	public ResponseEntity<StoreStatusDto> getStoreStatus(HttpServletRequest request) {
+		  Integer storeId = (Integer) request.getAttribute("storeId");
+		    if (storeId == null) {
+		        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		    }
+		    StoreStatusDto status = storesService.isStoreOpen(storeId);
+		    return ResponseEntity.ok(status);
 	}
 
 	// 店家恢復營業

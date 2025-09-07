@@ -23,7 +23,11 @@
             <td>{{ String(o.orderTime).slice(0,16) }}</td>
             <td>{{ String(o.pickupDate).slice(0,10) }}</td>
             <td>{{ String(o.pickupTime).slice(0,5) }}</td>
-            <td>{{ statusMap[o.status] }}</td>
+            <td>
+                <span :class="['status-badge', statusClass(o.status)]">
+                    {{ statusMap[o.status] }}
+                </span>
+            </td>
             <td>
             <button class="btn btn-sm btn-outline-primary" @click="openDetails(o)">
                 查看明細
@@ -31,7 +35,7 @@
             </td>
         </tr>
         <tr v-if="orders.length===0">
-            <td colspan="7" class="text-center text-muted">目前沒有訂單</td>
+            <td colspan="8" class="text-center text-muted">目前沒有訂單</td>
         </tr>
         </tbody>
     </table>
@@ -79,7 +83,7 @@
             <button class="btn btn-secondary" @click="closeDetails">關閉</button>
             <button
             class="btn-confirm"
-            v-if="activeOrder?.status === 'Pending'"
+            v-if="canAccept(activeOrder?.status)"
             :disabled="acceptLoading"
             @click="acceptInModal"
             >
@@ -99,7 +103,7 @@ import { useBadgeStore } from '@/stores/badge';
 
 const orders = ref([]);
 const loading = ref(false);
-
+const canAccept = (status) => ['Pending', 'Paid'].includes(status)
 // 明細 modal 的狀態
 const showDetail = ref(false);
 const detailLoading = ref(false);
@@ -112,6 +116,24 @@ const statusMap = {
     Completed: "已完成",
     Cancelled: "已取消"
 };
+
+//狀態顏色
+const statusClass = (status) => {
+    switch (status) {
+        case 'Pending':        // 待確認 / 待付款
+        return 'status-pending'
+        case 'Paid':           // 已付款
+        return 'status-paid'
+        case 'StoreConfirmed': // 商家已確認
+        return 'status-confirmed'
+        case 'Completed':      // 已完成
+        return 'status-completed'
+        case 'Cancelled':      // 已取消
+        return 'status-cancelled'
+        default:
+        return 'status-default'
+    }
+}
 
 const orderDetails = ref([]);         //明細列表
 const detailTotal = computed(() =>
@@ -130,7 +152,7 @@ const loadMyOrders = async () => {
         orders.value = Array.isArray(data) ? data : [];
 
         // ✅ 設定待付款的數量進 badgeStore
-        badgeStore.setPending(orders.value.filter(o => o.status === 'Pending').length);
+        badgeStore.setPending(orders.value.filter(o => canAccept(o.status)).length);
     } finally {
         loading.value = false;
     }
@@ -161,6 +183,7 @@ const acceptInModal = async () => {
     acceptLoading.value = true;
     try {
     const id = activeOrder.value.orderId;
+    const prevStatus = activeOrder.value.status;
     const { data } = await axios.put(`/api/stores/orders/${id}/accept`);
     // 後端若回傳新狀態就用它；否則直接設為 StoreConfirmed
     const newStatus = data?.status ?? 'StoreConfirmed';
@@ -169,7 +192,7 @@ const acceptInModal = async () => {
     activeOrder.value.status = newStatus;
     const row = orders.value.find(o => o.orderId === id);
     if (row) row.status = newStatus;
-    if (newStatus !== 'Pending') {
+    if (canAccept(prevStatus)) {
     badgeStore.decPending(); // 自動減少 1
     }
     } catch (e) {
@@ -258,6 +281,43 @@ onMounted(loadMyOrders);
     background: #e02458; 
 }
 
+.status-badge {
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-block;
+}
+
+.status-pending {
+  color: #d48806;  /* 橘黃色字 */
+  font-weight: 600;
+}
+
+.status-paid {
+  color: #722ed1;  /* 紫色字 */
+  font-weight: 600;
+}
+
+.status-confirmed {
+  color: #1890ff;  /* 藍色字 */
+  font-weight: 600;
+}
+
+.status-completed {
+  color: #52c41a;  /* 綠色字 */
+  font-weight: 600;
+}
+
+.status-cancelled {
+  color: #8c8c8c;  /* 灰色字 */
+  font-weight: 600;
+}
+
+.status-default {
+  color: #595959;  /* 預設灰 */
+  font-weight: 600;
+}
 table tfoot td { border-top: 2px solid #eee; }
 
 @keyframes popup { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }

@@ -8,6 +8,7 @@ import { ElMessage } from 'element-plus';
 import { useSearchStore } from "@/stores/searchStore";
 import { storeToRefs } from 'pinia';
 
+
 // 存放店家資料
 const stores = ref([]);
 
