@@ -27,4 +27,8 @@ public interface ReviewsRepository extends JpaRepository<Reviews, Integer> {
 
 	// 可檢查同一張訂單是否已經被評論過
 	boolean existsByOrder_Id(Integer orderId);
+
+	// 評論數量（只算有效）
+	@Query("SELECT COUNT(r) FROM Reviews r WHERE r.stores.id = :storeId AND r.isActive = true")
+	Long countActiveReviewsByStoreId(@Param("storeId") Integer storeId);
 }

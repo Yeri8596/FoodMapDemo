@@ -46,19 +46,24 @@
                             </span>
                         </td>
                         <td>
-                            <!-- 編輯按鈕 -->
-                            <el-button class="custom-edit-btn" size="small" round
-                                :disabled="res.reservationStatus === '正在取消...'" @click="openEdit(res)">
-                                <i class="bi bi-pencil me-1"></i> 編輯
-                            </el-button>
+                            <!-- 只允許「待確認」狀態可編輯與取消 -->
+                            <template v-if="res.reservationStatus === '待確認'">
+                                <!-- 編輯按鈕 -->
+                                <el-button class="custom-edit-btn" size="small" round @click="openEdit(res)">
+                                    <i class="bi bi-pencil me-1"></i> 編輯
+                                </el-button>
 
-                            <!-- 取消按鈕 -->
-                            <el-button class="custom-delete-btn" size="small" round
-                                :disabled="res.reservationStatus === '正在取消...'"
-                                @click="cancelWithAnimation(res.reservationId)">
-                                <i class="bi bi-x-circle me-1"></i> 取消
-                            </el-button>
+                                <!-- 取消按鈕 -->
+                                <el-button class="custom-delete-btn" size="small" round
+                                    @click="cancelWithAnimation(res.reservationId)">
+                                    <i class="bi bi-x-circle me-1"></i> 取消
+                                </el-button>
+                            </template>
 
+                            <!-- 其他狀態（例如「已訂位」、「正在取消...」）顯示無操作 -->
+                            <template v-else>
+                                <el-button type="info" size="small" plain round disabled>無操作</el-button>
+                            </template>
                         </td>
                     </tr>
 

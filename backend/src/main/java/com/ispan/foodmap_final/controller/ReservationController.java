@@ -22,6 +22,9 @@ import com.ispan.foodmap_final.dto.reservation.ReservationRequestDto;
 import com.ispan.foodmap_final.dto.reservation.ReservationResponseDto;
 import com.ispan.foodmap_final.model.Reservations;
 import com.ispan.foodmap_final.service.ReservationService;
+
+import jakarta.servlet.http.HttpServletRequest;
+
 import com.ispan.foodmap_final.dto.review.ApiResponse;
 
 @RestController
@@ -113,8 +116,11 @@ public class ReservationController {
 	 * 將訂位狀態改為「已訂位」
 	 */
 	@PutMapping("/{id}/confirm")
-	public ResponseEntity<ApiResponse<ReservationResponseDto>> confirmReservation(@PathVariable Integer id) {
-		Optional<Reservations> op = reservationService.confirm(id);
+	public ResponseEntity<ApiResponse<ReservationResponseDto>> confirmReservation(@PathVariable Integer id,
+			HttpServletRequest request) {
+		Integer storeId = (Integer) request.getAttribute("storeId");
+		
+		Optional<Reservations> op = reservationService.confirm(id, storeId);
 
 		if (op.isPresent()) {
 			ReservationResponseDto dto = reservationService.toDto(op.get());
@@ -128,8 +134,11 @@ public class ReservationController {
 	 * 將訂位狀態改為「取消訂位」
 	 */
 	@PutMapping("/{id}/cancel")
-	public ResponseEntity<ApiResponse<ReservationResponseDto>> cancelReservation(@PathVariable Integer id) {
-		Optional<Reservations> op = reservationService.cancel(id);
+	public ResponseEntity<ApiResponse<ReservationResponseDto>> cancelReservation(@PathVariable Integer id,
+			HttpServletRequest request) {
+		Integer storeId = (Integer) request.getAttribute("storeId");
+
+		Optional<Reservations> op = reservationService.cancel(id, storeId);
 
 		if (op.isPresent()) {
 			ReservationResponseDto dto = reservationService.toDto(op.get());

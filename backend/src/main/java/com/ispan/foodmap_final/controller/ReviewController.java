@@ -14,8 +14,11 @@ import com.ispan.foodmap_final.dto.review.PageResponse;
 import com.ispan.foodmap_final.dto.review.ReviewReplyRequestDto;
 import com.ispan.foodmap_final.dto.review.ReviewRequestDto;
 import com.ispan.foodmap_final.dto.review.ReviewResponseDto;
+import com.ispan.foodmap_final.dto.review.StoreReviewSummaryDto;
 import com.ispan.foodmap_final.model.Reviews;
 import com.ispan.foodmap_final.service.ReviewService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -133,9 +136,10 @@ public class ReviewController {
 	 */
 	@GetMapping("/store")
 	public ApiResponse<PageResponse<ReviewResponseDto>> getMyStoreReviews(@RequestParam(defaultValue = "0") int page,
-			@RequestParam(defaultValue = "5") int size, @RequestParam(defaultValue = "hot") String sort) {
+			@RequestParam(defaultValue = "5") int size, @RequestParam(defaultValue = "hot") String sort,
+			HttpServletRequest request) {
 
-		Integer storeId = com.ispan.foodmap_final.utils.AuthUtils.getCurrentStoreId();
+		Integer storeId = (Integer) request.getAttribute("storeId");
 		Page<ReviewResponseDto> reviewPage = reviewService.findByStoreId(storeId, page, size, sort);
 
 		PageResponse<ReviewResponseDto> dto = new PageResponse<>(reviewPage.getContent(), reviewPage.getNumber(),
@@ -150,8 +154,8 @@ public class ReviewController {
 	 * @return 平均評分（小數點一位）
 	 */
 	@GetMapping("/store/average-rating")
-	public ApiResponse<Double> getMyStoreAverageRating() {
-		Integer storeId = com.ispan.foodmap_final.utils.AuthUtils.getCurrentStoreId();
+	public ApiResponse<Double> getMyStoreAverageRating(HttpServletRequest request) {
+		Integer storeId = (Integer) request.getAttribute("storeId");
 		double avg = reviewService.getAverageRating(storeId);
 
 		if (avg > 0) {
@@ -206,6 +210,14 @@ public class ReviewController {
 		} else {
 			return ApiResponse.fail("目前尚無評分");
 		}
+	}
+
+	/**
+	 * 查詢某店家：有效留言數 + 平均評分
+	 */
+	@GetMapping("/store/{storeId}/summary")
+	public StoreReviewSummaryDto getStoreReviewSummary(@PathVariable Integer storeId) {
+		return reviewService.getReviewSummaryByStore(storeId);
 	}
 
 }

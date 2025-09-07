@@ -34,11 +34,9 @@ import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.OrdersRepositoy;
 import com.ispan.foodmap_final.repository.ProductsRespository;
 import com.ispan.foodmap_final.repository.StoresRepository;
-import com.ispan.foodmap_final.utils.AuthUtils;
 
 @Service
 public class OrderService {
-
 
 	// 放商業邏輯，不對資料庫下指令(DAO)
 
@@ -59,8 +57,6 @@ public class OrderService {
 
 	@Autowired
 	private Hashids hashids;
-
-
 
 	// 1. 新增訂單
 	// 價格計算、庫存檢查、建立實體並儲存到資料庫
@@ -174,13 +170,14 @@ public class OrderService {
 	// 多條件查詢
 	public Page<OrderResponseDto> findOrderCombined(Integer orderId, String storeNameLike, String productNameLike,
 			Orders.orderStatus status, LocalDateTime startDate, LocalDateTime endDate, Integer page, Integer size) {
-		
-		System.out.println("內層service//////"+orderId);
-		
+
+		System.out.println("內層service//////" + orderId);
+
 		if (storeNameLike != null && storeNameLike.trim().isEmpty()) {
 			storeNameLike = null;
-			
-		}		;
+
+		}
+		;
 		if (productNameLike != null && productNameLike.trim().isEmpty()) {
 			productNameLike = null;
 		}
@@ -215,13 +212,13 @@ public class OrderService {
 		if (decodeLongIds.length > 0) {
 			long originLongId = decodeLongIds[0];
 			Integer orderId = (int) originLongId;
-			
+
 			Optional<Orders> opOrders = orderRepo.findById(orderId);
 
 			return opOrders.map(OrderResponseDto::new);
 		}
-		 // 5. 如果解碼失敗（陣列長度為0），直接回傳空的 Optional
-	    return Optional.empty();
+		// 5. 如果解碼失敗（陣列長度為0），直接回傳空的 Optional
+		return Optional.empty();
 	}
 
 	// 查詢訂單by memberId
@@ -241,7 +238,6 @@ public class OrderService {
 		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return collect;
 	}
-	
 
 	// 0827新增：商家查詢今天以前的歷史訂單
 	public List<OrderResponseDto> findPastOrderByStoreId(Integer storeId) {
@@ -281,14 +277,14 @@ public class OrderService {
 	// 查詢訂單by orderId或店名(admin)
 	public List<OrderResponseDto> findOrderByIdOrStoreName(String hashId, String storeNameLike,
 			String productNameLike) {
-		
+
 		long[] decodeLongIds = hashids.decode(hashId);
 		Integer orderId = null;
 		if (decodeLongIds.length > 0) {
 			long originLongId = decodeLongIds[0];
 			orderId = (int) originLongId;
 		}
-		
+
 		List<Orders> orders = orderRepo.findOrdersByIdOrStoreName(orderId, storeNameLike, productNameLike);
 		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
 		return collect;
@@ -324,16 +320,16 @@ public class OrderService {
 	// 3.更新訂單狀態
 	@Transactional
 	public Orders updateStatus(String hashId, OrderStatusUpdateDto updateDto) {
-		
+
 		long[] decodeLongIds = hashids.decode(hashId);
 		Integer orderId = null;
 		if (decodeLongIds.length > 0) {
 			long originLongId = decodeLongIds[0];
 			orderId = (int) originLongId;
 		}
-		
+
 		Optional<Orders> opOrder = orderRepo.findById(orderId);
-		
+
 		if (!opOrder.isPresent()) {
 			throw new IllegalArgumentException("錯誤:輸入的訂單不得為空");
 		}
@@ -347,14 +343,14 @@ public class OrderService {
 	// 3.2 將訂單更新為Paid
 
 	public Orders markAsPaid(String hashId) {
-		
+
 		long[] decodeLongIds = hashids.decode(hashId);
 		Integer orderId = null;
 		if (decodeLongIds.length > 0) {
 			long originLongId = decodeLongIds[0];
 			orderId = (int) originLongId;
 		}
-		
+
 		Optional<Orders> opOrder = orderRepo.findById(orderId);
 		if (!opOrder.isPresent()) {
 			throw new IllegalArgumentException("錯誤:輸入的訂單不得為空");
@@ -367,15 +363,14 @@ public class OrderService {
 	// 4. 取消訂單
 	@Transactional
 	public Orders cancelOrder(String hashId) {
-		
+
 		long[] decodeLongIds = hashids.decode(hashId);
 		Integer orderId = null;
 		if (decodeLongIds.length > 0) {
 			long originLongId = decodeLongIds[0];
 			orderId = (int) originLongId;
 		}
-		
-		
+
 		Optional<Orders> opOrder = orderRepo.findById(orderId);
 		if (!opOrder.isPresent()) {
 			throw new IllegalArgumentException("錯誤:輸入的訂單不得為空");
@@ -394,14 +389,14 @@ public class OrderService {
 	// 5. 刪除訂單(軟刪除)
 	@Transactional
 	public Orders deleteOrdersById(String hashId) {
-		
+
 		long[] decodeLongIds = hashids.decode(hashId);
 		Integer orderId = null;
 		if (decodeLongIds.length > 0) {
 			long originLongId = decodeLongIds[0];
 			orderId = (int) originLongId;
 		}
-		
+
 		Optional<Orders> op = orderRepo.findById(orderId);
 		if (!op.isPresent()) {
 			throw new IllegalArgumentException("錯誤:查無此訂單");
@@ -414,29 +409,27 @@ public class OrderService {
 	}
 
 // 6. 可考慮付款完成後寄送email通知
-	
-	
-	
-	//查詢今日訂單 亭雅
-	public List<OrderResponseDto> getTodayOrders(Integer storeId) {
-		
-	        return orderRepo.findTodayOrders(storeId);
-	   }
 
-	//歷史訂單 亭雅
+	// 查詢今日訂單 亭雅
+	public List<OrderResponseDto> getTodayOrders(Integer storeId) {
+
+		return orderRepo.findTodayOrders(storeId);
+	}
+
+	// 歷史訂單 亭雅
 	public List<OrderResponseDto> getHistoryOrders(Integer storeId) {
-		
-	        return orderRepo.findHistoryOrders(storeId);
-	   }
-	
+
+		return orderRepo.findHistoryOrders(storeId);
+	}
+
 	// 查詢店家自有訂單 亭雅
 	public List<OrderResponseDto> findStoreOrder(Integer storeId) {
-		
+
 		List<Orders> orders = orderRepo.findOrdersByStoreId(storeId);
-		
+
 		List<OrderResponseDto> collect = orders.stream().map(OrderResponseDto::new).collect(Collectors.toList());
-			
-			return collect;
-		}
+
+		return collect;
+	}
 
 }
