@@ -2,6 +2,9 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import axiosapi from "@/plugins/axios";
+import VueRecaptcha from "vue3-recaptcha2";
+import { onMounted } from 'vue';
+
 
 const router = useRouter();
 
@@ -15,6 +18,7 @@ const address = ref("");             // 地址 (對應後端 address)
 const phone = ref("");               // 連絡電話 (對應後端 phone)
 const errorMessage = ref("");
 const submitting = ref(false);
+
 
 // 前端驗證：沿用會員版本規則並補上店家必填
 function validateForm() {
@@ -76,6 +80,17 @@ const handleRegister = async () => {
     submitting.value = false;
   }
 };
+
+// recaptcha
+
+// onMounted(() => {
+//   window.onRecaptchaChecked = function(token) {  //  掛到 window
+//     setTimeout(() => {
+//       try { window.grecaptcha.reset(); } catch {}
+//     }, 2000);
+//   };
+// });
+
 </script>
 
 <template>
@@ -171,6 +186,13 @@ const handleRegister = async () => {
           rows="4"
           required
         ></textarea>
+      </div>
+
+      <!--  只放 reCAPTCHA，不加任何方法 
+      -->
+        <div class="g-recaptcha" 
+        data-sitekey="6LfDz7srAAAAABx_0qYXGCvxLZjKDNLunA2JzScA"
+        data-callback="onRecaptchaChecked">
       </div>
 
       <!-- 隱藏 userType，固定 store -->

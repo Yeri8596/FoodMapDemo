@@ -25,7 +25,7 @@
                 </RouterLink>
             </li>
             <li class="nav-item">
-                <RouterLink to="/super-admin/user-management" class="nav-link">
+                <RouterLink to="/super-admin/SAMember" class="nav-link">
                     <i class="bi bi-person-fill me-2"></i> 會員管理
                 </RouterLink>
             </li>
@@ -37,6 +37,11 @@
             <li class="nav-item">
                 <RouterLink to="/super-admin/platform-analytics" class="nav-link">
                     <i class="bi bi-chat-dots me-2"></i> 平台分析
+                </RouterLink>
+            </li>
+            <li class="nav-item">
+                <RouterLink to="/super-admin/SALoginAudit" class="nav-link">
+                    <i class="bi bi-chat-dots me-2"></i> 登入查看
                 </RouterLink>
             </li>
             <li class="nav-item">

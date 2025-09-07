@@ -3,7 +3,9 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import axiosapi from "@/plugins/axios";
-// import vueRecaptcha from 'vue3-recaptcha2';
+import vueRecaptcha from 'vue3-recaptcha2';
+import { onMounted } from 'vue';
+
 
 const router = useRouter();
 
@@ -76,6 +78,15 @@ const handleRegister = async () => {
   }
 };
 
+// recaptcha
+
+// onMounted(() => {
+//   window.onRecaptchaChecked = function(token) {  //  掛到 window
+//     setTimeout(() => {
+//       try { window.grecaptcha.reset(); } catch {}
+//     }, 2000);
+//   };
+// });
 
 </script>
 
@@ -127,8 +138,15 @@ const handleRegister = async () => {
         <input id="userType" type="text" :value="member" />
       </div>
 
+      <!--  只放 reCAPTCHA，不加任何方法 -->
+      <div>
+        <div class="g-recaptcha" 
+        data-sitekey="6LfDz7srAAAAABx_0qYXGCvxLZjKDNLunA2JzScA"
+        data-callback="onRecaptchaChecked"></div>
+      </div>
+
       <button type="submit" class="btn" :disabled="submitting">
-        {{ submitting ? "送出中..." : "註冊" }}
+        {{ submitting ? "送出中..." : "註冊"}}
       </button>
     </form>
 
