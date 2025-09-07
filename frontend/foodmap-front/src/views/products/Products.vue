@@ -112,10 +112,15 @@
                         <td class="product-info-cell">
                         <div class="product-image-wrapper">
                         <img
-                            :src="product.imageUrl || NoImage"
-                            :alt="product.imageUrl ? '產品照片' : '沒有圖片'"
-                            :class="['product-image', { 'contain-fit': !product.imageUrl }]"
-                        />
+  :src="product.imageUrl 
+        ? product.imageUrl + (cacheBusters[product.id] 
+            ? (product.imageUrl.includes('?') ? '&' : '?') + 'v=' + cacheBusters[product.id] 
+            : '') 
+        : NoImage"
+  :key="product.id + '-' + (cacheBusters[product.id] || 0)"
+  :alt="product.imageUrl ? '產品照片' : '沒有圖片'"
+  :class="['product-image', { 'contain-fit': !product.imageUrl }]"
+/>
                         </div>
                         </td>
                         <td>
@@ -173,6 +178,7 @@ export default {
         isEditModalVisible: false, 
         productToEdit: null, // 存放當前正在編輯的產品資料
         searchKeyword: '',
+        cacheBusters: {},
         };
     },
     watch: { // 監聽 selectedCategory 的變化
@@ -318,8 +324,8 @@ async handleUpdateProduct(formData) {
         const apiUrl = `/api/products/PUT/products/${productId}`;
 
     await axios.put(apiUrl, formData)
-                
     this.closeEditModal();
+    this.cacheBusters[productId] = Date.now();
 
     await this.getProducts();
 
