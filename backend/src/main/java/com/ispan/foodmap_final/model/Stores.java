@@ -68,6 +68,9 @@ public class Stores {
 	@Column(name = "open_status", nullable = false)
 	private Boolean openStatus = false; //預設關閉
 	
+	@Column(name = "nearby_campus", nullable = true, length = 100)
+	private String nearbyCampus;
+
 	@Enumerated(EnumType.STRING)  // 存文字 PENDING/APPROVED/REJECTED
 	@Column(name = "approval_status", nullable = false, length = 20)
 	private ApprovalStatus approvalStatus = ApprovalStatus.Pending;

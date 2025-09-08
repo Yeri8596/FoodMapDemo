@@ -63,6 +63,8 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
     		""")
     		List<StoreApprovalDto> findByApprovalStatus(@Param("status") ApprovalStatus status);
     
-    
+    // 用來查詢指定校區的店家
+    List<Stores> findByNearbyCampus(String nearbyCampus);
+
 }
 

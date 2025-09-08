@@ -192,11 +192,34 @@ function handleImageError(e) {
 </script>
 
 <style scoped>
+/* 整體頁面背景 */
+.container.my-5 {
+    background-color: #f8f9fa;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+/* 標題美化 */
+h2.fw-bold {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #5c3d2e;
+    margin-bottom: 16px;
+}
+
+/* 工具列（排序） */
+.d-flex.align-items-center.gap-3.mb-4.flex-wrap {
+    margin-top: -4px;
+}
+
 /* 卡片 */
 .store-card {
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .store-card:hover {
@@ -224,31 +247,33 @@ function handleImageError(e) {
     transform: scale(1.2);
 }
 
+/* 文字內容 */
 .card-body.small {
-    font-size: 0.8rem;
-    padding: 0.75rem 1rem;
-    color: #777;
+    font-size: 0.85rem;
+    padding: 0.9rem 1rem;
+    color: #555;
 }
 
 .card-title {
     font-size: 1rem;
     font-weight: 600;
     color: #333;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.6rem;
 }
 
 /* 每一行資料 */
 .info-row {
     display: flex;
-    align-items: baseline;
-    gap: 0.3rem;
-    margin-bottom: 0.25rem;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.3rem;
     flex-wrap: wrap;
+    color: #666;
 }
 
 /* icon 樣式 */
 .icon {
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     width: 1.2rem;
     text-align: center;
     display: inline-block;

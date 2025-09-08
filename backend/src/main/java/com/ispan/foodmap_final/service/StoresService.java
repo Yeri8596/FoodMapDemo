@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
+import com.ispan.foodmap_final.dto.store.NearbyStoreDto;
 import com.ispan.foodmap_final.dto.store.StoreApprovalDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoreStatusDto;
@@ -403,4 +405,23 @@ public class StoresService {
         return storesRepo.findByApprovalStatus(ApprovalStatus.Pending);
     }
 
+	// 給地圖用的
+	public NearbyStoreDto convertToNearbyStoreDto(Stores store, double distanceKm) {
+	    NearbyStoreDto dto = new NearbyStoreDto();
+	    dto.setId(store.getId());
+	    dto.setStoreName(store.getName());
+	    dto.setAddress(store.getAddress());
+	    dto.setLatitude(store.getLatitude());
+	    dto.setLongitude(store.getLongitude());
+	    dto.setDistance(distanceKm);
+
+	    // 如果 DB 有圖片，轉成 Base64
+	    if (store.getPhoto() != null) {
+	        dto.setPhotoBase64("data:image/png;base64," +
+	            Base64.getEncoder().encodeToString(store.getPhoto()));
+	    }
+
+	    return dto;
+	}
+	
 }

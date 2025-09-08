@@ -115,7 +115,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useReviewStore } from '@/stores/review';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
 
 const auth = useAuthStore();
@@ -188,14 +188,34 @@ async function saveEdit() {
 }
 
 async function deleteReview(id) {
-    if (confirm('確定要刪除這筆評論嗎？')) {
-        try {
-            await reviewStore.deleteReview(id);
-            await reviewStore.fetchReviewsByMember(auth.profile?.memberId || auth.memberId, reviewStore.pageNumber, reviewStore.pageSize);
-            ElMessage.success('評論已刪除');
-        } catch (err) {
-            ElMessage.error('刪除失敗');
-        }
+    try {
+        await ElMessageBox.confirm(
+            `
+      <p style="font-size:15px; line-height:1.6; margin:0;">
+        此操作將 <b style="color:#e53935;">永久刪除</b> 該評論，且 <b>無法恢復</b>。<br>
+        請確認是否繼續？
+      </p>
+      `,
+            '刪除評論',
+            {
+                confirmButtonText: '刪除',
+                cancelButtonText: '取消',
+                type: 'error', // 內建 ❌ icon
+                dangerouslyUseHTMLString: true,
+                confirmButtonClass: 'el-button--danger',
+            }
+        )
+
+        await reviewStore.deleteReview(id);
+        await reviewStore.fetchReviewsByMember(
+            auth.profile?.memberId || auth.memberId,
+            reviewStore.pageNumber,
+            reviewStore.pageSize
+        );
+
+        ElMessage.success('評論已刪除');
+    } catch {
+        ElMessage.info('已取消刪除');
     }
 }
 
@@ -206,6 +226,39 @@ async function handlePageChange(newPage) {
 </script>
 
 <style scoped>
+/* 整體頁面背景 */
+.container.my-5 {
+    background-color: #f8f9fa;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+/* 標題美化 */
+h2.fw-bold {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #5c3d2e;
+    margin-bottom: 16px;
+    /* 跟排序工具列距離縮短 */
+}
+
+/* 工具列（排序 + 隱藏開關） */
+.d-flex.align-items-center.flex-wrap.gap-3.mb-3 {
+    margin-top: -4px;
+    /* 更緊貼標題 */
+}
+
+/* 表格外框 */
+.table-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
 /* 固定欄位排版 */
 .reviews-table {
     table-layout: fixed;

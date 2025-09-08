@@ -48,89 +48,97 @@
                 <div v-if="activeTab === 'profile'" class="card p-4">
                     <h5 class="fw-bold mb-3 text-center">個人檔案</h5>
 
-                    <!-- 頭像上傳 -->
-                    <div class="text-center mb-4">
-                        <label for="upload" style="cursor: pointer;">
+                    <!-- 檢視模式 -->
+                    <div v-if="!isEditing">
+
+                        <!-- 頭像 (僅顯示，不可更換) -->
+                        <div class="text-center mb-4">
                             <div class="rounded-circle d-inline-flex align-items-center justify-content-center overflow-hidden"
                                 style="width: 80px; height: 80px; background-color: #f0f0f0;">
-
                                 <img v-if="avatarUrl" :src="avatarUrl" class="w-100 h-100" style="object-fit: cover;" />
-                                <span v-else class="text-muted fs-3">+</span>
                             </div>
-                        </label>
-                        <input type="file" id="upload" class="d-none" @change="handleUpload" />
+                        </div>
+
+                        <!-- 文字資料 -->
+                        <p><strong>姓名：</strong>{{ form.name }}</p>
+                        <p><strong>手機號碼：</strong>{{ form.phone }}</p>
+                        <p><strong>性別：</strong>{{ form.gender }}</p>
+                        <p><strong>生日：</strong>{{ form.birthday }}</p>
+                        <p><strong>地址：</strong>{{ form.address }}</p>
+
+                        <div class="text-center mt-3">
+                            <el-button class="edit-btn" @click="isEditing = true">
+                                編輯資料
+                            </el-button>
+                        </div>
                     </div>
 
-                    <!-- 個人檔案表單 -->
-                    <form @submit.prevent="submitForm">
-                        <div class="mb-3">
-                            <label class="form-label">姓名 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" v-model="form.name"
-                                :placeholder="auth.profile?.name || '尚未填寫'" />
+                    <!-- 編輯模式 -->
+                    <div v-else>
+
+                        <!-- 頭像（可更換） -->
+                        <div class="text-center mb-4">
+                            <div class="rounded-circle d-inline-flex align-items-center justify-content-center overflow-hidden"
+                                style="width: 100px; height: 100px; background-color: #f0f0f0; position: relative;">
+                                <img v-if="avatarUrl" :src="avatarUrl" class="w-100 h-100" style="object-fit: cover;" />
+                                <!-- 上傳檔案輸入框 -->
+                                <input type="file" accept="image/*" @change="handleUpload"
+                                    style="position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 2;" />
+                            </div>
+                            <small class="text-muted d-block mt-2">點擊圖片即可更換頭像</small>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">手機號碼 <span class="text-danger">*</span></label>
-                            <input type="tel" class="form-control" v-model="form.phone"
-                                :placeholder="auth.profile?.phone || '尚未設定'" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">性別</label><br />
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" value="女" v-model="form.gender" />
-                                <label class="form-check-label">女</label>
+                        <!-- 表單（兩欄排版） -->
+                        <el-form label-position="top" class="edit-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <el-form-item label="姓名">
+                                        <el-input v-model="form.name"></el-input>
+                                    </el-form-item>
+                                </div>
+                                <div class="col-md-6">
+                                    <el-form-item label="手機號碼">
+                                        <el-input v-model="form.phone"></el-input>
+                                    </el-form-item>
+                                </div>
                             </div>
 
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" value="男" v-model="form.gender" />
-                                <label class="form-check-label">男</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <el-form-item label="性別">
+                                        <el-radio-group v-model="form.gender">
+                                            <el-radio label="女">女</el-radio>
+                                            <el-radio label="男">男</el-radio>
+                                            <el-radio label="不提供">不提供</el-radio>
+                                        </el-radio-group>
+                                    </el-form-item>
+                                </div>
+                                <div class="col-md-6">
+                                    <el-form-item label="生日">
+                                        <el-date-picker v-model="form.birthday" type="date" placeholder="選擇日期"
+                                            style="width: 100%" />
+                                    </el-form-item>
+                                </div>
                             </div>
 
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" value="不提供" v-model="form.gender" />
-                                <label class="form-check-label">不提供</label>
-                            </div>
-                        </div>
+                            <el-form-item label="地址">
+                                <el-input v-model="form.address" placeholder="請輸入完整地址"></el-input>
+                            </el-form-item>
+                        </el-form>
 
-                        <div class="mb-3">
-                            <label class="form-label">生日 <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" v-model="form.birthday"
-                                :placeholder="auth.profile?.birthday || ''" />
-                        </div>
-
-                        <div class="mb-3 row">
-                            <div class="col">
-                                <label class="form-label">縣市</label>
-                                <select class="form-select" v-model="form.city">
-                                    <option>台北市</option>
-                                    <option>新北市</option>
-                                    <option>台中市</option>
-                                    <option>高雄市</option>
-                                </select>
-                            </div>
-
-                            <div class="col">
-                                <label class="form-label">區域</label>
-                                <select class="form-select" v-model="form.area">
-                                    <option>信義區</option>
-                                    <option>中正區</option>
-                                    <option>大安區</option>
-                                    <option>內湖區</option>
-                                </select>
-                            </div>
-                        </div>
-
+                        <!-- 按鈕 -->
                         <div class="text-center mt-4">
-                            <button type="submit" class="btn btn-dark px-4">儲存變更</button>
+                            <el-button class="save-btn" @click="submitForm">儲存</el-button>
+                            <el-button class="cancel-btn" @click="cancelEdit">取消</el-button>
                         </div>
-                    </form>
+                    </div>
                 </div>
 
                 <!-- 帳號管理（修改密碼） -->
                 <div v-else-if="activeTab === 'account'" class="card p-4">
                     <h5 class="fw-bold mb-3 text-center">修改密碼</h5>
                     <form @submit.prevent="updatePassword">
+
                         <!-- 隱藏帳號欄位：給瀏覽器辨識用 -->
                         <input type="text" name="username" :value="auth.profile?.email || ''" autocomplete="username"
                             hidden />
@@ -155,7 +163,7 @@
                         </div>
 
                         <div class="text-center mt-4">
-                            <button type="submit" class="btn btn-dark px-4">更新密碼</button>
+                            <button type="submit" class="password-btn">更新密碼</button>
                         </div>
                     </form>
                 </div>
@@ -176,6 +184,8 @@ const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 
+const isEditing = ref(false)
+
 // 頭像預設
 const avatarUrl = ref('/src/assets/images/no_image_logo.png');
 
@@ -188,8 +198,7 @@ const form = reactive({
     phone: '',
     gender: '不提供',
     birthday: '',
-    city: '台北市',
-    area: '信義區',
+    address: '',
     profilePicture: null
 })
 
@@ -216,11 +225,8 @@ async function fetchProfile() {
         form.phone = res.data.phone || ''
         form.gender = res.data.gender || '不提供'
         form.birthday = res.data.birthday || ''
-        if (res.data.address && res.data.address.includes('市')) {
-            const [city, area] = res.data.address.split('市')
-            form.city = city + '市'
-            form.area = area || '信義區'
-        }
+        form.address = res.data.address || ''
+
         if (res.data.profilePicture) {
             avatarUrl.value = "data:image/jpeg;base64," + res.data.profilePicture
             form.profilePicture = res.data.profilePicture
@@ -257,11 +263,8 @@ function initForm(profile) {
     form.phone = profile.phone || ''
     form.gender = profile.gender || '不提供'
     form.birthday = profile.birthday || ''
-    if (profile.address && profile.address.includes('市')) {
-        const [city, area] = profile.address.split('市')
-        form.city = city + '市'
-        form.area = area || '信義區'
-    }
+    form.address = profile.address || ''
+
     if (profile.profilePicture) {
         avatarUrl.value = "data:image/jpeg;base64," + profile.profilePicture
         form.profilePicture = profile.profilePicture
@@ -273,13 +276,27 @@ async function submitForm() {
     errors.name = !form.name
     if (errors.name) return
 
+    // 檢查是否有變更
+    const hasChanged =
+        form.name !== auth.profile?.name ||
+        form.phone !== auth.profile?.phone ||
+        form.gender !== auth.profile?.gender ||
+        form.birthday !== auth.profile?.birthday ||
+        form.address !== auth.profile?.address ||
+        form.profilePicture !== auth.profile?.profilePicture
+
+    if (!hasChanged) {
+        ElMessage.warning('請至少修改一項資料再送出')
+        return
+    }
+
     const request = {
         memberId: auth.profile?.memberId,
         name: form.name,
         phone: form.phone,
         gender: form.gender,
         birthday: form.birthday,
-        address: form.city + form.area,
+        address: form.address,
         profilePicture: form.profilePicture
     }
 
@@ -345,37 +362,198 @@ function navigateWithDelay(routeName) {
         isLoading.value = false;
     }, 500); // 可調整延遲時間
 }
+
+function cancelEdit() {
+    // 還原表單為原始資料
+    if (auth.profile) {
+        initForm(auth.profile)
+    }
+    isEditing.value = false
+}
+
 </script>
 
-<style>
+<style scoped>
+/* 背景加漸層 */
+.container.py-5 {
+    background: linear-gradient(135deg, #fdfcfb, #e2d1c3);
+    border-radius: 16px;
+    padding: 40px;
+}
+
+/* 左側側邊欄 */
 .list-group {
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 0 0 transparent;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .list-group-item {
     cursor: pointer;
-    transition: all 0.2s ease;
     border: none;
-    border-bottom: 1px solid #eee;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    transition: all 0.25s ease;
 }
 
-.list-group-item:last-child {
-    border-bottom: none;
-}
-
-.list-group-item:hover {
-    background-color: #f5f5f5;
-    transform: translateX(3px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+.list-group-item:not(.active):hover {
+    background-color: #f9f9f9;
+    transform: translateX(4px);
 }
 
 .list-group-item.active,
 .list-group-item.router-active {
-    background-color: #0d6efd !important;
-    color: white;
+    background: linear-gradient(90deg, #0d6efd, #0a58ca);
+    color: #fff;
     font-weight: 600;
-    box-shadow: inset 2px 0 0 #084298;
+    box-shadow: inset 4px 0 0 #084298;
+}
+
+/* 右側卡片 */
+.card {
+    border: none;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    padding: 24px;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
+}
+
+/* 標題 */
+.card h5 {
+    font-weight: 700;
+    color: #5c3d2e;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #eee;
+}
+
+/* 檢視模式排版 */
+.card p {
+    margin: 8px 0;
+    font-size: 0.95rem;
+    color: #333;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #fafafa;
+    border: 1px solid #f0f0f0;
+}
+
+/* 表單欄位 */
+.form-label {
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.25);
+}
+
+/* 頭像樣式 */
+.text-center .rounded-circle {
+    border: 3px solid #ddd;
+    transition: all 0.25s ease;
+}
+
+.text-center .rounded-circle:hover {
+    border-color: #0d6efd;
+    transform: scale(1.05);
+}
+
+.edit-form .row {
+    margin-bottom: 15px;
+}
+
+.edit-form .el-form-item {
+    margin-bottom: 0;
+}
+
+/* 編輯按鈕美化 */
+.edit-btn {
+    background: linear-gradient(90deg, #8b5e3c, #5c3d2e) !important;
+    border: none !important;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 20px !important;
+    padding: 6px 20px !important;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.edit-btn:hover {
+    background: linear-gradient(90deg, #6f4530, #3e2723) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* 儲存按鈕 - 綠色漸層 */
+.save-btn {
+    background: linear-gradient(90deg, #8b5e3c, #5c3d2e) !important;
+    border: none !important;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 20px !important;
+    padding: 6px 20px !important;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.save-btn:hover {
+    background: linear-gradient(90deg, #6f4530, #3e2723) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* 取消按鈕 - 灰色 */
+.cancel-btn {
+    background: #ede9e4 !important;
+    border: none !important;
+    color: #5c3d2e !important;
+    font-weight: 600;
+    border-radius: 20px !important;
+    padding: 6px 20px !important;
+    transition: all 0.3s ease;
+}
+
+.cancel-btn:hover {
+    background: #d6cfc9 !important;
+    transform: translateY(-2px);
+}
+
+/* 更新密碼按鈕 - 紫色漸層 */
+.password-btn {
+    background: linear-gradient(90deg, #5c3d2e, #3e2723) !important;
+    border: none !important;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 20px !important;
+    padding: 8px 24px !important;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.password-btn:hover {
+    background: linear-gradient(90deg, #3e2723, #2a1b15) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
 }
 </style>

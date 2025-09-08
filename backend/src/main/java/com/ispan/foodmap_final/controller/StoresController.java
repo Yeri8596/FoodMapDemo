@@ -1,6 +1,8 @@
 package com.ispan.foodmap_final.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -26,6 +28,7 @@ import com.ispan.foodmap_final.dto.order.OrderDetailResponseDto;
 import com.ispan.foodmap_final.dto.order.OrderResponseDto;
 import com.ispan.foodmap_final.dto.order.SalesPointDto;
 import com.ispan.foodmap_final.dto.store.DashboardSummaryDto;
+import com.ispan.foodmap_final.dto.store.NearbyStoreDto;
 import com.ispan.foodmap_final.dto.store.StoreRegisterDto;
 import com.ispan.foodmap_final.dto.store.StoreStatusDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
@@ -321,6 +324,46 @@ public class StoresController {
 
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("系統錯誤，請稍後再試");
 		}
+	}
+	
+
+	/**
+	 * 根據校區名稱查詢附近店家清單。
+	 *
+	 * <p>
+	 * 使用此 API 可取得指定校區（如台科大、台大等）附近的所有店家資料，回傳店家經緯度資訊，可供前端地圖標記使用。
+	 * </p>
+	 *
+	 * @param campus 校區名稱（例如：「台科大」、「台大」等）
+	 * @return 店家清單（含店名、地址、座標等資訊）
+	 */
+	@GetMapping("/campus")
+	public ResponseEntity<List<NearbyStoreDto>> getStoresByCampus(@RequestParam String campus) {
+	    List<Stores> stores = storesRepo.findByNearbyCampus(campus);
+
+	    List<NearbyStoreDto> result = new ArrayList<>();
+
+	    if (stores != null && !stores.isEmpty()) {
+	        for (Stores store : stores) {
+	            NearbyStoreDto dto = new NearbyStoreDto();
+	            dto.setId(store.getId());
+	            dto.setStoreName(store.getName());
+	            dto.setAddress(store.getAddress());
+	            dto.setLatitude(store.getLatitude());
+	            dto.setLongitude(store.getLongitude());
+	            dto.setDistance(0.0); // 校區分類不需計算距離
+	            
+	            if (store.getPhoto() != null) {
+	                String base64 = Base64.getEncoder().encodeToString(store.getPhoto());
+	                dto.setPhotoBase64("data:image/png;base64," + base64);
+	            }
+	            
+	            result.add(dto);
+	        }
+	        return ResponseEntity.ok(result); // 有資料時正常回傳
+	    } else {
+	        return ResponseEntity.ok(new ArrayList<>()); // 沒資料回傳空陣列也正常（不報錯）
+	    }
 	}
 	
 }
