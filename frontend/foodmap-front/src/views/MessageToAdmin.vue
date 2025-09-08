@@ -1,39 +1,40 @@
 <template>
-  <div class="contact-container">
-    <h2>連繫我</h2>
+  <div class="page-wrapper">
+    <div class="form-container">
+      <h2>聯絡我們</h2>
 
-    <form @submit.prevent="submitLocal" class="contact-form" novalidate>
-      <div class="form-group">
-        <label for="name">如何稱呼您<span class="req">*</span></label>
-        <input id="name" v-model.trim="form.name" type="text" required />
-        <p class="error" v-if="err.name">{{ err.name }}</p>
-      </div>
+      <form @submit.prevent="submitLocal" class="contact-form" novalidate>
+        <div class="form-group">
+          <label for="name">您的稱呼<span class="req">*</span></label>
+          <input id="name" v-model.trim="form.name" type="text" required />
+          <p class="error" v-if="err.name">{{ err.name }}</p>
+        </div>
 
-      <div class="form-group">
-        <label for="email">您的Email<span class="req">*</span></label>
-        <input id="email" v-model.trim="form.email" type="email" required />
-        <p class="error" v-if="err.email">{{ err.email }}</p>
-      </div>
+        <div class="form-group">
+          <label for="email">您的 Email<span class="req">*</span></label>
+          <input id="email" v-model.trim="form.email" type="email" required />
+          <p class="error" v-if="err.email">{{ err.email }}</p>
+        </div>
 
-      <div class="form-group">
-        <label for="message">內容（限 200 字）<span class="req">*</span></label>
-        <textarea id="message" v-model.trim="form.message" :maxlength="200" rows="5" required />
-        <small class="hint">{{ form.message.length }}/200</small>
-        <p class="error" v-if="err.message">{{ err.message }}</p>
-      </div>
+        <div class="form-group">
+          <label for="message">內容（限 200 字）<span class="req">*</span></label>
+          <textarea id="message" v-model.trim="form.message" :maxlength="200" rows="5" required />
+          <small class="hint">{{ form.message.length }}/200</small>
+          <p class="error" v-if="err.message">{{ err.message }}</p>
+        </div>
 
-      <div class="btns">
-        <button type="submit" class="primary">送出</button>
-        <button type="reset" class="ghost" @click="resetForm">清除</button>
-      </div>
+        <div class="btns">
+          <button type="submit" class="btn primary">送出</button>
+          <button type="reset" class="btn ghost" @click="resetForm">清除</button>
+        </div>
 
-      <p class="ok" v-if="ok"> 已送出，我們將盡速回復您</p>
-    </form>
+        <p class="ok" v-if="ok">已送出，我們將盡速回復您</p>
+      </form>
+    </div>
   </div>
 </template>
 
 <script>
-
 export default {
   name: "ContactFormPure",
   data() {
@@ -60,42 +61,94 @@ export default {
     submitLocal() {
       if (!this.validate()) return;
       this.ok = true;
-      // 可選：本地暫存，便於重新整理後仍可查看
       try { localStorage.setItem('contact:last', JSON.stringify({ ...this.form, savedAt: new Date().toISOString() })); } catch {}
       setTimeout(() => (this.ok = false), 5000);
       this.resetForm();
-    },
-    openMailto() {
-      if (!this.validate()) return;
-      const to = encodeURIComponent(this.form.email); // 示範：可改為你的收件信箱
-      const subject = encodeURIComponent("網站聯繫表單訊息");
-      const body = encodeURIComponent(
-`姓名: ${this.form.name}
-Email: ${this.form.email}
-內容:
-${this.form.message}`
-      );
-      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     },
     resetForm() {
       this.form = { name: "", email: "", message: "" };
     },
   },
 };
-
 </script>
 
 <style scoped>
-.contact-container { max-width: 520px; margin: auto; background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-.form-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+/* 字體統一 */
+* {
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* 外層背景 */
+.page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  padding: 20px;
+}
+
+/* 容器 */
+.form-container {
+  max-width: 520px;
+  width: 100%;
+  background: #fffaf0;
+  padding: 30px 40px;
+  border-radius: 16px;
+  border: 1px solid #f5deb3;
+  box-shadow: 0 6px 20px rgba(184, 134, 11, 0.15);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #e67e22;
+  font-weight: 600;
+  font-size: 22px;
+}
+
+/* 表單 */
+.form-group { margin-bottom: 16px; display: flex; flex-direction: column; }
+label { font-weight: 500; color: #8c5a2b; margin-bottom: 6px; }
 .req { color:#d93025; margin-left: 4px; }
-input, textarea { border:1px solid #dcdfe6; border-radius:8px; padding:10px 12px; font-size:14px; outline:none; }
-input:focus, textarea:focus { border:#409eff 1px solid; box-shadow:0 0 0 3px rgba(64,158,255,.15); }
-.hint{font-size:12px;color:#666;margin-top:6px;display:flex;justify-content:flex-end}
-.error{color:#d93025;font-size:12px;margin-top:6px}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-button{border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
-.primary{background:#409eff;color:#fff}
-.ghost{background:#eef2ff;color:#374151}
-.ok{color:#067d3f;margin-top:8px}
+
+input, textarea {
+  border: 1px solid #d2b48c;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #5c4033;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+input:focus, textarea:focus {
+  outline: none;
+  border-color: #e67e22;
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+}
+
+/* 輔助文字 */
+.hint { font-size: 12px; color: #666; margin-top: 6px; text-align: right; }
+.error { color: #c0392b; font-size: 13px; margin-top: 6px; }
+
+/* 按鈕 */
+.btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.btn {
+  flex: 1;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: bold;
+  border-radius: 10px;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.3s, transform 0.2s;
+}
+.primary { background:#e67e22; color:#fff; }
+.primary:hover { background:#d35400; transform: translateY(-2px); }
+.ghost { background:#fff; border:1px solid #e67e22; color:#e67e22; }
+.ghost:hover { background:#e67e22; color:#fff; }
+
+/* 成功訊息 */
+.ok { color:#067d3f; margin-top:12px; text-align:center; font-weight:500; }
 </style>

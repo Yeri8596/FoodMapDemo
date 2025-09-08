@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,10 +18,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ispan.foodmap_final.dto.member.MemberResponseDto;
 import com.ispan.foodmap_final.dto.store.StoreApprovalDto;
 import com.ispan.foodmap_final.dto.store.StoresDto;
+import com.ispan.foodmap_final.model.Members;
 import com.ispan.foodmap_final.model.Stores;
 import com.ispan.foodmap_final.model.Stores.ApprovalStatus;
+import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
 import com.ispan.foodmap_final.service.MailService;
 import com.ispan.foodmap_final.service.MembersService;
@@ -39,6 +45,9 @@ public class SuperAdminController {
 	
 	@Autowired
 	private StoresRepository storesRepo;
+	
+	@Autowired
+	private MemberRepository memberRepo;
 	
 	@Autowired
 	private MailService mailService;
@@ -158,7 +167,19 @@ public class SuperAdminController {
 	    }
 	}
 	
+	//	Member列出
 	
+    @GetMapping("/GET/MemberView")
+    public Page<MemberResponseDto> getMembers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Members> membersPage = memberRepo.findAll(pageable);
+
+        // 把 Members 轉換成 MemberResponseDto
+        return membersPage.map(MemberResponseDto::new);
+    }
 	
 	//	user查詢
 	

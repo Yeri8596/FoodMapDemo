@@ -34,21 +34,13 @@
                     <i class="bi bi-shop-window me-2"></i> 店家管理
                 </RouterLink>
             </li>
-            <li class="nav-item">
-                <RouterLink to="/super-admin/platform-analytics" class="nav-link">
-                    <i class="bi bi-chat-dots me-2"></i> 平台分析
-                </RouterLink>
-            </li>
+
             <li class="nav-item">
                 <RouterLink to="/super-admin/SALoginAudit" class="nav-link">
-                    <i class="bi bi-chat-dots me-2"></i> 登入查看
+                    <i class="bi bi-chat-dots me-2"></i> 登入資訊
                 </RouterLink>
             </li>
-            <li class="nav-item">
-                <RouterLink to="/super-admin/system-settings" class="nav-link">
-                    <i class="bi bi-gear-fill me-2"></i> 系統設定
-                </RouterLink>
-            </li>
+
         </ul>
     </nav>
 </template>
