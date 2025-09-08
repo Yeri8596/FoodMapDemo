@@ -8,7 +8,6 @@ import { ElMessage } from 'element-plus';
 import { useSearchStore } from "@/stores/searchStore";
 import { storeToRefs } from 'pinia';
 
-
 // 存放店家資料
 const stores = ref([]);
 
@@ -156,11 +155,12 @@ watch(() => auth.token, (newToken) => {
             </button>
         </div>
 
-        <!-- 精選餐廳區塊 -->
-        <section class="py-5 bg-white">
-            <div class="container">
-                <h3 class="fw-bold mb-4 text-start">
-                    <i class="bi text-warning me-2"></i> 精選餐廳
+        <div class="container my-5 home-wrapper">
+
+            <!-- 精選餐廳區塊 -->
+            <section class="section-block">
+                <h3 class="section-title">
+                    <i class="bi text-primary me-2"></i> 精選餐廳
                 </h3>
                 <div class="row g-4">
                     <div class="col-md-3 col-sm-6" v-for="store in featuredStores" :key="store.id">
@@ -182,11 +182,15 @@ watch(() => auth.token, (newToken) => {
                                 <RouterLink :to="{ name: 'Menu', params: { id: store.id } }"
                                     class="text-decoration-none text-dark">
                                     <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
-                                    <div class="d-flex align-items-center justify-content-start info-text">
+                                    <div class="d-flex align-items-center justify-content-center info-text">
+
+                                        <!-- 評分 -->
                                         <span class="me-3 d-flex align-items-center">
                                             <i class="bi bi-star-fill text-warning me-1"></i>
                                             {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
                                         </span>
+
+                                        <!-- 營業時間 -->
                                         <span>
                                             <i class="bi bi-clock text-primary me-1"></i>
                                             {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
@@ -197,13 +201,11 @@ watch(() => auth.token, (newToken) => {
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- 最新加入區塊 -->
-        <section class="py-4 bg-white">
-            <div class="container">
-                <h3 class="fw-bold mb-4 text-start">
+            <!-- 最新加入區塊 -->
+            <section class="section-block">
+                <h3 class="section-title">
                     <i class="bi text-primary me-2"></i> 最新加入
                 </h3>
                 <div class="row g-4">
@@ -226,11 +228,15 @@ watch(() => auth.token, (newToken) => {
                                 <RouterLink :to="{ name: 'Menu', params: { id: store.id } }"
                                     class="text-decoration-none text-dark">
                                     <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
-                                    <div class="d-flex align-items-center justify-content-start info-text">
+                                    <div class="d-flex align-items-center justify-content-center info-text">
+
+                                        <!-- 評分 -->
                                         <span class="me-3 d-flex align-items-center">
                                             <i class="bi bi-star-fill text-warning me-1"></i>
                                             {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
                                         </span>
+
+                                        <!-- 營業時間 -->
                                         <span>
                                             <i class="bi bi-clock text-primary me-1"></i>
                                             {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
@@ -241,59 +247,58 @@ watch(() => auth.token, (newToken) => {
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- 所有餐廳 -->
-        <div class="container my-4">
-            <h3 class="fw-bold mb-4 text-start">所有餐廳</h3>
-            <div class="row g-4">
+            <!-- 所有餐廳 -->
+            <section class="section-block">
+                <h3 class="section-title"><i class="bi text-primary me-2"></i>所有餐廳</h3>
+                <div class="row g-4">
 
-                <div class="col-md-3 col-sm-6" v-for="store in displayStores" :key="store.id">
-                    <div class="card store-card h-100 shadow-sm">
-                        <div class="position-relative">
+                    <div class="col-md-3 col-sm-6" v-for="store in displayStores" :key="store.id">
+                        <div class="card store-card h-100 shadow-sm">
+                            <div class="position-relative">
 
-                            <RouterLink :to="{ name: 'Menu', params: { id: store.id } }">
-                                <!-- 固定高度，讓圖片裁切一致 -->
-                                <img :src="store.photoUrl ? store.photoUrl : noImage" class="card-img-top store-img"
-                                    alt="store image" />
-                            </RouterLink>
+                                <RouterLink :to="{ name: 'Menu', params: { id: store.id } }">
+                                    <!-- 固定高度，讓圖片裁切一致 -->
+                                    <img :src="store.photoUrl ? store.photoUrl : noImage" class="card-img-top store-img"
+                                        alt="store image" />
+                                </RouterLink>
 
-                            <!-- 收藏按鈕 -->
-                            <i :class="[
-                                'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-5',
-                                store.isFavorite ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
-                            ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
-                            </i>
-                        </div>
+                                <!-- 收藏按鈕 -->
+                                <i :class="[
+                                    'position-absolute', 'top-0', 'end-0', 'm-2', 'fs-5',
+                                    store.isFavorite ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'
+                                ]" role="button" title="切換收藏" @click="toggleFavorite(store)">
+                                </i>
+                            </div>
 
-                        <div class="card-body text-center">
-                            <RouterLink :to="{ name: 'Menu', params: { id: store.id } }"
-                                class="text-decoration-none text-dark">
-                                <!-- 店名 -->
-                                <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
+                            <div class="card-body text-center">
+                                <RouterLink :to="{ name: 'Menu', params: { id: store.id } }"
+                                    class="text-decoration-none text-dark">
 
-                                <!-- 評分 + 營業時間 -->
-                                <div class="d-flex align-items-center justify-content-start info-text">
-                                    <!-- 評分 -->
-                                    <span class="me-3 d-flex align-items-center">
-                                        <i class="bi bi-star-fill text-warning me-1"></i>
-                                        {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
-                                    </span>
+                                    <!-- 店名 -->
+                                    <h5 class="card-title fw-bold mb-2">{{ store.name }}</h5>
+                                    <div class="d-flex align-items-center justify-content-center info-text">
 
-                                    <!-- 營業時間 -->
-                                    <span>
-                                        <i class="bi bi-clock text-primary me-1"></i>
-                                        {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
-                                    </span>
-                                </div>
-                            </RouterLink>
+                                        <!-- 評分 -->
+                                        <span class="me-3 d-flex align-items-center">
+                                            <i class="bi bi-star-fill text-warning me-1"></i>
+                                            {{ store.rating ? store.rating.toFixed(1) : '尚無評分' }}
+                                        </span>
+
+                                        <!-- 營業時間 -->
+                                        <span>
+                                            <i class="bi bi-clock text-primary me-1"></i>
+                                            {{ formatTime(store.openingTime) }} - {{ formatTime(store.closingTime) }}
+                                        </span>
+                                    </div>
+                                </RouterLink>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
-
     </div>
 </template>
 
@@ -340,11 +345,18 @@ watch(() => auth.token, (newToken) => {
 /* 評分與時間（小字） */
 .info-text {
     font-size: 0.75rem;
-    /* 比店名小 */
     color: #777;
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 24px;
+    /* 間距 */
+}
+
+.info-text span {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
 }
 
 .info-text i {
@@ -373,8 +385,39 @@ watch(() => auth.token, (newToken) => {
 }
 
 .carousel-indicators .active {
-    background-color: gray;
+    background-color: #5c3d2e;
     width: 12px;
     height: 12px;
+}
+
+/* 首頁外框 */
+.container.home-wrapper {
+    background-color: #fdf8f5;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* 區塊標題 */
+.section-title {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #5c3d2e;
+    margin-bottom: 20px;
+}
+
+.section-title i {
+    margin-right: 8px;
+    color: #5c3d2e;
+}
+
+/* 區塊卡片 */
+.section-block {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 </style>

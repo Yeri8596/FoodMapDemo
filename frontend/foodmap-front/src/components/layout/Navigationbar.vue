@@ -7,25 +7,23 @@
 
             <!-- 左側：LOGO -->
             <RouterLink class="navbar-brand brand-logo d-flex align-items-center" :to="{ name: 'Home' }">
-                <img src="@/assets/images/logo1.png" alt="食時相伴 Logo" class="logo-img"/>
+                <img src="@/assets/images/logo1.png" alt="食時相伴 Logo" class="logo-img" />
                 <span class="logo-text">食<span class="logo-highlight">時</span>相伴</span>
             </RouterLink>
-            <!-- 中間：地區選單 + 搜尋框 -->
+
+            <!-- 中間：定位按鈕 + 搜尋框 -->
             <div class="d-flex mx-auto align-items-center w-50">
-                <div class="me-2" style="min-width: 150px;">
-                    <select class="form-select rounded-pill">
-                        <option>高雄市前金區</option>
-                        <option>台北市信義區</option>
-                        <option>台中市西屯區</option>
-                    </select>
-                </div>
-                <form class="flex-grow-1" @submit.prevent="performSearch">
-                    <input
-                    class="form-control rounded-pill px-3"
-                    type="search"
-                    placeholder="搜尋品牌、門市或商品"
-                    v-model="keyword"
-                    />
+                <el-button type="primary" round size="large" class="me-2 locate-btn" :loading="mapStoreLoading"
+                    @click="handleLocate">
+                    我的定位
+                </el-button>
+
+                <form class="flex-grow-1 d-flex align-items-center" @submit.prevent="performSearch">
+                    <el-input v-model="keyword" placeholder="搜尋品牌、門市或商品" class="search-input" clearable>
+                        <template #suffix>
+                            <el-icon class="search-icon" @click="performSearch"><i class="bi bi-search"></i></el-icon>
+                        </template>
+                    </el-input>
                 </form>
             </div>
 
@@ -96,6 +94,9 @@
                                 @click.stop="closeDropdown">我的訂位</RouterLink>
                             <RouterLink class="dropdown-item" :to="{ name: 'MyReviews' }" @click.stop="closeDropdown">
                                 我的評論</RouterLink>
+                            <RouterLink class="dropdown-item" :to="{ name: 'MemberMap' }" @click.stop="closeDropdown">
+                                美食地圖
+                            </RouterLink>
                             <RouterLink class="dropdown-item" :to="{ name: 'MyOrders' }" @click.stop="closeDropdown">
                                 我的訂單</RouterLink>
 
@@ -109,7 +110,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, onBeforeUnmount,watch } from 'vue'
+import { onMounted, ref, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
@@ -117,16 +118,29 @@ import { Store } from "lucide-vue-next";
 import api from '@/plugins/axios'
 import { storeToRefs } from 'pinia'
 import { useSearchStore } from '@/stores/searchStore'
-
+import { useMapStore } from '@/stores/map'
+import { ElInput } from 'element-plus'
 
 const router = useRouter()
 const dropdownOpen = ref(false)
 const auth = useAuthStore();
 const cartStore = useCartStore();
 const searchStore = useSearchStore()
-const { keyword } = storeToRefs(searchStore); 
-const searchText = ref('') 
+const { keyword } = storeToRefs(searchStore);
+const searchText = ref('')
+const mapStore = useMapStore()
+const mapStoreLoading = ref(false)
 
+async function handleLocate() {
+    mapStoreLoading.value = true
+    try {
+        await mapStore.locateMe().catch(() => { })
+    } finally {
+        setTimeout(() => {
+            mapStoreLoading.value = false
+        }, 500) // 模擬定位延遲，避免閃爍
+    }
+}
 
 onMounted(() => {
     cartStore.findCartByMember(auth.memberId);
@@ -193,23 +207,22 @@ async function performSearch() {
     if (router.currentRoute.value.name !== 'Home') {
         router.push({ name: 'Home' });
     }
-}   
+}
 
 watch(() => searchStore.keyword, async (newVal) => {
-  if (!newVal.trim()) {
-    searchStore.searchResults = [];  // 清空搜尋結果 → 顯示所有店家
-  }
+    if (!newVal.trim()) {
+        searchStore.searchResults = [];  // 清空搜尋結果 → 顯示所有店家
+    }
 });
 </script>
 
 <style scoped>
-
 .navbar {
-  background-color: #fffaf3 !important; /* 米白色背景 */
-  border-bottom: 1px solid #f3e9d2;     /* 淡米黃分隔線 */
+    background-color: #fffaf3 !important;
+    /* 米白色背景 */
+    border-bottom: 1px solid #f3e9d2;
+    /* 淡米黃分隔線 */
 }
-
-
 
 .custom-dropdown {
     position: absolute;
@@ -266,13 +279,17 @@ watch(() => searchStore.keyword, async (newVal) => {
 
 /* logo 樣式 */
 :deep(.navbar-brand.brand-logo) {
-  margin-left: 40px;
-  font-size: 1.8rem !important;
-  font-weight: 700 !important;
-  color: #5c3d2e !important; /* 深咖啡字 */
-  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-  text-decoration: none !important;
-  letter-spacing: 2px;
+    margin-left: 40px;
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
+    color: #5c3d2e !important;
+    /* 深咖啡字 */
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    text-decoration: none !important;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    height: 60px;
 }
 
 :deep(.navbar-brand.brand-logo:hover) {
@@ -288,6 +305,7 @@ watch(() => searchStore.keyword, async (newVal) => {
     display: flex;
     align-items: center;
     gap: 12px;
+    height: 60px;
 }
 
 .icon-item {
@@ -358,21 +376,71 @@ watch(() => searchStore.keyword, async (newVal) => {
 
 /*logo*/
 .brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 4px;             /* 圖文距離：想更貼可改 2px */
-  white-space: nowrap;  /* 品牌不斷行 */
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    /* 圖文距離：想更貼可改 2px */
+    white-space: nowrap;
+    /* 品牌不斷行 */
 }
 
 /* 放大圖示（想再大可改 64px） */
 .logo-img {
-  height: 60px;         /* 原 48 → 60 */
-  width: auto;
-  object-fit: contain;
+    height: 54px;
+    /* 原 48 → 60 */
+    width: auto;
+    object-fit: contain;
 }
 
 /* 調整字距，避免看起來太疏 */
 .logo-text {
-  letter-spacing: 0.5px; /* 之前有 2px，會顯鬆 */
+    letter-spacing: 0.5px;
+    /* 之前有 2px，會顯鬆 */
+}
+
+/* 定位按鈕 */
+:deep(.el-button.locate-btn) {
+    background-color: burlywood !important;
+    border-color: burlywood !important;
+    color: white !important;
+    font-weight: bold;
+    height: 30px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+}
+
+:deep(.el-button.locate-btn:hover),
+:deep(.el-button.locate-btn:focus) {
+    background-color: #d1a768 !important;
+    border-color: #d1a768 !important;
+}
+
+:deep(.el-button.locate-btn.is-loading) {
+    background-color: #d1a768 !important;
+    border-color: #d1a768 !important;
+}
+
+:deep(.el-input.search-input .el-input__wrapper) {
+    height: 30px;
+    border-radius: 18px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+}
+
+/* 搜尋 icon 對齊 */
+.search-icon {
+    color: #a08c74;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.search-icon:hover {
+    color: #5c3d2e;
 }
 </style>

@@ -9,8 +9,7 @@ import MemberLogin from "@/views/login/MemberLogin.vue";
 import MemberRegister from "@/views/login/MemberRegister.vue";
 import StoreLogin from "@/views/login/StoreLogin.vue";
 import StoreRegister from "@/views/login/StoreRegister.vue";
-import StoreAdminOrdersHistory from "@/views/store/StoreAdminOrdersHistory.vue"
-import StoreAdminOrders from "@/views/store/StoreAdminOrders.vue";
+import AdminLogin from "@/views/login/AdminLogin.vue";
 
 // admin
 import AdminOrders from "@/views/admin/AdminOrders.vue";
@@ -19,6 +18,7 @@ import EditStore from "@/views/admin/EditStore.vue";
 import DashboardHome from "@/views/admin/DashboardHome.vue";
 import SuperAdminDashboard from "@/views/superAdmin/SuperAdminDashboard.vue";
 import StoreApproval from "@/views/superAdmin/StoreApproval.vue";
+import SALoginAudit from "@/views/superAdmin/SALoginAudit.vue";
 
 // layout
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout.vue";
@@ -36,6 +36,7 @@ import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import MyReservations from "@/views/member/MyReservations.vue";
 import MyReviews from "@/views/member/MyReviews.vue";
 
+
 // product
 import Menu from "@/views/products/Menu.vue";
 import Products from "@/views/products/Products.vue";
@@ -47,9 +48,11 @@ import Stores from "@/views/store/Stores.vue";
 import StoreOrders from "@/views/store/StoreOrders.vue";
 import AddStoreForm from "@/components/stores/AddStoreForm.vue";
 // import StoreOrders from "@/views/store/StoreOrders.vue";
-import { useAuthStore } from '@/stores/auth';
 // import StoreOrderDetail from "@/views/store/StoreOrderDetail.vue";
 import StoreReviews from "@/components/stores/StoreReviews.vue";
+import StoreAdminReservations from "@/views/store/StoreAdminReservations.vue";
+import StoreAdminOrdersHistory from "@/views/store/StoreAdminOrdersHistory.vue"
+import StoreAdminOrders from "@/views/store/StoreAdminOrders.vue";
 
 //other
 import { createRouter, createWebHistory } from "vue-router";
@@ -58,10 +61,9 @@ import { name } from "dayjs/locale/zh-tw";
 //error
 import Error403 from "@/views/error/Error403.vue";
 import Test from "@/views/error/Test.vue";
-import SALoginAudit from "@/views/superAdmin/SALoginAudit.vue";
-import AdminLogin from "@/views/login/AdminLogin.vue";
-import StoreAdminReservations from "@/views/store/StoreAdminReservations.vue";
+import MapView from "@/views/member/MapView.vue";
 // import test from "@/views/error/test.vue";
+import { useAuthStore } from '@/stores/auth';
 
 //前台路由
 const routes = [
@@ -128,6 +130,12 @@ const routes = [
                 path: "/member/MyReviews",
                 component: MyReviews,
                 name: "MyReviews",
+                meta: { requiresAuth: true, requiresMember: true }
+            },
+            {
+                path: "/member/map",
+                component: MapView,
+                name: "MemberMap",
                 meta: { requiresAuth: true, requiresMember: true }
             },
             // ================== 消費者區塊 ======================

@@ -3,6 +3,7 @@
         <h2 class="fw-bold mb-4">我的訂位</h2>
 
         <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+
             <!-- 左側：排序按鈕 -->
             <div class="d-flex gap-2">
                 <el-button @click="toggleSort('time')" size="small" round plain>
@@ -170,7 +171,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from "vue";
 import { useAuthStore } from "@/stores/auth";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import dayjs from "dayjs";
 
 // 行事曆
@@ -294,15 +295,30 @@ async function saveEdit() {
 
 // 取消訂位（加上動畫延遲）
 async function cancelWithAnimation(id) {
-    if (confirm("確定要取消這筆訂位嗎？")) {
+    try {
+        await ElMessageBox.confirm(
+            `
+      <p style="font-size:15px; line-height:1.6; margin:0;">
+        此操作將 <b style="color:#e53935;">取消</b> 這筆訂位，且 <b>無法恢復</b>。<br>
+        請確認是否繼續？
+      </p>
+      `,
+            '取消訂位',
+            {
+                confirmButtonText: '取消訂位',
+                cancelButtonText: '返回',
+                type: 'error', // 紅色 ❌ icon
+                dangerouslyUseHTMLString: true,
+                confirmButtonClass: 'el-button--danger',
+            }
+        )
+
+        // 進入「正在取消...」狀態
         const idx = localReservations.value?.content.findIndex(r => r.reservationId === id);
         if (idx !== -1) {
             const updated = [...localReservations.value.content];
-            updated[idx] = { ...updated[idx], reservationStatus: "正在取消...", reservationId: updated[idx].reservationId };
-            localReservations.value = {
-                ...localReservations.value,
-                content: updated
-            };
+            updated[idx] = { ...updated[idx], reservationStatus: "正在取消..." };
+            localReservations.value = { ...localReservations.value, content: updated };
         }
 
         setTimeout(async () => {
@@ -310,19 +326,12 @@ async function cancelWithAnimation(id) {
                 const store = await getReservationStore();
                 await store.cancelReservation(id);
 
-                // ✅ 成功後 → 將該筆 status 更新為 "取消訂位"
+                // 成功後 → 更新為「取消訂位」
                 const idx = localReservations.value?.content.findIndex(r => r.reservationId === id);
                 if (idx !== -1) {
                     const updated = [...localReservations.value.content];
-                    updated[idx] = {
-                        ...updated[idx],
-                        reservationStatus: "取消訂位",
-                        reservationId: updated[idx].reservationId
-                    };
-                    localReservations.value = {
-                        ...localReservations.value,
-                        content: updated
-                    };
+                    updated[idx] = { ...updated[idx], reservationStatus: "取消訂位" };
+                    localReservations.value = { ...localReservations.value, content: updated };
                 }
 
                 ElMessage.success("訂位已取消");
@@ -331,6 +340,9 @@ async function cancelWithAnimation(id) {
                 ElMessage.error("取消失敗");
             }
         }, 500);
+
+    } catch {
+        ElMessage.info("已取消操作");
     }
 }
 
@@ -430,11 +442,30 @@ const calendarOptions = computed(() => ({
 </script>
 
 <style scoped>
+/* 整體頁面背景 */
+.container.my-5 {
+    background-color: #f8f9fa;
+    padding: 30px;
+    border-radius: 12px;
+
+}
+
+/* 標題美化 */
+h2.fw-bold {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #5c3d2e;
+}
+
 .table-wrapper {
     max-height: 500px;
-    /* 表格滾動區域高度 */
     overflow-y: auto;
     border-radius: 8px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
 /* 固定欄位排版 */
@@ -459,7 +490,6 @@ const calendarOptions = computed(() => ({
     position: sticky;
     top: 0;
     background-color: #212529;
-    /* 與 table-dark 一致 */
     color: white;
     z-index: 2;
 }
@@ -542,5 +572,9 @@ const calendarOptions = computed(() => ({
 /* loading 區域至少要有高度，避免對話框縮掉 */
 .calendar-loading-wrapper {
     min-height: 500px;
+}
+
+.d-flex.align-items-center.flex-wrap.gap-3.mb-3 {
+    margin-top: -4px;
 }
 </style>
