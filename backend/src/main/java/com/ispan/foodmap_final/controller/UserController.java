@@ -27,6 +27,7 @@ import com.ispan.foodmap_final.model.User;
 import com.ispan.foodmap_final.model.Stores.ApprovalStatus;
 import com.ispan.foodmap_final.repository.MemberRepository;
 import com.ispan.foodmap_final.repository.StoresRepository;
+import com.ispan.foodmap_final.repository.UserRepository;
 import com.ispan.foodmap_final.service.MembersService;
 import com.ispan.foodmap_final.service.StoresService;
 import com.ispan.foodmap_final.service.UserService;
@@ -70,6 +71,7 @@ public class UserController {
 	@Autowired
 	private com.ispan.foodmap_final.service.LoginAuditService loginAuditService;
 	
+	private final UserRepository userRepo;
 
 	private final StoresRepository storeRepo;
 
@@ -228,8 +230,11 @@ public class UserController {
 				responseJson.put("message", "登入成功");
 	
 				// JWT begin
-				JSONObject subject = new JSONObject().put("email", bean.getEmail()).put("userId", bean.getUserId())
-						.put("memberId", membersService.findByUserId(bean.getUserId())).put("userType", bean.getUserType());
+				JSONObject subject = new JSONObject()
+						.put("email", bean.getEmail())
+						.put("userId", bean.getUserId())
+						.put("memberId", membersService.findByUserId(bean.getUserId()))
+						.put("userType", bean.getUserType());
 	
 				subject.put("member_id", memberRepo.findMemberIdByUserId(bean.getUserId()));
 	
@@ -314,20 +319,29 @@ public class UserController {
 			responseJson.put("message", "登入成功");
 
 			// JWT begin
-			JSONObject subject = new JSONObject().put("email", bean.getEmail()).put("userId", bean.getUserId())
-					.put("storeId", storeService.findStoresById(bean.getUserId())).put("userType", bean.getUserType());
-
-			subject.put("store_id", storeRepo.findStoreIdByUserId(bean.getUserId()));
+			
+			Integer userId = userRepo.findUserIdByEmail(email).getUserId();
+			
+			Integer storeId = storeRepo.findStoreIdByUserId(userId);
+			
+			JSONObject subject = new JSONObject()
+					.put("email", email)
+					.put("userId", userId)
+					.put("storeId", storeId)
+					.put("userType", bean.getUserType());
+			
+			subject.put("storeId", storeId);
 
 			String token = jwtUtil.createToken(subject.toString());
 			responseJson.put("token", token);
-			responseJson.put("userId", bean.getUserId());
-			responseJson.put("userType", bean.getUserType());
-			responseJson.put("storeId", storeService.findStoresById(bean.getUserId()));
-			responseJson.put("email", bean.getEmail());
+			responseJson.put("userId", userId);
+			responseJson.put("userType", userType);
+			responseJson.put("storeId", storeId);
+			responseJson.put("email", email);
 
 			// JWT end
 			status = 200;
+			
 			
 		}
 		loginAuditService.record(auditEmail, req, status);

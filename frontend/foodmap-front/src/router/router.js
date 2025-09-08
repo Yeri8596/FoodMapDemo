@@ -35,6 +35,7 @@ import MemberProfile from "@/views/member/MemberProfile.vue";
 import MemberFavorites from "@/views/member/MemberFavorites.vue";
 import MyReservations from "@/views/member/MyReservations.vue";
 import MyReviews from "@/views/member/MyReviews.vue";
+import SAMember from "@/views/superAdmin/SAMember.vue";
 
 // product
 import Menu from "@/views/products/Menu.vue";
@@ -54,6 +55,8 @@ import StoreReviews from "@/components/stores/StoreReviews.vue";
 //other
 import { createRouter, createWebHistory } from "vue-router";
 import { name } from "dayjs/locale/zh-tw";
+import MessageToAdmin from "@/views/MessageToAdmin.vue";
+import { Component } from "lucide-vue-next";
 
 //error
 import Error403 from "@/views/error/Error403.vue";
@@ -201,6 +204,11 @@ const routes = [
                 component: StoreRegister,
                 name: "StoreRegister",
             },
+            {
+                path: "MessageToAdmin",
+                component: MessageToAdmin,
+                name: "MessageToAdmin",
+            },
         ]
     },
 
@@ -328,8 +336,13 @@ const routes = [
                 component: StoreApproval,
                 name: "StoreApproval",
                 meta: { requiresAuth: true, requiresAdmin: true }
-            }
-            ,
+            },
+            {
+                path: "SAMember",
+                component: SAMember,
+                name: "SAMember",
+                meta: { requiresAuth: true, requiresAdmin: true }
+            },
             {
                 path: "AdminOrders",
                 component: AdminOrders,

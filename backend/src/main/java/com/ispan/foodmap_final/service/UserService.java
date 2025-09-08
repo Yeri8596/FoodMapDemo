@@ -131,7 +131,7 @@ public class UserService {
 				
 //				Stores stores = new Stores();
 //				stores.setUser(bean);          // 直接關聯 User
-////				stores.setName(storeRegisterDto.getName());
+//				stores.setName(storeRegisterDto.getName());
 //				stores.setDescription(storeRegisterDto.getDescription());
 //				stores.setAddress(storeRegisterDto.getAddress());
 //				stores.setPhone(storeRegisterDto.getPhone());

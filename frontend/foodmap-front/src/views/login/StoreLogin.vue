@@ -1,3 +1,4 @@
+<!-- src/views/login/StoreLogin.vue -->
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -8,183 +9,282 @@ const auth = useAuthStore();
 
 const account = ref('');
 const password = ref('');
-const userType = ref('store')
+const userType = ref('store');
 const showPassword = ref(false);
 const loading = ref(false);
 const err = ref('');
 
 async function onSubmit() {
-    err.value = '';
-    if (!account.value || !password.value) {
-        err.value = '請輸入帳號與密碼';
-        return;
-    }
-    loading.value = true;
-    try {
-        await auth.storeLogin(account.value, password.value, userType.value);
-        router.push('/admin'); // 成功導回首頁（依你路由調整）
-        // const response = await auth.login(account.value, password.value, userType.value);
-        // console.log('檢查token回傳',response);
-        // const { token, email, userId, userType: serverUserType } = response.data
-        // localStorage.setItem('jwt_token', token)
-        // localStorage.setItem('email', email)
-        // localStorage.setItem('userId', userId)
-        // localStorage.setItem('userType', serverUserType)
-
-        // router.push('/'); // 成功導回首頁（依你路由調整）
-    } catch (e) {
-        err.value = e?.message || '登入失敗';
-    } finally {
-        loading.value = false;
-    }
+  err.value = '';
+  if (!account.value || !password.value) {
+    err.value = '請輸入帳號與密碼';
+    return;
+  }
+  loading.value = true;
+  try {
+    await auth.login(account.value, password.value, userType.value);
+    router.push('/admin'); // 成功登入後導向（依需求調整）
+  } catch (e) {
+    err.value = e?.message || '登入失敗';
+  } finally {
+    loading.value = false;
+  }
 }
 </script>
 
 <template>
-    <div class="login-wrap">
-        <form class="card" @submit.prevent="onSubmit">
-            <h2>店家登入</h2>
+  <div class="page-wrapper">
+    <div class="form-container">
+      <h2>店家登入</h2>
 
-            <label>帳號Email</label>
-            <input v-model.trim="account" autocomplete="email" />
+      <form @submit.prevent="onSubmit" class="login-form" novalidate>
+        <div class="form-group">
+          <label for="account">Email：</label>
+          <input id="account" type="email" v-model="account" autocomplete="email" required />
+        </div>
 
-            <label>密碼</label>
-            <div class="pwd">
-                <input :type="showPassword ? 'text' : 'password'" v-model="password" autocomplete="current-password" />
-                <button type="button" class="link" @click="showPassword = !showPassword">
-                    {{ showPassword ? ' 😌' : '👁️' }}
-                </button>
-            </div>
-
-            <div class="row">
-                <label class="checkbox">
-                    <input type="checkbox" :checked="auth.remember" @change="auth.setRemember($event.target.checked)" />
-                    記住我
-                </label>
-            </div>
-
-            <button class="primary" :disabled="loading">
-                {{ loading ? '登入中…' : '登入' }}
+        <div class="form-group">
+          <label for="password">密碼：</label>
+          <div class="inline-group">
+            <input id="password" :type="showPassword ? 'text' : 'password'" v-model="password"
+              autocomplete="current-password" required />
+            <button type="button" class="eye-btn" @click="showPassword = !showPassword" :aria-pressed="showPassword"
+              :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'" title="切換密碼可見度">
+              <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="eye-icon">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 
+                  4.39 6 7.5 11 7.5s9.27-3.11 
+                  11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 
+                  17c-2.76 0-5-2.24-5-5s2.24-5 
+                  5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 
+                  0-3 1.34-3 3s1.34 3 3 3 
+                  3-1.34 3-3-1.34-3-3-3z" />
+              </svg>
+              <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="eye-icon">
+                <path d="M12 7c2.76 0 5 2.24 5 5 0 
+                  .65-.13 1.26-.36 1.83l2.92 
+                  2.92c1.51-1.26 2.7-2.89 
+                  3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 
+                  0-2.74.25-3.98.7l2.16 
+                  2.16C10.74 7.13 11.35 7 12 
+                  7zM2 4.27l2.28 2.28.46.46C3.08 
+                  8.3 1.78 9.93 1 12c1.73 
+                  4.39 6 7.5 11 7.5 1.55 
+                  0 3.03-.3 4.38-.84l.42.42L21.73 
+                  22 20.46 23.27 3.27 6 
+                  2 4.27zM7.53 9.8l1.55 
+                  1.55c-.05.21-.08.43-.08.65 0 
+                  1.66 1.34 3 3 3 .22 
+                  0 .44-.03.65-.08l1.55 
+                  1.55c-.67.33-1.41.53-2.2.53-2.76 
+                  0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 
+                  3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z" />
+              </svg>
             </button>
+          </div>
+        </div>
 
-            <!-- ★ 新增：註冊導引 -->
-            <div class="register-cta">
-                <span>還沒成為會員？</span>
-                <RouterLink class="link-btn" to="/login/StoreRegister">前往註冊</RouterLink>
-            </div>
+        <div class="form-group remember-me">
+          <label class="checkbox">
+            <input type="checkbox" :checked="auth.remember" @change="auth.setRemember($event.target.checked)" />
+            記住我
+          </label>
+        </div>
 
-            <p v-if="err" class="error">{{ err }}</p>
+        <button type="submit" class="btn" :disabled="loading">
+          {{ loading ? '登入中…' : '立即登入' }}
+        </button>
+      </form>
 
-        </form>
+      <div class="login-cta">
+        <span>還沒成為會員？</span>
+        <RouterLink class="link-btn" to="/login/StoreRegister">前往註冊</RouterLink>
+      </div>
+
+      <p v-if="err" class="error">{{ err }}</p>
     </div>
+  </div>
 </template>
 
 <style scoped>
-.login-wrap {
-    min-height: 100dvh;
-    display: grid;
-    place-items: center;
-    background: #f6f7fb;
-    padding: 24px
+/* 外層背景保持純白 */
+.page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  padding: 20px;
 }
 
-.card {
-    width: 100%;
-    max-width: 420px;
-    background: #fff;
-    border: 1px solid #e8e8ef;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, .06)
+/* 表單容器 */
+.form-container {
+  max-width: 420px;
+  width: 100%;
+  margin: 20px;
+  padding: 30px 40px;
+  border-radius: 16px;
+  background-color: #fffaf0;
+  box-shadow: 0 6px 20px rgba(184, 134, 11, 0.15);
+  border: 1px solid #f5deb3;
 }
 
+/* 標題 */
 h2 {
-    margin: 0 0 16px
+  text-align: center;
+  margin-bottom: 25px;
+  color: #e67e22;
+  font-weight: 600;
+  font-size: 24px;
 }
 
-label {
-    display: block;
-    font-size: 14px;
-    color: #333;
-    margin-top: 12px
+/* 表單 */
+.login-form .form-group {
+  margin-bottom: 18px;
 }
 
-input {
-    width: 100%;
-    margin-top: 6px;
-    padding: 10px 12px;
-    border: 1px solid #d9d9e3;
-    border-radius: 10px;
-    outline: none
+.login-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: #8c5a2b;
+  font-weight: 500;
 }
 
-input:focus {
-    border-color: #e65802;
-    box-shadow: 0 0 0 3px rgba(91, 140, 255, .15)
+.login-form input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #d2b48c;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #5c4033;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.pwd {
-    display: flex;
-    gap: 8px;
-    align-items: center
+.login-form input:focus {
+  outline: none;
+  border-color: #e67e22;
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
 }
 
-.pwd input {
-    flex: 1
+/* 密碼小眼睛 */
+.inline-group {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.link {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: #5b8cff;
-    padding: 0 6px
+.eye-btn {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 0 10px 10px 0;
+  transition: background-color 0.2s;
 }
 
-.link-btn {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 6px 10px;
-    border: 1px solid #d9d9e3;
-    border-radius: 10px;
-    background: #fff;
-    color: #333;
-    text-decoration: none
+.eye-btn:hover {
+  background-color: rgba(210, 180, 140, 0.2);
 }
 
+.eye-icon {
+  width: 22px;
+  height: 22px;
+  fill: #a0522d;
+}
 
+.eye-btn:hover .eye-icon {
+  fill: #8c5a2b;
+}
 
+/* 記住我 */
 .row {
-    margin: 10px 0 4px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center
+  margin: 10px 0 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .checkbox {
-    font-size: 14px;
-    color: #555
+  font-size: 14px;
+  color: #555;
 }
 
-.primary {
-    width: 100%;
-    padding: 12px;
-    border-radius: 10px;
-    border: none;
-    background: #e65802;
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 8px
+/* 按鈕 */
+.btn {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  background-color: #e67e22;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-.primary:disabled {
-    opacity: .6;
-    cursor: not-allowed
+.btn:hover {
+  background-color: #d35400;
+  transform: translateY(-2px);
 }
 
+.btn:disabled {
+  background-color: #f39c12;
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* CTA */
+.login-cta {
+  margin-top: 20px;
+  text-align: center;
+  color: #8c5a2b;
+}
+
+.link-btn {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 6px 12px;
+  border: 1px solid #e67e22;
+  border-radius: 8px;
+  background: transparent;
+  color: #e67e22;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.link-btn:hover {
+  background-color: #e67e22;
+  color: #fff;
+}
+
+/* 錯誤訊息 */
 .error {
-    margin-top: 10px;
-    color: #c1121f
+  margin-top: 15px;
+  color: #c0392b;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.remember-me label {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #555;
+  gap: 6px;
+}
+
+.remember-me input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
 }
 </style>
