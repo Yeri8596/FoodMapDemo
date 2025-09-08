@@ -55,7 +55,7 @@ public class EcpayService {
 
 		obj.setItemName(dto.getOrderDetails().get(0).getProductName());
 		// 交易結果回傳網址，只接受 https 開頭的網站，可以使用 ngrok
-		obj.setReturnURL("https://a11bd0a61ed2.ngrok-free.app/api/payment/return");
+		obj.setReturnURL("https://22a959c4e233.ngrok-free.app/api/payment/return");
 		// OrderResultURL : 選填 消費者完成付費後。重新導向的位置
 //		obj.setOrderResultURL("https://a3c48bcfd745.ngrok-free.app/api/payment/result");
 		obj.setNeedExtraPaidInfo("N");

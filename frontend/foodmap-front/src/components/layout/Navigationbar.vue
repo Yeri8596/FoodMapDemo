@@ -7,7 +7,7 @@
 
             <!-- 左側：LOGO -->
             <RouterLink class="navbar-brand brand-logo d-flex align-items-center" :to="{ name: 'Home' }">
-                <img src="@/assets/images/logo1.png" alt="食時相伴 Logo" class="logo-img"/>
+                <img src="@/assets/images/logo1.png" alt="食時相伴 Logo" class="logo-img" />
                 <span class="logo-text">食<span class="logo-highlight">時</span>相伴</span>
             </RouterLink>
             <!-- 中間：地區選單 + 搜尋框 -->
@@ -20,12 +20,8 @@
                     </select>
                 </div>
                 <form class="flex-grow-1" @submit.prevent="performSearch">
-                    <input
-                    class="form-control rounded-pill px-3"
-                    type="search"
-                    placeholder="搜尋品牌、門市或商品"
-                    v-model="keyword"
-                    />
+                    <input class="form-control rounded-pill px-3" type="search" placeholder="搜尋品牌、門市或商品"
+                        v-model="keyword" />
                 </form>
             </div>
 
@@ -109,7 +105,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, onBeforeUnmount,watch } from 'vue'
+import { onMounted, ref, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
@@ -124,12 +120,12 @@ const dropdownOpen = ref(false)
 const auth = useAuthStore();
 const cartStore = useCartStore();
 const searchStore = useSearchStore()
-const { keyword } = storeToRefs(searchStore); 
-const searchText = ref('') 
+const { keyword } = storeToRefs(searchStore);
+const searchText = ref('')
 
 
 onMounted(() => {
-    cartStore.findCartByMember(auth.memberId);
+    // cartStore.findCartByMember(auth.memberId);
     document.addEventListener('click', onClickOutside);
     document.addEventListener('keydown', onEscClose);
 
@@ -193,20 +189,21 @@ async function performSearch() {
     if (router.currentRoute.value.name !== 'Home') {
         router.push({ name: 'Home' });
     }
-}   
+}
 
 watch(() => searchStore.keyword, async (newVal) => {
-  if (!newVal.trim()) {
-    searchStore.searchResults = [];  // 清空搜尋結果 → 顯示所有店家
-  }
+    if (!newVal.trim()) {
+        searchStore.searchResults = [];  // 清空搜尋結果 → 顯示所有店家
+    }
 });
 </script>
 
 <style scoped>
-
 .navbar {
-  background-color: #fffaf3 !important; /* 米白色背景 */
-  border-bottom: 1px solid #f3e9d2;     /* 淡米黃分隔線 */
+    background-color: #fffaf3 !important;
+    /* 米白色背景 */
+    border-bottom: 1px solid #f3e9d2;
+    /* 淡米黃分隔線 */
 }
 
 
@@ -266,13 +263,14 @@ watch(() => searchStore.keyword, async (newVal) => {
 
 /* logo 樣式 */
 :deep(.navbar-brand.brand-logo) {
-  margin-left: 40px;
-  font-size: 1.8rem !important;
-  font-weight: 700 !important;
-  color: #5c3d2e !important; /* 深咖啡字 */
-  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-  text-decoration: none !important;
-  letter-spacing: 2px;
+    margin-left: 40px;
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
+    color: #5c3d2e !important;
+    /* 深咖啡字 */
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    text-decoration: none !important;
+    letter-spacing: 2px;
 }
 
 :deep(.navbar-brand.brand-logo:hover) {
@@ -358,21 +356,25 @@ watch(() => searchStore.keyword, async (newVal) => {
 
 /*logo*/
 .brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 4px;             /* 圖文距離：想更貼可改 2px */
-  white-space: nowrap;  /* 品牌不斷行 */
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    /* 圖文距離：想更貼可改 2px */
+    white-space: nowrap;
+    /* 品牌不斷行 */
 }
 
 /* 放大圖示（想再大可改 64px） */
 .logo-img {
-  height: 60px;         /* 原 48 → 60 */
-  width: auto;
-  object-fit: contain;
+    height: 60px;
+    /* 原 48 → 60 */
+    width: auto;
+    object-fit: contain;
 }
 
 /* 調整字距，避免看起來太疏 */
 .logo-text {
-  letter-spacing: 0.5px; /* 之前有 2px，會顯鬆 */
+    letter-spacing: 0.5px;
+    /* 之前有 2px，會顯鬆 */
 }
 </style>
