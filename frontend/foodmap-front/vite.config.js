@@ -23,4 +23,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
+  server: {
+    allowedHosts: ['www.eeit.com.tw'],
+  },
+
 })

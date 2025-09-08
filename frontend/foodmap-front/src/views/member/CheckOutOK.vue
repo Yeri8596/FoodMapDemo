@@ -8,9 +8,21 @@ const cartStore = useCartStore();
 // 取得訂單號碼去付款
 const { orderId } = storeToRefs(cartStore);
 
-function gotoCheckOut() {
-    cartStore.ecpayCheckout(orderId.value);
-}
+// function gotoCheckOut() {
+//     cartStore.ecpayCheckout(orderId.value);
+// }
+const gotoCheckOut = () => {
+    // 檢查 orderId 是否存在
+    if (orderId.value) {
+        cartStore.ecpayCheckout(orderId.value);
+    } else {
+        // 如果 orderId 不存在，可能需要顯示錯誤訊息或導回上一頁
+        console.error("錯誤：orderId 未定義。請確保訂單已成功建立。");
+        // 可以選擇性地導航回結帳頁面
+        router.push({ name: 'CartCheckout' });
+    }
+};
+
 
 </script>
 <template>

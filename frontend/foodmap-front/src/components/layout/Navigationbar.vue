@@ -132,7 +132,14 @@ const mapStore = useMapStore()
 const mapStoreLoading = ref(false)
 
 async function handleLocate() {
+    //  若未登入會員，導向登入頁
+    if (!auth.isAuthed) {
+        router.push({ name: 'MemberLogin' });
+        return;
+    }
+
     mapStoreLoading.value = true
+
     try {
         await mapStore.locateMe().catch(() => { })
     } finally {
@@ -143,7 +150,7 @@ async function handleLocate() {
 }
 
 onMounted(() => {
-    cartStore.findCartByMember(auth.memberId);
+    // cartStore.findCartByMember(auth.memberId);
     document.addEventListener('click', onClickOutside);
     document.addEventListener('keydown', onEscClose);
 
