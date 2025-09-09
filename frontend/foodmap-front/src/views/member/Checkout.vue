@@ -57,7 +57,7 @@ const createOrder = cartStore.createOrder;
         <div class="header-section">
             <h1 class="header-title">購物車</h1>
             <div class="steps-container">
-                <el-steps :active="2" align-center>
+                <el-steps class="custom-steps" :active="2" align-center>
                     <el-step title="Step 1" description="確認明細" />
                     <el-step title="Step 2" description="確認結帳" />
                 </el-steps>
@@ -91,7 +91,7 @@ const createOrder = cartStore.createOrder;
 
             <div class="info-card payment-card">
                 <h5 class="card-title">付款方式</h5>
-                <el-radio-group v-model="payment">
+                <el-radio-group v-model="payment" class="custom-radio-group">
                     <el-radio value="1" size="large">現金付款</el-radio>
                     <el-radio value="2" size="large">信用卡</el-radio>
                 </el-radio-group>
@@ -128,6 +128,41 @@ const createOrder = cartStore.createOrder;
 body {
     background-color: var(--background-cream);
     color: var(--primary-black);
+}
+
+.custom-steps {
+    /* 修改「正在進行中」的樣式（預設為藍色） */
+    --el-color-primary: #d1a768;
+    /* 將主色直接設為你想要的顏色 */
+
+    /* 若只想針對步驟條做調整，可以覆寫以下變數 */
+    --el-steps-process-icon-color: #d1a768;
+    /* 步驟數字的顏色 */
+    --el-steps-text-color: #d1a768;
+    /* 步驟標題的顏色 */
+    --el-steps-description-color: #d1a768;
+    /* 步驟說明的顏色 */
+    --el-steps-process-line-bg: #d1a768;
+    /* 正在進行中線條的顏色 */
+
+    /* 修改「未完成」的樣式（預設為灰色） */
+    --el-steps-unactive-color: #a9a9a9;
+    /* 步驟圓圈的邊框和線條顏色 */
+    --el-steps-unactive-text-color: #a9a9a9;
+    /* 步驟文字顏色 */
+}
+
+.custom-radio-group {
+    /* 這會改變選中狀態下的圓點和文字顏色 */
+    --el-color-primary: #d1a768;
+
+    /* 你也可以更精確地調整樣式 */
+    --el-radio-checked-bg-color: #d1a768;
+    /* 選中時的背景色 */
+    --el-radio-checked-input-border-color: #d1a768;
+    /* 選中時的邊框色 */
+    --el-radio-checked-icon-color: #ffffff;
+    /* 選中時圓點的顏色 */
 }
 
 .main-container {
