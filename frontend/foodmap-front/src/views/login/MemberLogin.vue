@@ -100,10 +100,15 @@ async function onSubmit() {
           <input type="text" v-model="userType" />
         </div>
 
-        <div class="row">
+        <!-- 記住我 -->
+        <div class="form-group remember-me">
           <label class="checkbox">
-            <input type="checkbox" :checked="auth.remember" @change="auth.setRemember($event.target.checked)" />
-            記住我
+            <input
+              type="checkbox"
+              :checked="auth.remember"
+              @change="auth.setRemember($event.target.checked)"
+            />
+            <span>記住我</span>
           </label>
         </div>
 
@@ -178,40 +183,28 @@ h2 {
   display: flex;
   align-items: center;
 }
-.inline-group input {
-  width: 100%;
-  padding-right: 50px;
-}
+.inline-group input { width: 100%; padding-right: 50px; }
 .eye-btn {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 50%;
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; cursor: pointer;
+  padding: 4px; border-radius: 50%;
 }
-.eye-btn:hover {
-  background: rgba(210, 180, 140, 0.2);
-}
-.eye-icon {
-  width: 22px;
-  height: 22px;
-  fill: #a0522d;
-}
-.eye-btn:hover .eye-icon {
-  fill: #8c5a2b;
-}
+.eye-btn:hover { background: rgba(210, 180, 140, 0.2); }
+.eye-icon { width: 22px; height: 22px; fill: #a0522d; }
+.eye-btn:hover .eye-icon { fill: #8c5a2b; }
 
-/* 記住我 */
-.row {
-  margin: 10px 0;
-}
-.checkbox {
+/* 記住我：與 StoreLogin 一致 */
+.remember-me label {
+  display: inline-flex;  /* 勾勾 + 文字同一行 */
+  align-items: center;
+  gap: 6px;
+  margin: 0;
   font-size: 14px;
   color: #555;
+}
+.remember-me input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
 }
 
 /* 按鈕 */
@@ -230,11 +223,7 @@ h2 {
 .primary:disabled { background:#f39c12; opacity:.7; cursor:not-allowed; transform:none; }
 
 /* 註冊 CTA */
-.register-cta {
-  margin-top: 14px;
-  text-align: center;
-  color: #8c5a2b;
-}
+.register-cta { margin-top: 14px; text-align: center; color: #8c5a2b; }
 .link-btn {
   display: inline-block;
   margin-left: 6px;
@@ -247,10 +236,7 @@ h2 {
   font-weight: 500;
   transition: background-color 0.3s, color 0.3s;
 }
-.link-btn:hover {
-  background:#e67e22;
-  color:#fff;
-}
+.link-btn:hover { background:#e67e22; color:#fff; }
 
 /* 錯誤訊息 */
 .error {

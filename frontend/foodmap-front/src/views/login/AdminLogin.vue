@@ -8,79 +8,184 @@ const auth = useAuthStore();
 
 const account = ref('');
 const password = ref('');
-const userType = ref('admin')
+const userType = ref('admin');
 const showPassword = ref(false);
 const loading = ref(false);
 const err = ref('');
 
 async function onSubmit() {
-    err.value = '';
-    if (!account.value || !password.value) {
-        err.value = '請輸入帳號與密碼';
-        return;
-    }
-    loading.value = true;
-    try {
-        await auth.login(account.value, password.value,userType.value);
-        router.push('/super-admin'); // 成功導回首頁（依你路由調整）
-    } catch (e) {
-        err.value = e?.message || '登入失敗';
-    } finally {
-        loading.value = false;
-    }
+  err.value = '';
+  if (!account.value || !password.value) {
+    err.value = '請輸入帳號與密碼';
+    return;
+  }
+  loading.value = true;
+  try {
+    await auth.login(account.value, password.value, userType.value);
+    router.push('/super-admin'); // 成功導回首頁（依需求調整）
+  } catch (e) {
+    err.value = e?.message || '登入失敗';
+  } finally {
+    loading.value = false;
+  }
 }
 </script>
 
 <template>
-    <div class="login-wrap">
-        <form class="card" @submit.prevent="onSubmit">
+  <div class="page-wrapper">
+    <div class="form-container">
+      <form class="login-form" @submit.prevent="onSubmit">
         <h2>管理登入</h2>
 
-        <label>帳號Email</label>
+        <label>帳號 Email</label>
         <input v-model.trim="account" autocomplete="email" />
 
         <label>密碼</label>
         <div class="pwd">
-            <input
+          <input
             :type="showPassword ? 'text' : 'password'"
             v-model="password"
             autocomplete="current-password"
-            />
-            <button type="button" class="link" @click="showPassword = !showPassword">
+          />
+          <button type="button" class="link" @click="showPassword = !showPassword">
             {{ showPassword ? '隱藏' : '顯示' }}
-            </button>
+          </button>
         </div>
 
-        <div class="row">
-            <label class="checkbox">
-            <input type="checkbox" :checked="auth.remember" @change="auth.setRemember($event.target.checked)" />
-            記住我
-            </label>
+        <!-- 記住我 -->
+        <div class="form-group remember-me">
+          <label class="checkbox">
+            <input
+              type="checkbox"
+              :checked="auth.remember"
+              @change="auth.setRemember($event.target.checked)"
+            />
+            <span>記住我</span>
+          </label>
         </div>
 
-        <button class="primary" :disabled="loading">
-            {{ loading ? '登入中…' : '登入' }}
+        <button class="btn primary" :disabled="loading">
+          {{ loading ? '登入中…' : '登入' }}
         </button>
 
         <p v-if="err" class="error">{{ err }}</p>
-
-        </form>
+      </form>
     </div>
+  </div>
 </template>
 
 <style scoped>
-.login-wrap{min-height:100dvh;display:grid;place-items:center;background:#f6f7fb;padding:24px}
-.card{width:100%;max-width:420px;background:#fff;border:1px solid #e8e8ef;border-radius:16px;padding:24px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
-h2{margin:0 0 16px}
-label{display:block;font-size:14px;color:#333;margin-top:12px}
-input{width:100%;margin-top:6px;padding:10px 12px;border:1px solid #d9d9e3;border-radius:10px;outline:none}
-input:focus{border-color:#5b8cff;box-shadow:0 0 0 3px rgba(91,140,255,.15)}
-.pwd{display:flex;gap:8px;align-items:center}
-.pwd input{flex:1}
-.link{background:transparent;border:none;cursor:pointer;color:#5b8cff;padding:0 6px}
-.row{margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center}
-.checkbox{font-size:14px;color:#555}
-.primary{width:100%;padding:12px;border-radius:10px;border:none;background:#e65802;color:#fff;font-weight:600;cursor:pointer;margin-top:8px}
-.primary:disabled{opacity:.6;cursor:not-allowed}
-.error{margin-top:10px;color:#c1121f}
+/* 背景區 */
+.page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  padding: 20px;
+}
+
+/* 卡片容器 */
+.form-container {
+  max-width: 420px;
+  width: 100%;
+  background: #fffaf0;
+  border: 1px solid #f5deb3;
+  border-radius: 16px;
+  padding: 30px 40px;
+  box-shadow: 0 6px 20px rgba(184, 134, 11, 0.15);
+}
+
+/* 標題 */
+h2 {
+  margin: 0 0 20px;
+  text-align: center;
+  color: #e67e22;
+  font-weight: 600;
+  font-size: 22px;
+}
+
+/* label + input */
+label {
+  display: block;
+  font-size: 14px;
+  color: #8c5a2b;
+  margin-top: 12px;
+}
+input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid #d2b48c;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #5c4033;
+}
+input:focus {
+  border-color: #e67e22;
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+}
+
+/* 密碼欄位 */
+.pwd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pwd input {
+  flex: 1;
+}
+.link {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #e67e22;
+  padding: 0 6px;
+}
+
+/* 記住我 */
+.remember-me label {
+  display: inline-flex;   /* 勾勾 + 文字同排 */
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+  font-size: 14px;
+  color: #555;
+}
+.remember-me input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+/* 按鈕 */
+.btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.primary {
+  background: #e67e22;
+  color: #fff;
+}
+.primary:hover {
+  background: #d35400;
+  transform: translateY(-2px);
+}
+.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 錯誤訊息 */
+.error {
+  margin-top: 10px;
+  color: #c1121f;
+  text-align: center;
+}
 </style>
