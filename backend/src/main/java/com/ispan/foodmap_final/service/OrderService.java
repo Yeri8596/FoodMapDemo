@@ -2,6 +2,7 @@ package com.ispan.foodmap_final.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -413,7 +414,10 @@ public class OrderService {
 	// 查詢今日訂單 亭雅
 	public List<OrderResponseDto> getTodayOrders(Integer storeId) {
 
-		return orderRepo.findTodayOrders(storeId);
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei")); // 換成你的時區
+	    List<Orders> orders = orderRepo.findTodayOrders(storeId, today);
+	    return orders.stream().map(OrderResponseDto::new).toList();
+		
 	}
 
 	// 歷史訂單 亭雅

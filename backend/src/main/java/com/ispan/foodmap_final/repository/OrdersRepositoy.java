@@ -77,13 +77,16 @@ public interface OrdersRepositoy extends JpaRepository<Orders, Integer> {
 			Orders.orderStatus status, LocalDateTime startDate, LocalDateTime endDate, Pageable pgb);
 
 	// 今日訂單且狀態不是已完成 亭雅
-	@Query("""
-			    SELECT o FROM Orders o
-			    WHERE o.stores.id = :storeId
-			      AND o.pickupDate = CURRENT_DATE
-			      AND o.status <> 'COMPLETED'
-			""")
-	List<OrderResponseDto> findTodayOrders(@Param("storeId") Integer storeId);
+	 @Query("""
+		        SELECT o
+		        FROM Orders o
+		        WHERE o.stores.id = :storeId
+		          AND o.pickupDate = :today
+		          AND o.status <> com.ispan.foodmap_final.model.Orders.orderStatus.Completed
+		        ORDER BY o.pickupTime
+		    """)
+		    List<Orders> findTodayOrders(@Param("storeId") Integer storeId,
+		                                 @Param("today") LocalDate today);
 
 	// 分辨歷史訂單->店家今天過後的訂單或狀態是已完成&已取消 亭雅
 	@Query("""

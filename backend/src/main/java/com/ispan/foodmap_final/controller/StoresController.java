@@ -248,9 +248,9 @@ public class StoresController {
 
 	// 今日訂單 亭雅
 	@GetMapping("/GET/today/orders")
-	public ResponseEntity<List<OrderResponseDto>> getTodayOrders(HttpServletRequest request) {
+	public List<OrderResponseDto> getTodayOrders(HttpServletRequest request) {
 		Integer storeId = (Integer) request.getAttribute("storeId"); // 從 JWT 拿店家 ID
-		return ResponseEntity.ok(orderService.getTodayOrders(storeId));
+		return orderService.getTodayOrders(storeId);
 	}
 
 	// 歷史訂單 亭雅
