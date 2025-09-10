@@ -94,7 +94,7 @@ const cancelPickup = () => {
     </div>
     <div class="button-container">
         <el-button @click="cancelPickup">取消</el-button>
-        <el-button type="primary" @click="savePickup">儲存</el-button>
+        <el-button class="save-button" type="primary" @click="savePickup">儲存</el-button>
 
     </div>
 
@@ -104,6 +104,22 @@ const cancelPickup = () => {
 
 
 <style scoped>
+/* 針對儲存按鈕設定樣式 */
+.save-button {
+    /* 設定按鈕的背景色 */
+    --el-button-bg-color: #d1a768;
+    /* 設定按鈕的邊框顏色 */
+    --el-button-border-color: #d1a768;
+    /* 設定按鈕的文字顏色 */
+    --el-button-text-color: #ffffff;
+    /* 設定按鈕 hover 時的背景色 */
+    --el-button-hover-bg-color: #b8925c;
+    /* 設定按鈕 hover 時的邊框顏色 */
+    --el-button-hover-border-color: #b8925c;
+    /* 設定按鈕 active 時的背景色 */
+    --el-button-active-bg-color: #a08151;
+}
+
 .demo-date-picker {
     display: flex;
     width: 100%;
@@ -124,7 +140,7 @@ const cancelPickup = () => {
 
 .demo-date-picker .demonstration {
     display: block;
-    color: var(--el-text-color-secondary);
+    color: #b8925c;
     font-size: 14px;
     margin-bottom: 20px;
 }

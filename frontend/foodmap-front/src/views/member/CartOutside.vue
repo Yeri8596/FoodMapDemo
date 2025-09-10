@@ -2,7 +2,7 @@
 import { useAuthStore } from "@/stores/auth";
 import { useCartStore } from "@/stores/cart";
 import { storeToRefs } from "pinia";
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 
 const authStore = useAuthStore();
 const memberId = authStore.memberId;
@@ -10,11 +10,14 @@ const memberId = authStore.memberId;
 const cartStore = useCartStore();
 const { carts } = storeToRefs(cartStore);
 
+const count = computed(() => cartStore.memberCartCount);
+
 onMounted(() => {
     if (memberId) {
         cartStore.findCartByMember(memberId);
     }
 });
+
 
 // 隨機圖片 URL (模擬商品圖片)
 
@@ -23,7 +26,8 @@ onMounted(() => {
 <template>
     <div class="cart-page-container">
         <h2 class="page-title">購物車</h2>
-        <div class="store-cards-wrapper">
+
+        <div v-if="count > 0" class="store-cards-wrapper">
             <div class="store-cart-card" v-for="(store, index) in carts.storeCarts" :key="store.storeId">
                 <div class="card-image-section">
                     <img alt="商店圖片" class="store-image" :src="`data:image/jpeg;base64,${store.storePhoto}`" />
@@ -48,6 +52,13 @@ onMounted(() => {
                     </div>
                 </div>
             </div>
+        </div>
+        <div v-else style="text-align: center;">
+
+            <RouterLink class="btn btn-primary" :to="{ name: 'Home' }">
+                <h5> 購物車目前是空的，出發前往訂餐!</h5>
+            </RouterLink>
+
         </div>
         <br>
     </div>

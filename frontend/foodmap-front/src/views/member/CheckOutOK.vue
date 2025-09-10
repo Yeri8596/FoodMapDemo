@@ -42,7 +42,7 @@ const gotoCheckOut = () => {
             <div>
                 <!-- <h5 class="text-container"> 訂單編號：{{ cartStore.orderId }}</h5> -->
                 <p class="success-message">
-                    感謝你選擇 時食相伴！<br />
+                    感謝你選擇 食時相伴！<br />
                     我們致力為您提供友善、直覺的訂餐介面 🧡<br />
                     您的訂單已確認，請點選付款頁面繼續...<br />
 
