@@ -217,6 +217,12 @@ const form = ref({
 
 // 開啟訂位表單
 function openReservation() {
+    if (!auth.isAuthed) {
+        ElMessage.warning("請先登入才能訂位！");
+        router.push({ name: "MemberLogin", query: { redirect: route.fullPath } });
+        return;
+    }
+
     form.value.memberId = auth.memberId;
     form.value.storeId = storeDetail.id;
     isReservationVisible.value = true;
