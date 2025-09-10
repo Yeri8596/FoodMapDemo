@@ -36,17 +36,22 @@ public interface StoresRepository extends JpaRepository<Stores,Integer>{
 
    // 今日訂單數 (沒有訂單則回傳 0)
 	@Query(value = """
-			  SELECT COUNT(o.order_id)
-			  FROM orders o
-			  WHERE o.store_id = :storeId
-			    AND CAST(o.order_time AS date) = CAST(GETDATE() AS date)
-			""", nativeQuery = true)
-			Long countTodayOrdersByStoreId(@Param("storeId") Integer storeId);
+		    SELECT COUNT(o.order_id)
+		    FROM orders o
+		    WHERE o.store_id = :storeId
+		      AND o.pickup_date = CAST(GETDATE() AS date)
+		""", nativeQuery = true)
+		Long countTodayOrdersByStoreId(@Param("storeId") Integer storeId);
 	
     // 待處理訂單數 (沒有待處理訂單則回傳 0)
-	@Query("SELECT COUNT(o.id) FROM Orders o WHERE o.stores.id = :storeId AND o.status IN ('Pending', 'Paid')")
-	Long countOrdersByStatus(@Param("storeId") Integer storeId);
-
+	@Query(value = """
+		    SELECT COUNT(o.order_id)
+		    FROM orders o
+		    WHERE o.store_id = :storeId
+		      AND o.pickup_date = CAST(GETDATE() AS date)
+		      AND o.status IN ('Pending','Paid')
+		""", nativeQuery = true)
+		Long countOrdersByStatus(@Param("storeId") Integer storeId);
 //	 USERID查詢STORE
 	
     @Query("select s.id from Stores s where s.user.id = :userId")
