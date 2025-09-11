@@ -51,9 +51,9 @@ public class SpringConfig implements WebMvcConfigurer {
 						"/api/payment/return", 
 						
 						// 新增讓未登入也能看評論
-					    "/api/reviews/store/**",
-					    "/api/reviews/store/*/average-rating",
-					    "/api/reviews/store/*/summary",
+//					    "/api/reviews/store/**",
+//					    "/api/reviews/store/*/average-rating",
+//					    "/api/reviews/store/*/summary",
 						
 						// 店家 / 商品 查詢 → 放行
 						"/api/stores",				// 店家清單

@@ -579,7 +579,7 @@ const availableTimes = computed(() => {
     display: inline-block;
     width: 20px;
     height: 20px;
-    background-color: rgb(0, 132, 255);
+    background-color: #d1a768;
     border-radius: 50%;
     margin-left: 10px;
 }
@@ -829,7 +829,7 @@ const availableTimes = computed(() => {
     font-weight: bold;
     color: #333;
     /* 新增：底部紅色線條 */
-    border-bottom: 2px solid #ff5722;
+    border-bottom: 2px solid #d1a768;
     padding-bottom: 10px;
     /* 新增：增加與商品列表的間距 */
     margin-bottom: 15px;
@@ -893,7 +893,7 @@ const availableTimes = computed(() => {
 
 .product-price {
     font-size: 16px;
-    color: #e60026;
+    color: red;
     font-weight: bold;
     text-align: right;
     margin-top: auto;

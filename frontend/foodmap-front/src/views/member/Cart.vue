@@ -437,7 +437,7 @@ body {
 .total-price {
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--accent-orange);
+    color: red;
 }
 
 /* 按鈕 */
